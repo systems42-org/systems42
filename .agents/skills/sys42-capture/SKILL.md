@@ -62,7 +62,7 @@ the steps below do both. Only once it has settled the shared understanding do
 you proceed. Do not skip this gate, even for sources that look obvious.
 
 **Two passes, and they are not the same one.** The **opening round** (this
-gate) asks one question at a time before you write anything. The **closing
+gate) asks one question at a time before you write any wiki page. The **closing
 round** (step 6) asks the questions that survive the writing, as one numbered
 batch. The first gates starting a capture; the second gates filing an Issue.
 
