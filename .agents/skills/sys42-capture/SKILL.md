@@ -6,10 +6,12 @@ description: >
   one commit. Use when the user runs `/sys42-capture`, says "capture <file>",
   "capture the new file in sys42/spec/raw/", or otherwise asks to turn a source in the
   `sys42/spec/raw/` inbox (interview notes, transcript, spec, ticket, dictated loop
-  definition, recovery report) into wiki pages. Also use when a source has been
+  definition, recovery report) into wiki pages. Also use to capture a source that
+  is not yet a file there ("capture GitHub issue #1", a pull request, a URL,
+  pasted text, what was just discussed), or when a source has been
   dropped into `sys42/spec/raw/` and nobody has captured it yet. Not for inspecting the
   wiki, reporting, or bootstrapping an empty vault.
-argument-hint: "[source file in the sys42/spec/raw/ inbox, or empty to pick one]"
+argument-hint: "[inbox file, GitHub issue or PR, URL, or empty to pick one]"
 ---
 
 # Capture
@@ -27,6 +29,7 @@ it against the top level of `sys42/spec/raw/` (the inbox — not `sys42/spec/raw
 
 | Argument | Do |
 |---|---|
+| names a GitHub issue or pull request, a URL, pasted text or the conversation | follow [outside-the-inbox.md](outside-the-inbox.md) first: the human approves the raw file before the opening round |
 | matches exactly one inbox file | capture it |
 | matches several | list the matches, ask which one |
 | matches none / empty | list the inbox, ask which one — or, if there is exactly one file, propose it |

@@ -4,7 +4,7 @@ type: building-block
 title: Loop skills
 status: draft
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-12
 sources: ["[[SRC-048-a-loop-s-procedure-belongs-in-its-skill]]"]
 related: ["[[DT-003-capture]]", "[[DT-004-inspect]]", "[[DT-020-resolve]]"]
 tags: [building-block]
@@ -23,7 +23,7 @@ superseded-by:
 
 ## Purpose / Responsibility
 
-Holds the procedure of each loop in one Agent Skill, `.agents/skills/sys42-<loop>/`: `sys42-bootstrap`, `sys42-capture`, `sys42-implement`, `sys42-inspect`, `sys42-recover`, `sys42-report` and `sys42-resolve`, plus `sys42-new-project`. A short procedure stands in the `SKILL.md`. A long one goes into reference files in the same folder, linked one level deep: the opening round in `sys42-capture`, the relations checks in `sys42-inspect`. A rule that applies to every edit stands once in `AGENTS.md`.
+Holds the procedure of each loop in one Agent Skill, `.agents/skills/sys42-<loop>/`: `sys42-bootstrap`, `sys42-capture`, `sys42-implement`, `sys42-inspect`, `sys42-recover`, `sys42-report` and `sys42-resolve`, plus `sys42-new-project`. A short procedure stands in the `SKILL.md`. A long one goes into reference files in the same folder, linked one level deep: the opening round and the sources from outside the inbox in `sys42-capture`, the relations checks in `sys42-inspect`. A rule that applies to every edit stands once in `AGENTS.md`.
 
 ## Interfaces
 
