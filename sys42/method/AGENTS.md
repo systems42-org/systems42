@@ -8,7 +8,8 @@ skill before running it.
 
 You own the `sys42/spec/wiki/` layer entirely. The human owns `sys42/spec/raw/`. You write; they curate.
 You add a file to the inbox only for a source the human asks you to capture
-from outside it, and they approve it (the `sys42-capture` skill).
+from outside it. You write it for the human to check, and you commit it and
+start the capture only after they approve it (the `sys42-capture` skill).
 
 ## The three layers (Karpathy LLM-wiki pattern)
 

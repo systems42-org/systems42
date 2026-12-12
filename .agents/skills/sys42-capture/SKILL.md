@@ -215,15 +215,14 @@ guidance at the step it concerns.
    `drivers:` with the goals, use cases, FRs, QRs or constraints named — linked,
    not restated. Building blocks follow [[arc42]] section 5: one page per block,
    `parent:` for the level, `uses:` for dependencies.
-8. **Commit.** One commit for the capture, subject
-   `Capture: <source title> (<SRC-NNN>, <main IDs>)`. The body, if any, lists the
-   pages created or updated and the Issues raised.
-9. **Archive the source.** Move the captured original from the `sys42/spec/raw/` inbox
+8. **Archive the source.** Move the captured original from the `sys42/spec/raw/` inbox
    to **`sys42/spec/raw/captured/`** and update the `SRC-NNN` `origin:` to its new path. This keeps
    the inbox to *un-captured* sources only; the file's content (and thus its sha256) is
    unchanged, so drift detection still resolves it via `origin:`. Sources with no file
-   (e.g. a verbal interview) skip this. The folder keeps its historical name
-   `ingested/` on purpose.
+   (e.g. a verbal interview) skip this.
+9. **Commit.** One commit for the capture, the archiving included, subject
+   `Capture: <source title> (<SRC-NNN>, <main IDs>)`. The body, if any, lists the
+   pages created or updated and the Issues raised.
 
 ## Quality bar
 A single capture commonly touches 8–15 pages. If it touched only the source record,
