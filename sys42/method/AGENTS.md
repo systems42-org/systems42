@@ -9,7 +9,8 @@ skill before running it.
 You own the `sys42/spec/wiki/` layer entirely. The human owns `sys42/spec/raw/`. You write; they curate.
 You add a file to the inbox only for a source the human asks you to capture
 from outside it, and only after they have approved its text in the chat. Never
-put an unapproved file there (the `sys42-capture` skill).
+put an unapproved file there (the `sys42-capture` skill). For now the report of
+a Recover run is an exception: Recover writes it into the inbox itself.
 
 ## The three layers (Karpathy LLM-wiki pattern)
 

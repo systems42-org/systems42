@@ -236,6 +236,7 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [ISS-021](wiki/issues/ISS-021-final-wordmark.md) — What is the final systems42 wordmark? open, minor, gap.
 - [ISS-022](wiki/issues/ISS-022-rename-the-clarify-loop-to-resolve.md) — Should the Clarify loop be renamed to Resolve? resolved 2026-12-01 (option 1, renamed to Resolve; meta#75).
 - [ISS-023](wiki/issues/ISS-023-no-goal-for-maintainers-evolving-the-method.md) — Which goal does evolving the method serve? Resolved 2026-12-02: FR-040 is an enabler (`lane: platform`).
+- [ISS-025](wiki/issues/ISS-025-should-recover-s-report-also-wait-for-approval-before-it-ent.md) — Should Recover's report also wait for approval before it enters the inbox? Open; until decided it is an exception.
 
 ## Sources
 
