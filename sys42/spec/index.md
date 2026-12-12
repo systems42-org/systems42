@@ -131,6 +131,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [FR-056](wiki/functional-requirements/FR-056-keep-every-skill-loadable-by-its-harness.md) — Keep every skill loadable by its harness (story, Should; `make test` checks skill names and descriptions against the Agent Skills spec; parent FR-040).
 - [FR-057](wiki/functional-requirements/FR-057-capture-a-source-that-is-not-yet-in-the-inbox.md) — Capture a source that is not yet in the inbox (story, Should; a GitHub issue, URL, pasted text or conversation becomes a raw file the human approves; parent FR-043).
 - [FR-058](wiki/functional-requirements/FR-058-run-several-loops-from-one-request.md) — Run several loops from one request (story, Should; every loop keeps its gates, "short" shortens only the questions).
+- [FR-059](wiki/functional-requirements/FR-059-start-implement-from-a-roadmap-entry-or-building-block.md) — Start Implement from a roadmap entry or building block (story, Should; proposes the open requirements behind it, delivered in one run; parent FR-029).
 
 ## Quality requirements
 
@@ -236,6 +237,7 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [ISS-021](wiki/issues/ISS-021-final-wordmark.md) — What is the final systems42 wordmark? open, minor, gap.
 - [ISS-022](wiki/issues/ISS-022-rename-the-clarify-loop-to-resolve.md) — Should the Clarify loop be renamed to Resolve? resolved 2026-12-01 (option 1, renamed to Resolve; meta#75).
 - [ISS-023](wiki/issues/ISS-023-no-goal-for-maintainers-evolving-the-method.md) — Which goal does evolving the method serve? Resolved 2026-12-02: FR-040 is an enabler (`lane: platform`).
+- [ISS-026](wiki/issues/ISS-026-do-we-need-both-links-between-requirements-and-building-bloc.md) — Do we need both links between requirements and building blocks? Open.
 
 ## Sources
 
@@ -270,3 +272,4 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [SRC-049](raw/sources/SRC-049-how-systems42-is-delivered-installed-into-a-repository.md) — How Systems42 is delivered: installed into a repository. Origin: `raw/captured/delivery-install-into-repository.md`.
 - [SRC-051](raw/sources/SRC-051-check-skill-names-and-descriptions-against-the-agent-skills.md) — Check skill names and descriptions against the Agent Skills spec (meta#202). Origin: `raw/captured/check-skill-names-and-descriptions.md`.
 - [SRC-052](raw/sources/SRC-052-chained-runs-and-sources-from-outside-the-inbox.md) — Chained runs and sources from outside the inbox. Origin: `raw/captured/chained-runs-and-sources-from-outside-the-inbox.md`.
+- [SRC-053](raw/sources/SRC-053-start-implement-from-a-roadmap-entry-or-building-block.md) — Start Implement from a roadmap entry or building block. Origin: `raw/captured/start-implement-from-roadmap-or-building-block.md`.

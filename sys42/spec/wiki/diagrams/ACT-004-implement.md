@@ -4,28 +4,39 @@ type: diagram
 title: Implement a functional requirement
 status: draft
 created: 2026-10-27
-updated: 2026-12-02
-sources: ["[[SRC-013-implement-loop-definition]]", "[[SRC-039-verify-delivery-of-already-built-stories]]"]
-related: ["[[DT-021-implement-loop]]", "[[DT-022-delivery-status]]", "[[DT-023-implementation-baseline]]", "[[DT-024-use-case-slice]]", "[[ACT-001-capture]]", "[[ACT-002-inspect]]", "[[ACT-003-resolve]]", "[[FR-029-implement-requirements]]", "[[CON-001-human-decides-agent-proposes]]", "[[ACT-005-recover]]", "[[FR-039-verify-the-delivery-of-a-story-that-is-already-built]]"]
+updated: 2026-12-12
+sources: ["[[SRC-013-implement-loop-definition]]", "[[SRC-039-verify-delivery-of-already-built-stories]]", "[[SRC-053-start-implement-from-a-roadmap-entry-or-building-block]]"]
+related: ["[[DT-021-implement-loop]]", "[[DT-022-delivery-status]]", "[[DT-023-implementation-baseline]]", "[[DT-024-use-case-slice]]", "[[ACT-001-capture]]", "[[ACT-002-inspect]]", "[[ACT-003-resolve]]", "[[FR-029-implement-requirements]]", "[[CON-001-human-decides-agent-proposes]]", "[[ACT-005-recover]]", "[[FR-039-verify-the-delivery-of-a-story-that-is-already-built]]", "[[FR-059-start-implement-from-a-roadmap-entry-or-building-block]]"]
 tags: [diagram]
 diagram-type: activity
 syntax: plantuml
-shows: ["[[STK-002-requirements-engineers]]", "[[STK-005-development-teams]]", "[[DT-021-implement-loop]]", "[[DT-022-delivery-status]]", "[[DT-023-implementation-baseline]]", "[[DT-024-use-case-slice]]", "[[ACT-003-resolve]]", "[[FR-029-implement-requirements]]", "[[FR-039-verify-the-delivery-of-a-story-that-is-already-built]]"]
+shows: ["[[STK-002-requirements-engineers]]", "[[STK-005-development-teams]]", "[[DT-021-implement-loop]]", "[[DT-022-delivery-status]]", "[[DT-023-implementation-baseline]]", "[[DT-024-use-case-slice]]", "[[ACT-003-resolve]]", "[[FR-029-implement-requirements]]", "[[FR-039-verify-the-delivery-of-a-story-that-is-already-built]]", "[[FR-059-start-implement-from-a-roadmap-entry-or-building-block]]"]
 ---
 
 # Implement a functional requirement
 
-**Trigger.** A human wants one or more functional requirements or a use-case slice implemented.
+**Trigger.** A human wants one or more functional requirements, a use-case slice, a roadmap entry or a building block implemented.
 
 ```plantuml
 @startuml
 |Human|
 start
-:Select the requirement or use-case slice (one story or one slice by default);
+:Select the requirement or use-case slice (one story or one slice by default), or a roadmap entry or building block;
 |Agent|
+if (Roadmap entry or building block selected?) then (yes)
+  :Propose the open requirements it links to, with the link for each, ask if there are too few;
+  |Human|
+  :Confirm or shorten the proposal;
+  |Agent|
+endif
 :Check that the selected criteria exist, list open Issues, quality requirements and constraints, mark each blocking or non-blocking for this slice;
 if (Blocking question?) then (yes)
   :Route it to Resolve, do not implement around it;
+  note right
+    From a roadmap entry or building block,
+    the human can remove the blocked requirement
+    from the scope and the rest goes on.
+  end note
   stop
 endif
 if (Selected stories already built?) then (yes, verify run)
