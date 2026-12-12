@@ -8,8 +8,8 @@ skill before running it.
 
 You own the `sys42/spec/wiki/` layer entirely. The human owns `sys42/spec/raw/`. You write; they curate.
 You add a file to the inbox only for a source the human asks you to capture
-from outside it. You write it for the human to check, and you commit it and
-start the capture only after they approve it (the `sys42-capture` skill).
+from outside it, and only after they have approved its text in the chat. Never
+put an unapproved file there (the `sys42-capture` skill).
 
 ## The three layers (Karpathy LLM-wiki pattern)
 
@@ -195,7 +195,7 @@ commit message is the review trail. There is no operations log.
 | Promoting a page to `accepted`, or demoting to `deprecated` | **PR** — only the human promotes; you never merge your own promotion |
 | Substantive edit to an `accepted` page | Set it back to `review` and commit to `main`, or open a PR |
 | `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `sys42/method/` (templates, metamodel, anchors, scripts, apps) | **PR** |
-| A raw file you wrote and the human approved | Commit to `main` on its own, subject `Source: <title>` |
+| A raw file you created from a text the human approved | Commit to `main` on its own, subject `Source: <title>` |
 | Anything else in `sys42/spec/raw/` | Outside this policy — human-owned |
 
 Review of `draft` content happens in Capture's opening and closing rounds and by status promotion,

@@ -2,16 +2,18 @@
 
 Capture reads a file in the `sys42/spec/raw/` inbox. When the human names
 something else, such as a GitHub issue ("capture GitHub issue #1"), a pull
-request, a URL, pasted text or what was just discussed, make it that file
-first. Then run the [sys42-capture](SKILL.md) loop on it.
+request, a URL, pasted text or what was just discussed, it becomes such a file,
+but only after the human has approved its text. **Never create the file before
+that**, in the inbox or anywhere in the repository. A file the human put into
+the inbox needs none of this: capture it as usual.
 
-## 1. Write the raw file
+## 1. Draft it in the chat
 
-Write one markdown file into the top level of `sys42/spec/raw/`, named after
-the source's title. Take a name that no file in the inbox or in
-`sys42/spec/raw/captured/` has; never overwrite one. The file starts with a
-title and a header that says where the text came from and when you copied it,
-with the address where there is one.
+Draft the raw file in your reply, not on disk. Name it after the source's
+title, with a name that no file in the inbox or in `sys42/spec/raw/captured/`
+has; never overwrite one. It starts with a title and a header that says where
+the text came from and when you copied it, with the address where there is
+one.
 
 Below the header stands the original text, unchanged: no summary, no
 shortening, no rephrasing, no correction. What it means is a matter for the
@@ -40,11 +42,13 @@ own heading that says it is a summary and who wrote it.
 
 ## 3. Show it and wait
 
-Show the file's path and its full text, and wait for the human's approval. The
-human may change it first. Do not start the opening round before the approval.
-A request to capture, however short, is not that approval.
+Show the file's path and its full text in the chat, and wait for the human's
+approval. The human may ask for changes; show the changed text again. A request
+to capture, however short, is not that approval.
 
-## 4. Commit it
+## 4. Create and commit it
 
-Commit the approved file alone, subject `Source: <title>`, before the opening
-round and apart from the run's `Capture:` commit. From then on it is the human's source: never edit it again.
+Write the approved text, exactly as shown, to the path you named. Commit that
+file alone, subject `Source: <title>`, before the opening round and apart from
+the run's `Capture:` commit. Then run the [sys42-capture](SKILL.md) loop on it.
+From then on it is the human's source: never edit it again.

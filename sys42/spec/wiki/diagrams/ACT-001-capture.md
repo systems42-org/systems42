@@ -24,10 +24,11 @@ start
 :Provide raw input (text, graphics, slides, audio);
 |AI|
 if (Input is a file in the inbox?) then (no)
-  :Write it into the inbox as a raw file and show it;
+  :Show the proposed raw file in the chat;
   |Human|
-  :Change the file if needed and approve it;
+  :Ask for changes if needed and approve it;
   |AI|
+  :Create the file in the inbox and commit it;
 else (yes)
 endif
 if (Input already clean markdown?) then (no)

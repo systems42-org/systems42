@@ -29,7 +29,7 @@ it against the top level of `sys42/spec/raw/` (the inbox — not `sys42/spec/raw
 
 | Argument | Do |
 |---|---|
-| names a GitHub issue or pull request, a URL, pasted text or the conversation | follow [outside-the-inbox.md](outside-the-inbox.md) first: the human approves the raw file before the opening round |
+| names a GitHub issue or pull request, a URL, pasted text or the conversation | follow [outside-the-inbox.md](outside-the-inbox.md) first: show the text in the chat, create the file only once the human approves it |
 | matches exactly one inbox file | capture it |
 | matches several | list the matches, ask which one |
 | matches none / empty | list the inbox, ask which one — or, if there is exactly one file, propose it |
