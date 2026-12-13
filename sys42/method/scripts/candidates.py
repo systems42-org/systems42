@@ -50,12 +50,13 @@ def links(value: object) -> list[str]:
 
 
 class Collector:
-    def __init__(self, pages: dict[str, roadmap.Page]):
+    def __init__(self, pages: dict[str, roadmap.Page], model: metamodel.Metamodel):
         self.pages = pages
+        self.model = model
         self.by_id = {str(p.fields.get("id")): stem for stem, p in pages.items()}
         self.found: dict[str, list[str]] = {}  # requirement stem -> how it was found
         self.slices: dict[str, set[str]] = {}  # requirement stem -> assigned slices
-        self.whole: set[str] = set()
+        self.targeted: set[str] = set()  # targeted whole by the entry itself
         self.warnings: list[str] = []
 
     def resolve(self, ref: str, type_name: str) -> str | None:
@@ -78,7 +79,6 @@ class Collector:
         hows = self.found.setdefault(stem, [])
         if how not in hows:
             hows.append(how)
-        self.whole.add(stem)
         seen.add(stem)
         for child in self.children(stem, "functional-requirement"):
             if child not in seen:
@@ -123,8 +123,14 @@ class Collector:
             elif fr := self.resolve(ref, "functional-requirement"):
                 slice_id = target.get("slice")
                 if slice_id and fields.get("kind") == "release":
-                    self.add_slice(fr, str(slice_id), f"slice assigned by {name}")
+                    problem = roadmap.assignment_problem(self.model, self.pages[fr], str(slice_id))
+                    if problem:
+                        self.warnings.append(f"{name}: {self.id_of(fr)} slice {slice_id} "
+                                             f"does not exist or cannot be assigned: {problem}")
+                    else:
+                        self.add_slice(fr, str(slice_id), f"slice assigned by {name}")
                 else:
+                    self.targeted.add(fr)
                     self.add(fr, f"target of {name}")
             else:
                 self.warnings.append(f"{name}: target {ref or target} has no page")
@@ -133,7 +139,7 @@ class Collector:
 def report(vault: Path, start: str) -> str:
     pages = load(vault)
     model = metamodel.Metamodel(vault, product_root=layout.VAULT)
-    found = Collector(pages)
+    found = Collector(pages, model)
     if stem := found.resolve(start, "roadmap-entry"):
         found.entry(stem)
     elif stem := found.resolve(start, "building-block"):
@@ -151,7 +157,8 @@ def report(vault: Path, start: str) -> str:
             if not found.children(fr, "functional-requirement") and fields.get("status") != "deprecated":
                 paths.append(f"{line} ({fields.get('level')})")
             continue
-        if fr not in found.whole:
+        # an assigned slice restricts, also when a parent or block led here too
+        if fr in found.slices and fr not in found.targeted:
             line += f" [slice {', '.join(sorted(found.slices[fr]))} only]"
         delivery = str(fields.get("delivery") or "").strip()
         line += (f" | status: {fields.get('status')} | delivery: {delivery or 'none'}"

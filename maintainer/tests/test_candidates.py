@@ -25,9 +25,12 @@ def page(root, folder, stem, type_name, body="", **fields):
                                      encoding="utf-8")
 
 
-def fr(root, stem, level="story", stereotype="agile", **fields):
-    page(root, "functional-requirements", stem, "functional-requirement",
+def fr(root, stem, level="story", stereotype="agile", body="", **fields):
+    page(root, "functional-requirements", stem, "functional-requirement", body,
          stereotype=stereotype, level=level, **fields)
+
+
+USE_CASE = "\n## Main flow\n\n1. The user acts.\n\n## Extensions\n\n- 1a. It fails.\n"
 
 
 def link(stem):
@@ -41,19 +44,26 @@ def vault(root):
     fr(root, "FR-004", parent=link("FR-001"), status="deprecated")
     fr(root, "FR-005", building_blocks=link("BB-001"))
     fr(root, "FR-006", building_blocks=link("BB-002"), delivery="outdated")
-    fr(root, "FR-007", "sea", "use-case", scope_building_block='"[[BB-001]]"', delivery="partial")
+    fr(root, "FR-007", "sea", "use-case", body=USE_CASE, scope_building_block='"[[BB-001]]"',
+       delivery="partial")
     fr(root, "FR-008")
     fr(root, "FR-009", delivery="removed", building_blocks=link("BB-001"))
     fr(root, "FR-010", "feature", building_blocks=link("BB-002"))
     fr(root, "FR-011", building_blocks=link("BB-003"))
+    fr(root, "FR-012", "sea", "use-case", body=USE_CASE)
+    fr(root, "FR-013", "fish", "use-case", body=USE_CASE, parent=link("FR-012"))
+    fr(root, "FR-014", "sea", "use-case", body=USE_CASE)
     page(root, "building-blocks", "BB-001", "building-block",
          drivers='["[[FR-008]]", "[[GOAL-001]]"]')
     page(root, "building-blocks", "BB-002", "building-block", parent='"[[BB-001]]"')
     page(root, "building-blocks", "BB-003", "building-block")
-    page(root, "roadmap", "RDM-001", "roadmap-entry", kind="release",
-         targets='[{to: "[[FR-001]]"}, {to: "[[FR-007]]", slice: 1a}]')
+    page(root, "roadmap", "RDM-001", "roadmap-entry", kind="deliverable",
+         targets='[{to: "[[FR-001]]"}]')
     page(root, "roadmap", "RDM-002", "roadmap-entry", kind="deliverable",
          targets='[{to: "[[BB-002]]"}, {to: "[[FR-099]]"}]')
+    page(root, "roadmap", "RDM-003", "roadmap-entry", kind="release", release_key='"1.0"',
+         targets='[{to: "[[FR-007]]", slice: 1a}, {to: "[[FR-012]]"}, '
+                 '{to: "[[FR-013]]", slice: 1a}, {to: "[[FR-014]]", slice: 9z}]')
 
 
 def run(root, start):
@@ -83,14 +93,30 @@ def _vault(fn):
 
 
 @_vault
-def test_entry_takes_targets_with_children_and_only_the_assigned_slice(root):
+def test_entry_takes_targets_with_children(root):
     got = sections(run(root, "RDM-001").stdout)
-    assert set(got["Open"]) == {"FR-002", "FR-007"}, got
+    assert set(got["Open"]) == {"FR-002"}, got
     assert set(got["Done"]) == {"FR-003"}
     assert set(got["Not proposed"]) == {"FR-004"}
-    assert "[slice 1a only]" in got["Open"]["FR-007"]
     assert "found by: child of FR-001" in got["Open"]["FR-002"]
     assert "status: draft" in got["Open"]["FR-002"]
+
+
+@_vault
+def test_release_proposes_only_the_assigned_slice(root):
+    got = sections(run(root, "RDM-003").stdout)
+    assert "[slice 1a only]" in got["Open"]["FR-007"], got
+    assert "[slice" not in got["Open"]["FR-012"]
+    # the parent is assigned whole; the child's own assignment still restricts it
+    assert "[slice 1a only]" in got["Open"]["FR-013"], got
+
+
+@_vault
+def test_release_slice_that_no_longer_exists_is_warned_not_proposed(root):
+    output = run(root, "RDM-003").stdout
+    assert "FR-014" not in sections(output)["Open"], output
+    assert "RDM-003: FR-014 slice 9z does not exist" in output, output
+    assert "slice 9z only" not in output
 
 
 @_vault
