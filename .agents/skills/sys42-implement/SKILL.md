@@ -5,9 +5,9 @@ description: >
   one use-case slice, through a readiness check, an approved plan,
   criterion-by-criterion evidence, Git delivery tracking and a human-reviewed
   pull request. Use when the user runs `/sys42-implement`, asks to implement or
-  build an FR or a slice of a use case, or to verify the delivery of one or more
+  build an FR, a slice of a use case, a roadmap entry or a building block, or to verify the delivery of one or more
   stories that are already built (verify run).
-argument-hint: "<FR-NNN or requirement title, or several story IDs to verify>"
+argument-hint: "<FR-NNN, RDM-NNN or BB-NNN, or several story IDs to verify>"
 ---
 
 # Implement
@@ -21,7 +21,10 @@ source of intent; the implementation PR records the plan and evidence.
 1. **Select.** The human names one FR, or one use-case slice, by ID or title.
    Ask which page they mean only if the name matches more than one. Read that page,
    its parent/related pages, applicable constraints and quality requirements,
-   and every open Issue linked to the selected scope.
+   and every open Issue linked to the selected scope. If the human names a
+   roadmap entry or a building block, first follow
+   [from-roadmap-or-block.md](from-roadmap-or-block.md): it proposes the
+   requirements, and the human confirms the scope.
 2. **Check readiness.** List selected criteria, the page's open points, open
    Issues, and applicable quality requirements and constraints. Mark each
    blocking or non-blocking for this slice. Settle a blocking open point with
