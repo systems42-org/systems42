@@ -27,3 +27,6 @@ Peter Gerstbach's note: how a source that is not in the inbox gets captured, how
 - "Capture GitHub issue #1" runs the same way: a raw file, shown and approved, then the opening round.
 - For the comments of an issue the skill asks whether they go in, and may propose a summary.
 - Two stories, both Should: [[FR-057-capture-a-source-that-is-not-yet-in-the-inbox]] and [[FR-058-run-several-loops-from-one-request]].
+
+## Later decision
+- The agent shows the text in the chat and creates the file only once the human has approved it; it never puts an unapproved file into the inbox. This replaces what point 1 of the note says about writing the file first.

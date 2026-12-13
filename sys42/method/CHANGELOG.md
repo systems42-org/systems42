@@ -12,6 +12,13 @@ Unreleased changes sit at the top until the next Starter Kit release.
 
 ## [Unreleased]
 
+### Changed
+- **Capture takes a source from outside the inbox.** "Capture GitHub issue #1",
+  a pull request, a URL, pasted text or a conversation is shown to you in the
+  chat as the raw file it would be. Only once you approve it is the file
+  created, committed as `Source: <title>`, before the opening round. For
+  comments Capture asks whether they go in.
+
 ### Removed
 - **The migrations from before metamodel 0.7.** `new-project.sh` no longer
   has `migrate-decisions`, `migrate-requirements`, `migrate-domain-terms`,

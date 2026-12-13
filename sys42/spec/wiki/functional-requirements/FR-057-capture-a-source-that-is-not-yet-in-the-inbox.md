@@ -16,8 +16,8 @@ priority: Should
 lane: backbone
 order:
 goal: ["[[GOAL-002-reliable-specifications-faster]]"]
-delivery:
-delivery-checked:
+delivery: implemented
+delivery-checked: 2026-12-12T19:54:09+01:00
 ---
 
 # Capture a source that is not yet in the inbox
@@ -28,10 +28,11 @@ As a [[STK-002-requirements-engineers|requirements engineer]] I want **to name a
 
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 
-- **Given** a source that is not a file in the `sys42/spec/raw/` inbox, such as a GitHub issue, a pull request, a URL or pasted text, **when** the human asks to capture it, for example "capture GitHub issue #1", **then** the agent writes it into the inbox with its original text unchanged and a header that names where it came from and when it was copied.
+- **Given** a source that is not a file in the `sys42/spec/raw/` inbox, such as a GitHub issue, a pull request, a URL or pasted text, **when** the human asks to capture it, for example "capture GitHub issue #1", **then** the agent shows in the chat the raw file it proposes: its name, a header that says where the text came from and when it was copied, and the original text unchanged.
 - **Given** an issue or pull request with comments, **then** the agent asks whether they go into the file in full, as a summary or not at all. It may propose a summary, and a summary is marked as one.
 - **Given** only a conversation, **when** the human asks to capture what was discussed, **then** the agent writes a note from it whose header says that the agent wrote it.
-- The agent shows the file's path and full text and starts the opening round only after the human has approved it. The human may change it first.
+- The agent creates the file in the inbox only after the human has approved the text in the chat. The human may change it first. It never puts an unapproved file there.
+- A file the human put into the inbox is captured as usual.
 - The agent commits the approved file on its own, subject `Source: <title>`, before the opening round ([[SRC-052-chained-runs-and-sources-from-outside-the-inbox|SRC-052]], closing round).
 - An approved file counts as the human's source and is not edited again.
 

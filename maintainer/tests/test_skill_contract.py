@@ -44,8 +44,9 @@ _PATH_RE = re.compile(r"`((?:\.claude|\.agents)/skills/[A-Za-z0-9._/-]*\.md)`")
 # a relative markdown link, e.g. [opening-round.md](opening-round.md)
 _LINK_RE = re.compile(r"\]\(([^)\s#]+\.md)(?:#[^)]*)?\)")
 # the gates that live in a reference file: skill -> file its SKILL.md must link
-GATES = {"sys42-capture": "opening-round.md", "sys42-implement": "from-roadmap-or-block.md",
-         "sys42-inspect": "relations.md"}
+GATES = {"sys42-capture": ["opening-round.md", "outside-the-inbox.md"],
+         "sys42-implement": ["from-roadmap-or-block.md"],
+         "sys42-inspect": ["relations.md"]}
 _NAME_RE = re.compile(r"^name:\s*(\S+)\s*$", re.MULTILINE)
 # the Agent Skills limits and name rule (lowercase, single hyphens) that
 # harnesses such as OpenCode enforce
@@ -102,11 +103,11 @@ def test_the_docs_reference_at_least_the_capture_skill():
 
 
 def test_every_gate_in_a_reference_file_is_linked_and_present():
-    """Capture's opening round and Inspect's relations check live in reference
-    files. A skill that names itself passes the tests above even when the file
+    """Capture's opening round, its approval of a source from outside the inbox and
+    Inspect's relations check live in reference files. A skill that names itself passes the tests above even when the file
     with its gate is gone or no longer linked (meta#191)."""
     problems = []
-    for skill, ref in GATES.items():
+    for skill, ref in ((s, r) for s, refs in GATES.items() for r in refs):
         folder = SKILLS / skill
         if not (folder / "SKILL.md").is_file():
             problems.append(f"{skill}: no SKILL.md")
