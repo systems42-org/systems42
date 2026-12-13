@@ -45,6 +45,7 @@ _PATH_RE = re.compile(r"`((?:\.claude|\.agents)/skills/[A-Za-z0-9._/-]*\.md)`")
 _LINK_RE = re.compile(r"\]\(([^)\s#]+\.md)(?:#[^)]*)?\)")
 # the gates that live in a reference file: skill -> file its SKILL.md must link
 GATES = {"sys42-capture": ["opening-round.md", "outside-the-inbox.md"],
+         "sys42-implement": ["from-roadmap-or-block.md"],
          "sys42-inspect": ["relations.md"]}
 _NAME_RE = re.compile(r"^name:\s*(\S+)\s*$", re.MULTILINE)
 # the Agent Skills limits and name rule (lowercase, single hyphens) that
