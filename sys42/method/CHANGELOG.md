@@ -25,6 +25,9 @@ Unreleased changes sit at the top until the next Starter Kit release.
   the log, and the loops are skills. `migrate-layout.py` deletes them.
 
 ### Added
+- **Implement starts from a roadmap entry or a building block.** It proposes
+  the open requirements behind it, from the new script `candidates.py`, and
+  builds what you confirm in one pull request.
 - **`migrate-layout.py` lists files that still name old paths.** Among the
   steps left to do by hand it names the tracked files outside the method and
   the raw sources that still mention `_system/`, `raw/ingested/` or
