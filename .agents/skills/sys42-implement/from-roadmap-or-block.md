@@ -15,9 +15,14 @@ It reads the links, children and lower blocks, and lists only directly
 implementable requirements. Do not collect them by hand, and add none the
 script did not find unless the human asks.
 
-For a use case with `delivery: partial`, read which slices are already built
-from the commit trailers (`git log --grep 'Implements: FR-NNN'`) and propose
-only the others. If the trailers do not say, ask.
+The script sees only the checked-out pages. For every open requirement, look
+for work on it that is not merged yet (`git log --all --grep 'Implements:
+FR-NNN'` and the open pull requests), and name the branch or pull request with
+the requirement, so the human does not have it built twice.
+
+For a use case with `delivery: partial`, read from the same trailers which
+slices are already built and propose only the others. If the trailers do not
+say, ask.
 
 ## 2. Check readiness
 
@@ -31,6 +36,8 @@ Show, before any plan:
 
 - every open requirement and slice, with its `status` and the link through
   which it was found. No status excludes it;
+- the readiness result: open Issues, constraints and quality requirements,
+  each marked blocking or not;
 - what is listed as done, and what is not proposed and why;
 - the features and epics with nothing to implement below them, and the
   script's warnings.

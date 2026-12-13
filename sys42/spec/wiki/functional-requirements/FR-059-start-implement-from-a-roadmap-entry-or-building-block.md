@@ -16,8 +16,8 @@ priority: Should
 lane: backbone
 order:
 goal: ["[[GOAL-004-spec-and-code-in-sync]]", "[[GOAL-007-faster-product-delivery-with-ai]]"]
-delivery:
-delivery-checked:
+delivery: implemented
+delivery-checked: 2026-12-13T07:57:19+01:00
 ---
 
 # Start Implement from a roadmap entry or building block
