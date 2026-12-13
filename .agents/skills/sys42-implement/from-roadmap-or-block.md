@@ -16,8 +16,15 @@ implementable requirements. Do not collect them by hand, and add none the
 script did not find unless the human asks.
 
 For a use case with `delivery: partial`, read which slices are already built
-from the commit trailers on the current branch (`git log --grep 'Implements:
-FR-NNN'`) and propose only the others. If the trailers do not say, ask.
+from the commit trailers on the current branch and propose only the others.
+If the trailers do not say, ask.
+
+```
+git log --format='%h %B' --grep='Implements: FR-NNN'
+```
+
+A trailer stays in the history when its change is reverted later. The list you
+confirm therefore shows what was left out.
 
 The script sees only the checked-out pages. For every open requirement, also
 look for work that is not merged (`git log --all --grep 'Implements: FR-NNN'`
@@ -40,6 +47,7 @@ Show, before any plan:
 - the readiness result: open Issues, constraints and quality requirements,
   each marked blocking or not;
 - what is listed as done, and what is not proposed and why;
+- every slice left out as already built, with the commit that says so;
 - the features and epics with nothing to implement below them, and the
   script's warnings.
 
@@ -55,7 +63,8 @@ The loop continues with one plan, one branch and one pull request:
   `delivery` on each one separately (step 6).
 - The branch is `implement/<RDM-or-BB-ID>-<slug>`. Each commit keeps
   `Implement: FR-NNN <title>` as subject and `Implements: FR-NNN` as trailer,
-  for the requirements it carries.
+  for the requirements it carries. A use-case slice keeps its name in the
+  trailer (step 4).
 - The PR title names the roadmap entry or building block, and its description
   lists the confirmed requirements.
 - Before merge, run `delivery.py` for every one of them (step 8).

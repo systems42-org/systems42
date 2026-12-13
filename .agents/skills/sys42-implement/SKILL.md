@@ -39,7 +39,8 @@ source of intent; the implementation PR records the plan and evidence.
    non-blocking open points. Wait for the human's approval before changing any
    deliverable.
 4. **Build.** Work on `implement/<id>-<slug>`. Every commit carries
-   `Implements: FR-NNN` (for a use-case slice, include the slice name). Ask for
+   `Implements: FR-NNN` (for a use-case slice, one trailer per slice with its
+   name, `main` or the extension: `Implements: FR-NNN slice 1a`). Ask for
    renewed approval if the outcome changes: selected criteria, behaviour,
    dependencies, or removed behaviour. A different file list alone does not
    change the outcome; list the actual files in the PR. When the build changes
