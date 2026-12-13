@@ -107,8 +107,8 @@ def test_release_proposes_only_the_assigned_slice(root):
     got = sections(run(root, "RDM-003").stdout)
     assert "[slice 1a only]" in got["Open"]["FR-007"], got
     assert "[slice" not in got["Open"]["FR-012"]
-    # the parent is assigned whole; the child's own assignment still restricts it
-    assert "[slice 1a only]" in got["Open"]["FR-013"], got
+    # the parent is assigned whole, so the child is too, despite its own slice entry
+    assert "[slice" not in got["Open"]["FR-013"], got
 
 
 @_vault

@@ -2,8 +2,8 @@
 """List what Implement can build from a roadmap entry or a building block (FR-059).
 
 From a roadmap entry: every target and its children; a release that assigns a
-use-case slice proposes only that slice; a building-block target counts like a
-start from that block. From a building block: every requirement that names it
+use-case slice proposes only that slice, unless the entry also reaches that
+requirement whole; a building-block target counts like a start from that block. From a building block: every requirement that names it
 or a block below it in `building-blocks:` or `scope-building-block:`, or that
 such a block names in `drivers:`, with its children.
 
@@ -56,7 +56,7 @@ class Collector:
         self.by_id = {str(p.fields.get("id")): stem for stem, p in pages.items()}
         self.found: dict[str, list[str]] = {}  # requirement stem -> how it was found
         self.slices: dict[str, set[str]] = {}  # requirement stem -> assigned slices
-        self.targeted: set[str] = set()  # targeted whole by the entry itself
+        self.whole: set[str] = set()  # reached whole, not only as a slice
         self.warnings: list[str] = []
 
     def resolve(self, ref: str, type_name: str) -> str | None:
@@ -79,6 +79,7 @@ class Collector:
         hows = self.found.setdefault(stem, [])
         if how not in hows:
             hows.append(how)
+        self.whole.add(stem)
         seen.add(stem)
         for child in self.children(stem, "functional-requirement"):
             if child not in seen:
@@ -130,7 +131,6 @@ class Collector:
                     else:
                         self.add_slice(fr, str(slice_id), f"slice assigned by {name}")
                 else:
-                    self.targeted.add(fr)
                     self.add(fr, f"target of {name}")
             else:
                 self.warnings.append(f"{name}: target {ref or target} has no page")
@@ -157,8 +157,8 @@ def report(vault: Path, start: str) -> str:
             if not found.children(fr, "functional-requirement") and fields.get("status") != "deprecated":
                 paths.append(f"{line} ({fields.get('level')})")
             continue
-        # an assigned slice restricts, also when a parent or block led here too
-        if fr in found.slices and fr not in found.targeted:
+        # whole includes every slice: a parent or block that leads here lifts it
+        if fr in found.slices and fr not in found.whole:
             line += f" [slice {', '.join(sorted(found.slices[fr]))} only]"
         delivery = str(fields.get("delivery") or "").strip()
         line += (f" | status: {fields.get('status')} | delivery: {delivery or 'none'}"
