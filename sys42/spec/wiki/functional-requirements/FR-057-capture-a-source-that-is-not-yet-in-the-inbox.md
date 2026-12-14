@@ -17,14 +17,14 @@ lane: backbone
 order:
 goal: ["[[GOAL-002-reliable-specifications-faster]]"]
 delivery: implemented
-delivery-checked: 2026-12-14T15:23:51+01:00
+delivery-checked: 2026-12-14T16:08:01+01:00
 ---
 
 # Capture a source that is not yet in the inbox
 
 ## Story
 
-As a [[STK-002-requirements-engineers|requirements engineer]] I want **to name a source that is not a file in the inbox, such as a GitHub issue**, so that **it is captured without me copying it by hand**.
+As a [[STK-002-requirements-engineers|requirements engineer]] I want **to name a source that is not a file in the inbox, such as a GitHub issue**, so that **it is captured, or saved in the inbox to capture later, without me copying it by hand**.
 
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 
