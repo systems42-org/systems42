@@ -25,7 +25,8 @@
 #        It stops when sys42.yaml names no `language:`, and at a project in
 #        the old root layout: move that with migrate-layout.py first.
 #        It replaces sys42/dashboard.sh with the launcher of the dashboard
-#        release the project pins (meta#132).
+#        release the project pins (meta#132), and ends with a hint when that
+#        release is not the one this repository names.
 #        It overwrites (and in sys42/method/ deletes) the project's copies of
 #        the method, so it refuses when a file it would change has
 #        uncommitted changes or is ignored by git (inside a submodule too), or
@@ -625,6 +626,24 @@ or run again with --force to overwrite them."
   fi
   echo
   echo "Done. Review with: git -C \"$target\" status"
+  dashboard_hint "$version"
+}
+
+# The synced method can need a newer dashboard than the project names. Only the
+# release this repository names is known to fit, so a newer one is named too,
+# but without advice to go back. `local` is a checkout: there is no release to compare.
+dashboard_hint() {  # dashboard_hint <the project's version>
+  local pinned="$1" used
+  used="$(pinned_version "$SRC_ROOT/$CONFIG")"
+  case "$used" in ""|local|"$pinned") return 0 ;; esac
+  [ "$pinned" != local ] || return 0
+  {
+    echo
+    echo "This method is used with dashboard $used. The project names ${pinned:-none}."
+    if [ "$(printf '%s\n' "$pinned" "$used" | sort -V | tail -n 1)" = "$used" ]; then
+      echo "Set dashboard_version: \"$used\" in $CONFIG and commit, then sync again to get that release's launcher."
+    fi
+  } >&2
 }
 
 ensure_type_folders() {  # <target>: every content type's wiki folder exists (a new type added since)
