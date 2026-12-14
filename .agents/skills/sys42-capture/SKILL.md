@@ -8,10 +8,12 @@ description: >
   `sys42/spec/raw/` inbox (interview notes, transcript, spec, ticket, dictated loop
   definition, recovery report) into wiki pages. Also use to capture a source that
   is not yet a file there ("capture GitHub issue #1", a pull request, a URL,
-  pasted text, what was just discussed), to put a file into `sys42/spec/raw/` for
-  a later capture, or when a source has been
-  dropped into `sys42/spec/raw/` and nobody has captured it yet. Not for inspecting the
-  wiki, reporting, or bootstrapping an empty vault.
+  pasted text, what was just discussed), or when a source has been dropped into
+  `sys42/spec/raw/` and nobody has captured it yet. Load it too before you create
+  any file in `sys42/spec/raw/`, also when the human only wants it there for a
+  later capture ("put X into raw/"): show the text in the chat and wait for
+  approval first. Not for inspecting the wiki, reporting, or bootstrapping an
+  empty vault.
 argument-hint: "[inbox file, GitHub issue or PR, URL, or empty to pick one]"
 ---
 
