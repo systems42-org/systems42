@@ -1,19 +1,12 @@
 ---
 name: sys42-capture
 description: >
-  Run the Capture loop on one source from the `sys42/spec/raw/` inbox: an opening round of
-  questions, then typed, interlinked wiki pages, a closing round, the index and
-  one commit. Use when the user runs `/sys42-capture`, says "capture <file>",
-  "capture the new file in sys42/spec/raw/", or otherwise asks to turn a source in the
-  `sys42/spec/raw/` inbox (interview notes, transcript, spec, ticket, dictated loop
-  definition, recovery report) into wiki pages. Also use to capture a source that
-  is not yet a file there ("capture GitHub issue #1", a pull request, a URL,
-  pasted text, what was just discussed), or when a source has been dropped into
-  `sys42/spec/raw/` and nobody has captured it yet. Load it too before you add a
-  file to that inbox, also when the human only wants it there for a later capture
-  ("put X into raw/"): show the text in the chat and wait for approval first. The
-  report a Recover run writes there is the exception. Not for inspecting the
-  wiki, reporting, or bootstrapping an empty vault.
+  Turn a source into wiki pages. Use when the user runs `/sys42-capture` or asks to
+  capture something: a file in the `sys42/spec/raw/` inbox, a GitHub issue or pull
+  request, a URL, pasted text or what was just discussed. Use it too before you add a
+  file to that inbox, even for a later capture ("put X into raw/"): the human approves
+  the text first (Recover reports are exempt). Not for inspecting, reporting or
+  bootstrapping.
 argument-hint: "[inbox file, GitHub issue or PR, URL, or empty to pick one]"
 ---
 
