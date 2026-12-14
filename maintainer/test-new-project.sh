@@ -287,6 +287,36 @@ check $? "new still runs when the launcher cannot be downloaded"
 cmp -s "$SRC_ROOT/sys42/dashboard.sh" "$TMP/offline-new/sys42/dashboard.sh" && grep -q 'WARNING: could not download the launcher' "$TMP/new-offline.out"
 check $? "and copies this repository's launcher, with a warning"
 
+echo "== sync compares the pinned dashboard release with the source's (systems42#207)"
+PINS="$TMP/pins"
+"$SCRIPT" new "$PINS" --name "Pins" >/dev/null 2>&1
+pinsq() { git -C "$PINS" -c user.name=test -c user.email=test@example.invalid "$@"; }
+set_pin() {  # set_pin <version>: the project names this dashboard release, committed
+  sed -i.bak "s|^dashboard_version:.*|dashboard_version: $1|" "$PINS/sys42/sys42.yaml" && rm "$PINS/sys42/sys42.yaml.bak"
+  pinsq add -A && pinsq commit -q --allow-empty -m "pin $1"
+}
+sync_pins() { "$SCRIPT" sync "$PINS" >"$TMP/pins.out" 2>&1; }
+USED="This method is used with dashboard $PIN."
+sync_pins && ! grep -qF "$USED" "$TMP/pins.out"
+check $? "the same release gets no hint"
+mkdir -p "$TMP/launchers/v0.1.0"
+printf '#!/usr/bin/env bash\n# launcher of dashboard 0.1.0\n' > "$TMP/launchers/v0.1.0/dashboard.sh"
+set_pin '"0.1.0"'
+sync_pins && grep -qF "$USED The project names 0.1.0." "$TMP/pins.out" && grep -qF "Set dashboard_version: \"$PIN\"" "$TMP/pins.out"
+check $? "an older release gets a hint with the one to set, and sync still succeeds"
+set_pin "\"$PIN\""
+sync_pins && cmp -s "$TMP/launchers/v$PIN/dashboard.sh" "$PINS/sys42/dashboard.sh" && ! grep -qF "$USED" "$TMP/pins.out"
+check $? "following the hint (set, commit, sync) installs that launcher and ends the hint"
+set_pin '"99.0.0"'
+sync_pins && grep -qF "$USED The project names 99.0.0." "$TMP/pins.out" && ! grep -qF "Set dashboard_version" "$TMP/pins.out"
+check $? "a newer release is named, without advice to go back"
+set_pin ''
+sync_pins && grep -qF "$USED The project names none." "$TMP/pins.out" && grep -qF "Set dashboard_version: \"$PIN\"" "$TMP/pins.out"
+check $? "a project that names no release gets the hint"
+set_pin 'local'
+sync_pins && ! grep -qF "$USED" "$TMP/pins.out"
+check $? "dashboard_version: local gets no hint"
+
 echo "== harvest"
 tmpl="$(ls "$TARGET/sys42/method/templates/en"/*.md | head -1)"
 echo "# harvested tweak" >> "$tmpl"

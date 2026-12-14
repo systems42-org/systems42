@@ -32,6 +32,10 @@ Unreleased changes sit at the top until the next Starter Kit release.
   the log, and the loops are skills. `migrate-layout.py` deletes them.
 
 ### Added
+- **Sync says when the project names another dashboard release.** At its end
+  `new-project.sh sync` compares the project's `dashboard_version:` with the
+  one of the repository it syncs from. If the project's is older or missing,
+  it says which one to set.
 - **Implement starts from a roadmap entry or a building block.** It proposes
   the open requirements behind it, from the new script `candidates.py`, and
   builds what you confirm in one pull request.
