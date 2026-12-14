@@ -46,7 +46,9 @@ own heading that says it is a summary and who wrote it.
 
 Show the file's path and its full text in the chat, and wait for the human's
 approval. The human may ask for changes; show the changed text again. The request
-itself, however short, is not that approval.
+itself, however short, is not that approval. This holds too when the message
+already quotes the whole text: the file also has a name and a header the human
+has not seen.
 
 ## 4. Create and commit it
 
