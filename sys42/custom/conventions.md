@@ -1,4 +1,4 @@
-# Systems42 Meta conventions
+# Systems42 conventions
 
 ## Skill retrospectives
 
@@ -18,3 +18,17 @@ to correct.
 When the review identifies a concrete improvement, prepare an issue draft
 that names the skill, describes the observed behavior, and proposes a change.
 Show the draft to the human and get approval before filing it.
+
+## Headless trial after a skill change
+
+When a run changes a skill, or a rule an agent must follow before it acts,
+suggest a headless trial with a weaker model before the pull request, for
+example Claude Haiku, Codex Luna or Mistral Large. It is a suggestion, not a
+gate: the human may decline.
+
+- Run it in a separate clone without a remote.
+- Ask as a user would, in more than one wording, without naming the skill.
+- One pass proves little: repeat the request about five times.
+- Judge what the agent did (files, commits), not what it says it did.
+- After a change to the wording, run the trial again.
+- Name the model and the pass rate in the pull request.
