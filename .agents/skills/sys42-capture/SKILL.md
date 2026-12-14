@@ -1,13 +1,12 @@
 ---
 name: sys42-capture
 description: >
-  Use whenever the human wants something saved, put or dropped into `sys42/spec/raw/`
-  ("put X into raw/", "save this in raw/ for later"), also when nothing is to be
-  captured yet: load this skill before writing the file, because the human approves
-  its text first (Recover reports are exempt). Use it also to turn a source into wiki
-  pages: when the user runs `/sys42-capture` or asks to capture something (a file in
-  the inbox, a GitHub issue or pull request, a URL, pasted text, what was just
-  discussed), or has put a new file into the inbox. Not for inspecting, reporting or
+  Use it to turn a source into wiki pages: when the user runs `/sys42-capture`, has
+  put a new file into the inbox `sys42/spec/raw/`, or asks to capture something, such
+  as a GitHub issue or pull request, a URL, pasted text or what was just discussed.
+  Load it too before you write a file into that inbox that is only to be captured
+  later ("put X into raw/", "save this in raw/ for later"): the human approves its
+  text first (Recover reports are exempt). Not for inspecting, reporting or
   bootstrapping.
 argument-hint: "[inbox file, GitHub issue or PR, URL, or empty to pick one]"
 ---
