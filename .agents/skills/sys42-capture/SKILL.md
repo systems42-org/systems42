@@ -1,12 +1,14 @@
 ---
 name: sys42-capture
 description: >
-  Turn a source into wiki pages. Use when the user runs `/sys42-capture` or asks to
-  capture something: a file in the `sys42/spec/raw/` inbox, a GitHub issue or pull
-  request, a URL, pasted text or what was just discussed, or when the human has put a
-  new file into that inbox. Use it too before you add a file to that inbox, even for a
-  later capture ("put X into raw/"): the human approves the text first (Recover
-  reports are exempt). Not for inspecting, reporting or bootstrapping.
+  Use whenever the human wants something saved, put or dropped into `sys42/spec/raw/`
+  ("put X into raw/", "save this in raw/ for later"), also when nothing is to be
+  captured yet: load this skill before writing the file, because the human approves
+  its text first (Recover reports are exempt). Use it also to turn a source into wiki
+  pages: when the user runs `/sys42-capture` or asks to capture something (a file in
+  the inbox, a GitHub issue or pull request, a URL, pasted text, what was just
+  discussed), or has put a new file into the inbox. Not for inspecting, reporting or
+  bootstrapping.
 argument-hint: "[inbox file, GitHub issue or PR, URL, or empty to pick one]"
 ---
 
