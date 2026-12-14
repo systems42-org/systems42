@@ -1,16 +1,13 @@
 ---
 name: sys42-capture
 description: >
-  Run the Capture loop on one source from the `sys42/spec/raw/` inbox: an opening round of
-  questions, then typed, interlinked wiki pages, a closing round, the index and
-  one commit. Use when the user runs `/sys42-capture`, says "capture <file>",
-  "capture the new file in sys42/spec/raw/", or otherwise asks to turn a source in the
-  `sys42/spec/raw/` inbox (interview notes, transcript, spec, ticket, dictated loop
-  definition, recovery report) into wiki pages. Also use to capture a source that
-  is not yet a file there ("capture GitHub issue #1", a pull request, a URL,
-  pasted text, what was just discussed), or when a source has been
-  dropped into `sys42/spec/raw/` and nobody has captured it yet. Not for inspecting the
-  wiki, reporting, or bootstrapping an empty vault.
+  Use it to turn a source into wiki pages: when the user runs `/sys42-capture`, has
+  put a new file into the inbox `sys42/spec/raw/`, or asks to capture something, such
+  as a GitHub issue or pull request, a URL, pasted text or what was just discussed.
+  Load it too before you write a file into that inbox that is only to be captured
+  later ("put X into raw/", "save this in raw/ for later"): the human approves its
+  text first (Recover reports are exempt). Not for inspecting, reporting or
+  bootstrapping.
 argument-hint: "[inbox file, GitHub issue or PR, URL, or empty to pick one]"
 ---
 
@@ -30,6 +27,7 @@ it against the top level of `sys42/spec/raw/` (the inbox — not `sys42/spec/raw
 | Argument | Do |
 |---|---|
 | names a GitHub issue or pull request, a URL, pasted text or the conversation | follow [outside-the-inbox.md](outside-the-inbox.md) first: show the text in the chat, create the file only once the human approves it |
+| asks only for a file in the inbox, to capture later | follow [outside-the-inbox.md](outside-the-inbox.md) and stop once the file is committed |
 | matches exactly one inbox file | capture it |
 | matches several | list the matches, ask which one |
 | matches none / empty | list the inbox, ask which one — or, if there is exactly one file, propose it |
