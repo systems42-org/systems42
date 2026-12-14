@@ -70,7 +70,7 @@ cmp -s "$TMP/launchers/v$PIN/dashboard.sh" "$TARGET/sys42/dashboard.sh"; check $
 cmp -s "$SRC_ROOT/.gitignore" "$TARGET/.gitignore"; check $? "new starts the project's .gitignore as a copy"
 [ ! -e "$TARGET/Makefile" ] && [ ! -e "$TARGET/meta.mk" ]; check $? "new ships no Makefile (DR-049)"
 cmp -s "$SRC_ROOT/sys42/method/AGENTS.md" "$TARGET/sys42/method/AGENTS.md"; check $? "the schema ships as sys42/method/AGENTS.md"
-grep -q 'sys42:begin' "$TARGET/AGENTS.md" && grep -q 'sys42/method/AGENTS.md' "$TARGET/AGENTS.md" && ! grep -q "Maintaining the method" "$TARGET/AGENTS.md"
+grep -q 'sys42:begin' "$TARGET/AGENTS.md" && grep -q 'sys42/method/AGENTS.md' "$TARGET/AGENTS.md" && grep -q 'before the human has approved' "$TARGET/AGENTS.md" && ! grep -q "Maintaining the method" "$TARGET/AGENTS.md"
 check $? "new writes a root AGENTS.md with only the Systems42 block"
 [ ! -e "$TARGET/sys42/method/adr" ]; check $? "no sys42/method/adr/ (decisions are wiki content, DR-034)"
 [ -d "$TARGET/sys42/spec/wiki/decisions" ] && only_gitkeep "$TARGET/sys42/spec/wiki/decisions"; check $? "sys42/spec/wiki/decisions exists and is empty"

@@ -18,7 +18,8 @@ Unreleased changes sit at the top until the next Starter Kit release.
   chat as the raw file it would be. Only once you approve it is the file
   created, committed as `Source: <title>`, before the opening round. For
   comments Capture asks whether they go in. You can also ask only for the file
-  ("put a proposal for X into `raw/`") and capture it later.
+  ("put a proposal for X into `raw/`") and capture it later. The Systems42
+  block in a project's root `AGENTS.md` now states the approval rule too.
 
 ### Removed
 - **The migrations from before metamodel 0.7.** `new-project.sh` no longer
