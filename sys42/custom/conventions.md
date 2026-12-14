@@ -1,4 +1,4 @@
-# Systems42 Meta conventions
+# Systems42 conventions
 
 ## Skill retrospectives
 
