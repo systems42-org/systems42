@@ -116,7 +116,7 @@ guidance at the step it concerns.
    as an existing page of another type (same slug/title — e.g. a building block that implements an
    existing domain term), add the reciprocal `related:` link on **both** pages now
    (Tier 1 of the relations check in the `sys42-inspect` skill, so the relationship inspection stays cleanup). Link the source
-   in `sources:` and add the page to the source's `ingested-pages:`. Apply the relevant
+   in `sources:` and add the page to the source's `captured-pages:`. Apply the relevant
    `sys42/method/anchors/` standard (goal frame, story format/quality, priority) and
    cite it; flag conformance gaps as Issues per step 6.
    **Diagrams follow their pages.** For every page you change, find the

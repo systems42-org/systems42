@@ -20,7 +20,7 @@ judgment call (same stance as the other Inspect checks).
    Repair reciprocity — but **only** for the symmetric relation `related:`. Never touch
    the *directional* fields (`parent:`, `sources:`, `goal:`). The reverse of `parent:`
    and `goal:` is a projection (Children, Goal-coverage). The reverse of `sources:` is
-   the source's `ingested-pages:`, which capture writes (step 5); this audit never
+   the source's `captured-pages:`, which capture writes (step 5); this audit never
    repairs it.
 3. **Entity ⇄ import-format / boundary-owner (medium — candidate).** A data entity marked
    *configuration* (loaded from a file — body says "loaded via CSV/file", or a
