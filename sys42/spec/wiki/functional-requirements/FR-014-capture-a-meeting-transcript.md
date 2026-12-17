@@ -4,7 +4,7 @@ type: functional-requirement
 title: Capture a meeting transcript
 status: draft
 created: 2026-10-13
-updated: 2026-12-04
+updated: 2026-12-17
 sources: ["[[SRC-007-team-meeting-2026-10-12]]"]
 related: ["[[DT-003-capture]]", "[[ACT-001-capture]]", "[[STK-001-business-analysts]]"]
 tags: [functional-requirement]

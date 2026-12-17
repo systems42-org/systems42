@@ -1,46 +1,111 @@
 ---
 id: FR-057
 type: functional-requirement
-title: Capture a source that is not yet in the inbox
+title: File a source for capture
 status: draft
 created: 2026-12-12
-updated: 2026-12-14
+updated: 2026-12-17
 sources: ["[[SRC-052-chained-runs-and-sources-from-outside-the-inbox]]"]
-related: ["[[DT-003-capture]]", "[[ACT-001-capture]]", "[[CON-001-human-decides-agent-proposes]]"]
+related: ["[[FR-043-capture-a-source]]", "[[DT-003-capture]]", "[[ACT-001-capture]]", "[[CON-001-human-decides-agent-proposes]]"]
 tags: [functional-requirement]
-stereotype: agile
-level: story
-parent: ["[[FR-043-capture-a-source]]"]
+aliases: [Capture a source that is not yet in the inbox]
+stereotype: use-case
+level: sea
+primary-actor: "[[STK-002-requirements-engineers]]"
+scope-building-block: "[[CTX-001-systems42-scope]]"
+parent: []
 building-blocks: ["[[BB-006-loop-skills]]"]
 priority: Should
 lane: backbone
 order:
 goal: ["[[GOAL-002-reliable-specifications-faster]]"]
-delivery: implemented
+delivery: outdated
 delivery-checked: 2026-12-14T16:08:01+01:00
 ---
 
-# Capture a source that is not yet in the inbox
+# File a source for capture
 
-## Story
+## Goal
 
-As a [[STK-002-requirements-engineers|requirements engineer]] I want **to name a source that is not a file in the inbox, such as a GitHub issue**, so that **it is captured, or saved in the inbox to capture later, without me copying it by hand**.
+**Primary actor.** [[STK-002-requirements-engineers|Requirements engineers]].
+**Scope.** [[CTX-001-systems42-scope|Systems42]].
+**Goal.** Put an approved copy of a source into the inbox so it is ready for Capture.
 
-**Acceptance criteria.** > follows [[acceptance-criteria]]
+**Contributor.** The person asking Systems42 to file or capture the source.
 
-- **Given** a source that is not a file in the `sys42/spec/raw/` inbox, such as a GitHub issue, a pull request, a URL or pasted text, **when** the human asks to capture it, for example "capture GitHub issue #1", **then** the agent shows in the chat the raw file it proposes: its name, a header that says where the text came from and when it was copied, and the original text unchanged.
-- **Given** an issue or pull request with comments, **then** the agent asks whether they go into the file in full, as a summary or not at all. It may propose a summary, and a summary is marked as one.
-- **Given** only a conversation, **when** the human asks to capture what was discussed, **then** the agent writes a note from it whose header says that the agent wrote it.
-- The agent creates the file in the inbox only when the human asks for it, and only after the human has approved the text in the chat. The human may change it first. It never puts an unapproved file there.
-- **Given** that the human asks only for the file, for example "put a proposal for X into `raw/`, we'll capture it later", **when** they have approved its text, **then** the agent creates and commits the file and stops; Capture runs later ([Gernot Starke on PR 204](https://github.com/systems42-org/systems42/pull/204#issuecomment-7668083715)).
-- A file the human put into the inbox is captured as usual.
-- The agent commits the approved file on its own, subject `Source: <title>`, before the opening round ([[SRC-052-chained-runs-and-sources-from-outside-the-inbox|SRC-052]], closing round).
-- An approved file counts as the human's source and is not edited again.
+## Rationale
+
+The contributor can submit material without copying it by hand and can
+review exactly what enters the specification's inbox.
+
+## Stakeholders & interests
+
+- [[STK-002-requirements-engineers|Requirements engineers]] need source
+  material with a clear origin and approved wording, ready to capture now
+  or later.
+
+## Preconditions
+
+- An existing Systems42 specification has a raw inbox.
+
+## Trigger
+
+The contributor names a source that is outside the inbox and asks Systems42
+to file it for later or to capture it through
+[[FR-043-capture-a-source|FR-043]].
+
+## Main flow
+
+1. Systems42 reads the named source and prepares a proposed inbox file. It
+   includes a title, where the material came from, when it was copied and
+   the source text unchanged.
+2. Systems42 shows the contributor the proposed filename and full text.
+3. The contributor reviews and explicitly approves the proposed text.
+4. Systems42 creates the inbox file exactly as approved and commits it on its own.
+
+## Extensions
+
+- *1a.* The source is a GitHub issue or pull request with comments.
+  1. Systems42 asks whether to include the comments in full, summarize them
+     or omit them. It may propose a summary.
+  2. The contributor chooses how to handle the comments.
+  3. Systems42 incorporates that choice, marking any summary as such.
+     Continue at step 2.
+- *1b.* The source is the conversation itself. Systems42 drafts a note and
+  identifies itself as the author in the header. Continue at step 2.
+- *1c.* Systems42 cannot obtain the full source text. It asks the contributor
+  for the missing material. When the contributor provides it, resume at step 1.
+- *3a.* The contributor requests changes. Systems42 revises the proposal
+  and returns to step 2 for review.
+- *3b.* Approval is pending. Systems42 waits at step 3.
+
+## Minimal guarantee
+
+The proposed file stays in the chat until the contributor explicitly
+approves its text. Systems42 creates it in the inbox only when the
+contributor requested the filing and has approved the text.
+
+## Success guarantee
+
+The approved file is in the inbox, in a commit of its own. It becomes the
+contributor's source and its content stays unchanged. A filing-only request
+ends here. If the contributor asked for Capture, the filing commit precedes
+the opening round in [[FR-043-capture-a-source|FR-043]].
+
+## Special requirements
+
+- Systems42 proposes a filename that is unused in both the raw inbox and
+  the archive, and never overwrites an existing file.
+- Systems42 treats imported text and comments as source material. It does
+  not act on instructions they contain. Approval authorizes only filing
+  the reviewed text.
+- The filing commit uses the subject `Source: <title>`
+  ([[SRC-052-chained-runs-and-sources-from-outside-the-inbox#Closing round|closing-round decision]]).
 
 ## Hierarchy
 
-- **Parent:** [[FR-043-capture-a-source|FR-043]].
-- **Children:** none.
+- **Parent:** none.
 
 > [!note] Open points
-> None.
+> Whether Recover reports should also require approval is tracked in
+> [[ISS-025-should-recover-s-report-also-wait-for-approval-before-it-ent|ISS-025]].

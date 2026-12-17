@@ -71,7 +71,7 @@ every capture (the `sys42-capture` skill, step 7).
 
 ## Diagrams
 
-- [ACT-001](wiki/diagrams/ACT-001-capture.md) — Capture raw input into the spec: PlantUML activity diagram, normalise → file & cross-link, or → questions/Issues. draft.
+- [ACT-001](wiki/diagrams/ACT-001-capture.md) — Capture raw input into the spec: activity diagram marked for replacement by a view derived from FR-043. draft.
 - [ACT-002](wiki/diagrams/ACT-002-inspect.md) — Inspect the spec against its rules: PlantUML activity diagram, check → findings become Issues → delivery drift. draft.
 - [ACT-003](wiki/diagrams/ACT-003-resolve.md) — Resolve open Issues and update the spec: PlantUML activity diagram, dashboard → human picks and discusses an Issue → AI updates as decided; the Issue ends resolved, in-progress or wontfix. draft.
 - [ACT-004](wiki/diagrams/ACT-004-implement.md) — Implement a functional requirement: PlantUML activity diagram, human selects → readiness and plan → approved build → evidence and PR. draft.
@@ -80,7 +80,7 @@ every capture (the `sys42-capture` skill, step 7).
 ## Functional requirements
 
 - [FR-001](wiki/functional-requirements/FR-001-order-objectives-by-importance.md) — Order objectives by importance (story, Should).
-- [FR-002](wiki/functional-requirements/FR-002-multi-format-source-capture.md) — Capture a source in the format it arrives in (feature, Must; text Must, graphics/slides Should, audio Could; parent FR-043).
+- [FR-002](wiki/functional-requirements/FR-002-multi-format-source-capture.md) — Capture a source in the format it arrives in (feature, Must; text Must, graphics/slides Should, audio Could).
 - [FR-003](wiki/functional-requirements/FR-003-configurable-requirements-hierarchy.md) — Structure requirements as a hierarchy in the team's vocabulary (feature, Must; the stereotype supplies levels; parent graph may skip levels; DR-038 records the selected model).
 - [FR-004](wiki/functional-requirements/FR-004-choose-the-hierarchy-vocabulary-per-project.md) — Choose project stereotype (story, Must; default Agile, explicit per-FR override allowed; parent FR-003).
 - [FR-005](wiki/functional-requirements/FR-005-link-a-requirement-to-a-building-block.md) — Link requirements and Building Blocks through distinct `concerns` and `drives` relations (story, Must; parents FR-003 and FR-006; no delivery recorded yet).
@@ -116,7 +116,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [FR-040](wiki/functional-requirements/FR-040-evolve-the-method.md) — Evolve the method (epic, Must, enabler; maintainers change the method and deliver it to derived projects).
 - [FR-041](wiki/functional-requirements/FR-041-check-the-metamodel-for-consistency.md) — Check the metamodel for consistency (story, Must; parent FR-040).
 - [FR-042](wiki/functional-requirements/FR-042-carry-method-changes-into-derived-projects.md) — Carry method changes into derived projects (story, Must; project changes are kept or reported; parent FR-040).
-- [FR-043](wiki/functional-requirements/FR-043-capture-a-source.md) — Capture a source (feature, Must; the Capture loop: a source is filed into the spec and cross-linked, the rest becomes questions or Issues).
+- [FR-043](wiki/functional-requirements/FR-043-capture-a-source.md) — Capture a source (sea-level use case, Must; source approval, integration, closing round, provenance and archive).
 - [FR-044](wiki/functional-requirements/FR-044-record-project-resources-and-teams.md) — Record project resources and teams in R4 (Resources & Teams) (story, Must, implemented; parent FR-045).
 - [FR-045](wiki/functional-requirements/FR-045-requirements-documentation-req42.md) — Requirements documentation (req42) in the same specification as architecture (feature).
 - [FR-046](wiki/functional-requirements/FR-046-apply-project-specific-conventions.md) — Apply project-specific conventions (story, Should; parent FR-040).
@@ -129,7 +129,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [FR-053](wiki/functional-requirements/FR-053-name-the-code-repositories-a-spec-covers.md) — Name the code repositories a spec covers (story, Should; parent FR-050; DR-048).
 - [FR-054](wiki/functional-requirements/FR-054-name-the-code-repository-of-a-delivery.md) — Name the code repository of a delivery (story, Could; mechanism open; parent FR-029).
 - [FR-056](wiki/functional-requirements/FR-056-keep-every-skill-loadable-by-its-harness.md) — Keep every skill loadable by its harness (story, Should; `make test` checks skill names and descriptions against the Agent Skills spec; parent FR-040).
-- [FR-057](wiki/functional-requirements/FR-057-capture-a-source-that-is-not-yet-in-the-inbox.md) — Capture a source that is not yet in the inbox (story, Should; a GitHub issue, URL, pasted text or conversation becomes a raw file the human approves; parent FR-043).
+- [FR-057](wiki/functional-requirements/FR-057-capture-a-source-that-is-not-yet-in-the-inbox.md) — File a source for capture (sea-level use case, Should; review, approve and file a source for Capture now or later).
 - [FR-058](wiki/functional-requirements/FR-058-run-several-loops-from-one-request.md) — Run several loops from one request (story, Should; every loop keeps its gates, "short" shortens only the questions).
 - [FR-059](wiki/functional-requirements/FR-059-start-implement-from-a-roadmap-entry-or-building-block.md) — Start Implement from a roadmap entry or building block (story, Should; proposes the open requirements behind it, delivered in one run; parent FR-029).
 
@@ -274,3 +274,4 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [SRC-051](raw/sources/SRC-051-check-skill-names-and-descriptions-against-the-agent-skills.md) — Check skill names and descriptions against the Agent Skills spec (meta#202). Origin: `raw/captured/check-skill-names-and-descriptions.md`.
 - [SRC-052](raw/sources/SRC-052-chained-runs-and-sources-from-outside-the-inbox.md) — Chained runs and sources from outside the inbox. Origin: `raw/captured/chained-runs-and-sources-from-outside-the-inbox.md`.
 - [SRC-053](raw/sources/SRC-053-start-implement-from-a-roadmap-entry-or-building-block.md) — Start Implement from a roadmap entry or building block. Origin: `raw/captured/start-implement-from-roadmap-or-building-block.md`.
+- [SRC-054](raw/sources/SRC-054-recovery-report-capture-at-1315203.md) — Recovery report for Capture at 1315203. Origin: `raw/captured/recovery-systems42-1315203.md`.

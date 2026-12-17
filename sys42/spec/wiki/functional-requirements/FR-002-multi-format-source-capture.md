@@ -4,14 +4,14 @@ type: functional-requirement
 title: Capture a source in the format it arrives in
 status: draft
 created: 2026-10-07
-updated: 2026-12-04
+updated: 2026-12-17
 sources: ["[[SRC-004-additional-requirements]]", "[[SRC-007-team-meeting-2026-10-12]]"]
 related: ["[[STK-001-business-analysts]]", "[[STK-002-requirements-engineers]]", "[[DT-002-starter-kit]]", "[[FR-014-capture-a-meeting-transcript]]"]
 tags: [functional-requirement]
 aliases: [Multi-format source capture]
 stereotype: agile
 level: feature
-parent: ["[[FR-043-capture-a-source]]"]
+parent: []
 priority: Must
 lane: backbone
 order:
@@ -38,7 +38,7 @@ one story per format as the backlog grows.
 
 ## Hierarchy
 
-- **Parent:** [[FR-043-capture-a-source|FR-043]].
+- **Parent:** none.
 - **Children:** none yet.
 
 > [!note] Open points
