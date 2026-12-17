@@ -13,6 +13,11 @@ Unreleased changes sit at the top until the next Starter Kit release.
 ## [Unreleased]
 
 ### Changed
+- **New projects start on dashboard 0.27.2.** This wiki, and so every project
+  created or synced from it, names `dashboard_version: "0.27.2"` instead of
+  0.26.0. The newer releases make every link readable in dark mode and leave
+  no dead link on the About page. Run
+  `./sys42/dashboard.sh update` in an existing project to move to it.
 - **Capture takes a source from outside the inbox.** "Capture GitHub issue #1",
   a pull request, a URL, pasted text or a conversation is shown to you in the
   chat as the raw file it would be. Only once you approve it is the file
