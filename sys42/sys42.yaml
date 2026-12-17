@@ -9,4 +9,4 @@ tagline: ""               # one line, shown under the name in the dashboard hero
 # default_stereotypes: {functional-requirement: agile}  # optional: the stereotype new pages get, per type (FR-004)
 language: en                       # the project language (ISO 639-1): pages are captured in it; templates come from method/templates/<language>/, else en
 brand: systems42  # the brand the dashboard ships, byte-identical to sys42/method/brand/ (CON-006)
-dashboard_version: "0.26.0"  # the dashboard release this wiki uses, quoted
+dashboard_version: "0.27.2"  # the dashboard release this wiki uses, quoted
