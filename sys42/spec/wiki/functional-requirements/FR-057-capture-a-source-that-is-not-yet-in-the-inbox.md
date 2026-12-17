@@ -19,8 +19,8 @@ priority: Should
 lane: backbone
 order:
 goal: ["[[GOAL-002-reliable-specifications-faster]]"]
-delivery: outdated
-delivery-checked: 2026-12-14T16:08:01+01:00
+delivery: implemented
+delivery-checked: 2026-12-17T16:50:06+01:00
 ---
 
 # File a source for capture

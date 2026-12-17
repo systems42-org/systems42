@@ -18,6 +18,8 @@ priority: Must
 lane: backbone
 order:
 goal: ["[[GOAL-002-reliable-specifications-faster]]", "[[GOAL-003-current-spec-at-near-zero-maintenance]]"]
+delivery: implemented
+delivery-checked: 2026-12-17T16:33:57+01:00
 ---
 
 # Capture a source

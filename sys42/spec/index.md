@@ -89,7 +89,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [FR-008](wiki/functional-requirements/FR-008-use-architecture-information-in-code-generation-and-planning.md) — Use architecture information in code generation and planning (story, Could; parent FR-006).
 - [FR-009](wiki/functional-requirements/FR-009-decision-records.md) — Record decisions in one place: one type, kind architecture/business/undefined, with a rule for what counts as a decision (feature, Should; **built** 2026-10-17, DR-034).
 - [FR-010](wiki/functional-requirements/FR-010-requirements-dashboard.md) — Browse the wiki in a dashboard (feature, Must; the product-level statement, driver of BB-001; the dashboard's own requirements are in systems42-dashboard).
-- [FR-014](wiki/functional-requirements/FR-014-capture-a-meeting-transcript.md) — Capture a meeting transcript (story, Should; parent FR-043).
+- [FR-014](wiki/functional-requirements/FR-014-capture-a-meeting-transcript.md) — Capture a meeting transcript (story, Should, implemented; parent FR-043).
 - [FR-015](wiki/functional-requirements/FR-015-prepare-and-redact-a-meeting-source-before-it-enters-raw.md) — Redact a meeting source before capture (story, Won't; idea).
 - [FR-016](wiki/functional-requirements/FR-016-spec-inspection.md) — Inspect the spec against its rules (feature, Should).
 - [FR-017](wiki/functional-requirements/FR-017-define-consistency-rules-as-checkable-guardrails.md) — Define consistency rules (story, Could; parent FR-016).
@@ -116,7 +116,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [FR-040](wiki/functional-requirements/FR-040-evolve-the-method.md) — Evolve the method (epic, Must, enabler; maintainers change the method and deliver it to derived projects).
 - [FR-041](wiki/functional-requirements/FR-041-check-the-metamodel-for-consistency.md) — Check the metamodel for consistency (story, Must; parent FR-040).
 - [FR-042](wiki/functional-requirements/FR-042-carry-method-changes-into-derived-projects.md) — Carry method changes into derived projects (story, Must; project changes are kept or reported; parent FR-040).
-- [FR-043](wiki/functional-requirements/FR-043-capture-a-source.md) — Capture a source (sea-level use case, Must; source approval, integration, closing round, provenance and archive).
+- [FR-043](wiki/functional-requirements/FR-043-capture-a-source.md) — Capture a source (sea-level use case, Must, implemented; source approval, integration, closing round, provenance and archive).
 - [FR-044](wiki/functional-requirements/FR-044-record-project-resources-and-teams.md) — Record project resources and teams in R4 (Resources & Teams) (story, Must, implemented; parent FR-045).
 - [FR-045](wiki/functional-requirements/FR-045-requirements-documentation-req42.md) — Requirements documentation (req42) in the same specification as architecture (feature).
 - [FR-046](wiki/functional-requirements/FR-046-apply-project-specific-conventions.md) — Apply project-specific conventions (story, Should; parent FR-040).
@@ -129,7 +129,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [FR-053](wiki/functional-requirements/FR-053-name-the-code-repositories-a-spec-covers.md) — Name the code repositories a spec covers (story, Should; parent FR-050; DR-048).
 - [FR-054](wiki/functional-requirements/FR-054-name-the-code-repository-of-a-delivery.md) — Name the code repository of a delivery (story, Could; mechanism open; parent FR-029).
 - [FR-056](wiki/functional-requirements/FR-056-keep-every-skill-loadable-by-its-harness.md) — Keep every skill loadable by its harness (story, Should; `make test` checks skill names and descriptions against the Agent Skills spec; parent FR-040).
-- [FR-057](wiki/functional-requirements/FR-057-capture-a-source-that-is-not-yet-in-the-inbox.md) — File a source for capture (sea-level use case, Should; review, approve and file a source for Capture now or later).
+- [FR-057](wiki/functional-requirements/FR-057-capture-a-source-that-is-not-yet-in-the-inbox.md) — File a source for capture (sea-level use case, Should, implemented; review, approve and file a source for Capture now or later).
 - [FR-058](wiki/functional-requirements/FR-058-run-several-loops-from-one-request.md) — Run several loops from one request (story, Should; every loop keeps its gates, "short" shortens only the questions).
 - [FR-059](wiki/functional-requirements/FR-059-start-implement-from-a-roadmap-entry-or-building-block.md) — Start Implement from a roadmap entry or building block (story, Should; proposes the open requirements behind it, delivered in one run; parent FR-029).
 
