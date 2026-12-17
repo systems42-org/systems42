@@ -1,56 +1,40 @@
-# How Systems42 is delivered: releases with a manifest
+# Systems42 Starter Kit: releases, installation, and platform support
 
-Note from 10 December 2026, written by Claude from a discussion with pgerstbach on 7 to 10 December. Split on 10 December from [delivery-install-into-repository.md](ingested/delivery-install-into-repository.md), which holds the context, the decision drivers and the install into a repository that this part builds on.
+The first Systems42 release must support four installation paths on Windows, macOS, and Linux. The paths serve different starting points and share one release payload. See the [installation discussion](https://github.com/systems42-org/systems42/issues/78#issuecomment-7783788052) and the [release packaging agreement](https://github.com/systems42-org/systems42/issues/79#issuecomment-7286366688).
 
-## Proposal
+## Launch requirements
 
-### 1. Releases with a manifest, and `meta` runs its own HEAD
+1. **Clone and run the new-project skill.** Clone Systems42 and use the new-project skill to create a project from that checkout. On Windows, Claude Code must discover and run that skill from a fresh clone without symlink privileges.
+2. **Download and extract a ZIP.** Extract the versioned ZIP into a new folder and open a Starter Kit containing the method, an empty spec, `sys42/sys42.yaml`, project skills, and agent instructions. The documented workflow explains how to initialize Git before Bootstrap commits the first pages.
+3. **Install through a setup skill.** On each supported OS, users of the supported launch harnesses (Codex and Claude Code) can install the setup skill for one project or for their user account using the harness's documented skill location. By default the skill fetches the installer and ZIP from the same latest stable GitHub release. Users can select a release tag. The skill verifies SHA-256 checksums for both downloads before running the installer against the chosen repository, then directs the user to the existing Bootstrap skill.
+4. **Install from the terminal.** Run the documented installer against an empty or existing Git repository. The command accepts a release tag or a local release ZIP. Every path that installs into an existing repository follows the [existing-repository acceptance criteria](../wiki/functional-requirements/FR-052-install-systems42-into-an-existing-repository-without-changi.md), including preserving project files and custom skills, limiting edits to agent instructions to the managed block, and stopping at conflicts before writing.
 
-- The method files in `meta` are the source.
-- A **release** is a tagged snapshot of them, with a **manifest** that lists every installed file and its hash.
-- `meta` **pins no release**. With a pin, every method change becomes edit, release, upgrade, and we lose trying a change in the same session. This is the compiler problem: a compiler can be built with an earlier release of itself, but its developers work on HEAD.
-- **CI checks what users receive:** install the release into an empty repository and into an existing one, and upgrade a project from the previous release, keeping its pages and its `custom/conventions.md`.
+On Windows, installation and Bootstrap work from native tools without WSL, Bash, or symlink privileges. Document prerequisites before installation, including a supported Python version, PyYAML for the method scripts that need it, Git and any required harness. Once those prerequisites are met and the Starter Kit is in a Git repository, Bootstrap runs without further setup. Every shipped skill that invokes a Python method script uses the documented interpreter for the platform, including `py -3` or `python` on Windows.
 
-The manifest also lets an upgrade remove skills that a release retired (today `sync` leaves them behind), gives `harvest` a baseline, and lets an upgrade detect local changes instead of overwriting them ([meta#84](https://github.com/systems42-org/meta/issues/84)). It takes over the job of the allow-list in `new-project.sh`.
+For each release, verify all four routes on Windows, macOS, and Linux through creation of the first Bootstrap page. Automate ZIP extraction, installer runs against empty and existing repositories, preservation of existing files, refusal before writes on collisions, manifest checks, and page creation using the Bootstrap command. Test that missing or mismatched checksums stop the setup skill before installer execution or writes to the target repository. Smoke-test discovery and invocation of both skill entry points in each supported launch harness. Assembly from an unreleased checkout uses that checkout as its input.
 
-### 2. The release sets the dashboard version
+Expand [FR-050](../wiki/functional-requirements/FR-050-install-systems42-into-a-repository.md) to cover the four launch routes and distribution. Keep its existing empty and existing repository behavior. Upgrades and harvest are separate from first installation. The day-one portability claim covers installation and Bootstrap, plus dashboard startup under the conditions below.
 
-The dashboard reads the metamodel, so a project needs a dashboard release that can read its metamodel version. That pin stays, but it moves:
+## Release and installer proposal
 
-- **The kit release names the dashboard release** it was tested with. Projects stop pinning `dashboard_version` by hand. Since October, `meta` has had four commits only for pinning.
-- **`meta` holds the version the next kit release ships.** The PR that changes the metamodel also raises it.
-- **The dashboard repository runs its own HEAD** (`./dashboard.sh local`) instead of a pinned release of itself. Its CI tests against the metamodel of `meta` HEAD, as [CON-006](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/constraints/CON-006-the-dashboard-depends-on-the-metamodel-never-the-reverse.md) already requires.
-- `./dashboard.sh local` can point to a checkout next to the project (e.g. `../systems42-dashboard`), so an unreleased dashboard can be tried in `meta`. Today `local` works only inside the dashboard repository.
+The Systems42 repository runs and tests its own HEAD without pinning a Starter Kit release, so maintainers can try a method change in the same session. Derived projects select a release.
 
-**DR-005 stays.** [DR-005](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/decisions/DR-005-the-dashboard-lives-in-its-own-repository.md) (the dashboard lives in its own repository) was checked against the proposal on 8 December. Its reasons still hold:
+Build a single versioned Starter Kit ZIP from the tagged source in GitHub Actions. Publish it alongside the installer, the setup skill, and a SHA-256 checksum file for the installer and ZIP. Use one Python installer built with the standard library. The terminal, setup skill, and new-project skill call the same installer, and the release build uses the same assembly logic to create the ready-to-extract ZIP. The new-project skill's creation mode calls Python against the local checkout. Document current platform limits for the separate sync and harvest workflows.
 
-- Requirements and code belong together. Moving only the dashboard's wiki back into `meta` would separate them again, the option DR-005 rejected.
-- Merging the wikis collides IDs: the dashboard wiki has 74 FRs and about 200 pages, `meta` has 42 FRs.
-- Separate repositories enforce the one-way dependency of [CON-006](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/constraints/CON-006-the-dashboard-depends-on-the-metamodel-never-the-reverse.md). While the code lived in `meta`, it was broken ([ISS-005](https://github.com/systems42-org/systems42-dashboard/blob/main/wiki/issues/ISS-005-the-method-lint-imports-dashboard-code.md)).
-- DR-005's own condition for reconsidering (a stable metamodel or maintainers of its own) is not met.
+The manifest inventories the shipped files with their hashes and marks which ones the installer owns. It records the kit version and compatible dashboard release. For a given tag, installed files owned by Systems42 match the manifest across all four routes. Project-owned content, such as the spec and custom settings, is initialized for a fresh project and remains project-owned afterward. For shared files such as `AGENTS.md`, track only the managed block. Pin LF for shipped text files in the source checkout and verify hashes from a Windows clone. A development install uses the checkout's contents and dashboard pin and records the source commit separately from a published release.
 
-The effort of two PRs and a version step per cross-cutting change is a consequence DR-005 named. Point 2 lowers it without reversing DR-005. A count of cross-cutting PR pairs would show whether it ever outweighs the reasons.
+Build the manifest from an explicit package input list so maintainers can review what ships. The release manifest describes the output and is the installed baseline. An npm package can follow if there is demand. GitHub Releases is the primary distribution channel. A harness marketplace may distribute the setup skill, but the installer and Starter Kit remain available independently of any harness. The dashboard keeps its own container image.
 
-### 3. Distribution
+Generate regular files under `.claude/skills/` from the canonical `.agents/skills/` sources in both the source checkout and the packaged release. CI checks the generated files for drift. Update the [layout decision](../wiki/decisions/DR-049-systems42-lives-in-one-visible-sys42-folder-with-method-spec.md) and reconcile the [skill location decision](../wiki/decisions/DR-037-agents-md-and-agents-skills-as-canonical-locations.md). The upgrade design must account for projects with older managed symlinks.
 
-For go-live, the release is a download built by a GitHub Action, plus an install script, as agreed at the team meeting in Munich on 2026-11-30 ([meta#78](https://github.com/systems42-org/meta/issues/78), [meta#79](https://github.com/systems42-org/meta/issues/79)).
+## Dashboard version and Windows launch
 
-- An npm package can follow if users ask for one.
-- No container image for the kit: it is a set of files. The dashboard has its own image.
-- No harness plugin marketplace as the main channel: a plugin carries skills but not `sys42/`, and depends on one harness ([QR-002](../wiki/quality-requirements/QR-002-harness-independence.md)).
+The kit manifest is the source of truth for the tested dashboard version. The installer copies it into `dashboard_version` in `sys42/sys42.yaml`. Both the Bash launcher and the documented PowerShell workflow use that field. The dashboard launcher should stop offering `update` as a command that silently switches to the newest dashboard release. A later Starter Kit upgrade reports a locally changed dashboard version before replacing it. Maintainers update the candidate pin when the new metamodel requires a different dashboard release. The dashboard remains developed and released in its own repository. Test dashboard changes there against the Systems42 metamodel at HEAD, and let Systems42 maintainers test a neighboring dashboard checkout without publishing a release. See the [dashboard repository decision](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/decisions/DR-005-the-dashboard-lives-in-its-own-repository.md).
 
-[DT-002](../wiki/domain-terms/DT-002-starter-kit.md) still says "distributed as a ZIP and via npm / npx" and needs updating.
+For launch, verify that a Windows user with Docker Desktop can run the pinned Linux dashboard container from PowerShell and open the installed wiki in a browser. Publish the tested PowerShell command in the getting-started guide under `sys42/method/`. Mount the project directory read-only in the Windows workflow. The dashboard repository owns and publishes `sys42/dashboard.sh`. Release assembly and installs from the corresponding tagged checkout use the same verified launcher from the pinned dashboard release. Stop if that launcher cannot be verified. The ZIP already contains the launcher and needs no separate launcher download. Docker Desktop may use WSL 2 for the dashboard. The WSL-free requirement applies to Starter Kit installation and Bootstrap. The current Bash launcher and Gunicorn-based uv path do not provide native Windows startup. A Windows launcher, if added later, belongs to systems42-dashboard. In the dashboard repository, revise the [product scope](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/functional-requirements/FR-029-the-dashboard-as-a-product.md) and [portability requirement](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/quality-requirements/QR-002-runs-alike-on-linux-and-macos.md) to cover the tested Windows Docker workflow. Revise the [pinned-release startup requirement](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/functional-requirements/FR-042-start-a-pinned-release-with-one-command.md) so its update behavior and acceptance criteria follow the Starter Kit's dashboard pin.
 
-## Open questions
+## Follow-on work and release decisions
 
-1. **Command names:** what are `new`, `sync` and `harvest` called in the installer, and what does `harvest` become once a project has a manifest? It could be a diff against the installed release.
+Proposed scope for the first release: ship and test the four first-install paths and the dashboard start. Use the manifest from the first release so an upgrade can later compare the installed baseline, local edits, and the incoming release. An upgrade should preserve pages, configuration, and `custom/conventions.md`, report conflicting local changes, and remove retired files only when the previous manifest says Systems42 owned them and they have not been edited. Test upgrades from the previous release once an upgrade command is shipped. Decide whether to include an upgrade command at launch. The final names of the creation, update, and harvest commands are open, as is how `sync` and `harvest` should use the release baseline. See the [method changes requirement](../wiki/functional-requirements/FR-042-carry-method-changes-into-derived-projects.md) and the [upgrade discussion](https://github.com/systems42-org/systems42/issues/84).
 
-## What this needs
-
-- A decision record that replaces [DR-031](../wiki/decisions/DR-031-product-export-via-allow-list-script.md): export by allow-list becomes a release with a manifest.
-- Requirements for upgrading.
-- An update of [DT-002](../wiki/domain-terms/DT-002-starter-kit.md).
-
-## Related
-
-- [meta#193](https://github.com/systems42-org/meta/issues/193): rename `meta` to `systems42`. Independent, but the release and the install script should use the final name.
+Update the [product export decision](../wiki/decisions/DR-031-product-export-via-allow-list-script.md) to cover release assembly and the installed manifest. Update the [Starter Kit definition](../wiki/domain-terms/DT-002-starter-kit.md) and [scope](../wiki/context/CTX-001-systems42-scope.md) to reflect the launch channels.
