@@ -23,9 +23,15 @@ argument-hint: "[new <target-dir> | sync <target-dir>]"
 
 ## `new` — install from this checkout
 
-1. Use the exact target path the user provided, including spaces. If it is
-   ambiguous, ask before writing. For a new standalone project, use a new or
-   empty directory. For an existing repository, target its Git root.
+1. **Check the exact target before writing.** Preserve spaces in the path even
+   if the user did not quote it. For example, `../target project` names one
+   directory, not `../target`. Quote the complete path in every command.
+   If the user describes an existing directory or repository, first check
+   that the complete path exists. If it does not, or if you cannot tell
+   where an unquoted path ends, ask the user to confirm the full path and
+   stop. Never shorten the path, create a substitute directory, or fall back
+   to `--init` because that check failed. For an existing repository, use its
+   Git root.
 2. Run the Python installer from the checkout root. On Windows use
    `py -3` or `python` in place of `python3`.
 
@@ -33,7 +39,9 @@ argument-hint: "[new <target-dir> | sync <target-dir>]"
    python3 sys42/method/scripts/install.py install --source . --target "<target-dir>"
    ```
 
-   Add `--init` only for a new or empty directory that needs Git initialization.
+   Add `--init` only after confirming the exact target and its intended Git
+   initialization. For a nonexistent directory, the user must have asked to
+   create a new directory at that exact path.
    Read any conflicts back to the user. Do not copy around conflicts or run the
    old Bash creation path as a fallback.
 3. On success, tell the user to open the target repository and start
