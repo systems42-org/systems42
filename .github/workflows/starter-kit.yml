@@ -17,6 +17,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # test-new-project.sh archives an old commit (38a597f).
+          fetch-depth: 0
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
