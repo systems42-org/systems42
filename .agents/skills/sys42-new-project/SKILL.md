@@ -45,6 +45,8 @@ argument-hint: "[new <target-dir> | sync <target-dir>]"
    Add `--init` only after confirming the exact target and its intended Git
    initialization. For a nonexistent directory, the user must have asked to
    create a new directory at that exact path.
+   If the installer reports an ambiguous checkout target, ask for the full
+   path and stop. Do not retry with another candidate while waiting.
    Read any conflicts back to the user. Do not copy around conflicts or run the
    old Bash creation path as a fallback.
 3. On success, tell the user to open the target repository and start

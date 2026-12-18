@@ -215,6 +215,23 @@ def read_kit(data, version=None):
         return files
 
 
+def check_checkout_target(target):
+    """Refuse a likely prefix of a sibling path split at whitespace."""
+    if not target.name or not target.parent.is_dir():
+        return
+    prefix = target.name.casefold()
+    siblings = []
+    for sibling in target.parent.iterdir():
+        name = sibling.name.casefold()
+        if (name.startswith(prefix) and name[len(prefix):len(prefix) + 1].isspace()
+                and sibling.is_dir()):
+            siblings.append(sibling)
+    if siblings:
+        candidates = [target, *sorted(siblings)]
+        displayed = ", ".join(repr(str(path)) for path in candidates)
+        raise ValueError(f"Ambiguous checkout target: {displayed}. Confirm the complete target path before retrying.")
+
+
 def plan_install(root, files):
     writes = {}
     rewrite = None
@@ -339,6 +356,7 @@ def main():
             assemble(args.source.resolve(), args.out, release_tag(args.release))
             return
         if args.source:
+            check_checkout_target(args.target.absolute())
             source = args.source.resolve()
             revision = git(source, "rev-parse", "HEAD").decode().strip()
             tags = git(source, "tag", "--points-at", "HEAD").decode().splitlines()

@@ -103,6 +103,33 @@ class StarterKitTests(unittest.TestCase):
                 self.assertEqual(installed, data)
         self.verify_kit(target)
 
+    def test_checkout_refuses_truncated_target_before_writing(self):
+        parent = self.work / "ambiguous targets"
+        parent.mkdir()
+        shorter = parent / "target"
+        intended = parent / "target project"
+        intended.mkdir()
+        run("git", "init", "-q", cwd=intended)
+
+        base = [sys.executable, str(INSTALLER), "install", "--source", str(ROOT), "--target"]
+        result = run(*base, str(shorter), "--init", success=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Ambiguous checkout target", result.stderr)
+        self.assertIn(str(intended), result.stderr)
+        self.assertFalse(shorter.exists())
+
+        shorter.mkdir()
+        run("git", "init", "-q", cwd=shorter)
+        result = run(*base, str(shorter), success=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Ambiguous checkout target", result.stderr)
+        self.assertEqual({p.name for p in shorter.iterdir()}, {".git"})
+        self.assertEqual({p.name for p in intended.iterdir()}, {".git"})
+
+        run(*base, str(intended))
+        self.assertTrue((intended / "sys42/method/install-manifest.json").is_file())
+        self.assertEqual({p.name for p in shorter.iterdir()}, {".git"})
+
     def test_conflict_prevents_any_install_write(self):
         target = self.repo()
         conflict = target / ".agents/skills/sys42-new-project/SKILL.md"
