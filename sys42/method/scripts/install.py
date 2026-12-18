@@ -216,7 +216,7 @@ def read_kit(data, version=None):
         return files
 
 
-def check_checkout_target(target):
+def check_install_target(target):
     """Refuse a likely prefix of a sibling path split at whitespace."""
     if not target.name or not target.parent.is_dir():
         return
@@ -231,7 +231,7 @@ def check_checkout_target(target):
         candidates = [target, *sorted(siblings)]
         displayed = "\n".join(f"  {path}" for path in candidates)
         raise ValueError(
-            f"Ambiguous checkout target:\n{displayed}\n"
+            f"Ambiguous target:\n{displayed}\n"
             "Confirm the complete target path before retrying."
         )
 
@@ -279,8 +279,15 @@ def install(root, files, initialize):
     if initialize:
         if root.exists() and any(root.iterdir()):
             raise ValueError("--init requires a new or empty directory")
-    elif Path(os.fsdecode(git(root, "rev-parse", "--show-toplevel")).strip()).resolve() != root:
-        raise ValueError("Install into the root of a Git repository")
+    else:
+        try:
+            top = Path(os.fsdecode(git(root, "rev-parse", "--show-toplevel")).strip()).resolve()
+        except (OSError, subprocess.CalledProcessError):
+            raise ValueError(
+                f"{root} is not a Git repository. Run git init there, or add --init "
+                "for a new or empty directory.") from None
+        if top != root:
+            raise ValueError("Install into the root of a Git repository")
     writes, rewrite, needs_claude_import = plan_install(root, files)
     created, folders = [], []
     try:
@@ -366,8 +373,8 @@ def main():
         if args.command == "build":
             assemble(args.source.resolve(), args.out, release_tag(args.release))
             return
+        check_install_target(args.target.absolute())
         if args.source:
-            check_checkout_target(args.target.absolute())
             source = args.source.resolve()
             revision = git(source, "rev-parse", "HEAD").decode().strip()
             tags = git(source, "tag", "--points-at", "HEAD").decode().splitlines()

@@ -119,7 +119,7 @@ class StarterKitTests(unittest.TestCase):
         base = [sys.executable, str(INSTALLER), "install", "--source", str(ROOT), "--target"]
         result = run(*base, str(shorter), "--init", success=False)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Ambiguous checkout target", result.stderr)
+        self.assertIn("Ambiguous target", result.stderr)
         self.assertIn(str(intended), result.stderr)
         self.assertFalse(shorter.exists())
 
@@ -127,13 +127,33 @@ class StarterKitTests(unittest.TestCase):
         run("git", "init", "-q", cwd=shorter)
         result = run(*base, str(shorter), success=False)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Ambiguous checkout target", result.stderr)
+        self.assertIn("Ambiguous target", result.stderr)
         self.assertEqual({p.name for p in shorter.iterdir()}, {".git"})
         self.assertEqual({p.name for p in intended.iterdir()}, {".git"})
 
         run(*base, str(intended))
         self.assertTrue((intended / "sys42/method/install-manifest.json").is_file())
         self.assertEqual({p.name for p in shorter.iterdir()}, {".git"})
+
+        for route in (["--zip", str(self.release / "systems42-starter-kit.zip")],
+                      ["--source", str(ROOT)]):
+            result = run(sys.executable, str(INSTALLER), "install", *route,
+                         "--target", str(shorter), success=False)
+            self.assertIn("Ambiguous target", result.stderr)
+
+    def test_target_without_git_repository_explains_the_fix(self):
+        missing = self.work / "no repository"
+        missing.mkdir()
+        result = self.install_zip(missing, success=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("returned non-zero", result.stderr)
+        self.assertIn("is not a Git repository", result.stderr)
+        self.assertIn("git init", result.stderr)
+        self.assertEqual(list(missing.iterdir()), [])
+        self.assertFalse((self.work / "never created").exists())
+        result = self.install_zip(self.work / "never created", success=False)
+        self.assertIn("is not a Git repository", result.stderr)
+        self.assertFalse((self.work / "never created").exists())
 
     def test_conflict_prevents_any_install_write(self):
         target = self.repo()

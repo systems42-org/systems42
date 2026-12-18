@@ -13,6 +13,12 @@ Unreleased changes sit at the top until the next Starter Kit release.
 ## [Unreleased]
 
 ### Changed
+- **The installer explains a bad target.** A truncated path is now refused for
+  every route (`--zip` and `--release` too, not only `--source`), and a target
+  that is not a Git repository says to run `git init` or add `--init` instead
+  of showing a raw `git rev-parse` error. The Getting Started guide now says
+  that the installer installs but does not update, so a second run after
+  Bootstrap stops with `Installation conflict: sys42/sys42.yaml`.
 - **A `related:` link may be one-sided.** Inspect no longer adds the missing
   back-link, and the metamodel rule `related-reciprocal` is gone. Only pages
   about the same concept, such as a domain term and the building block of the

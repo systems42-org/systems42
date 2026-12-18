@@ -262,6 +262,17 @@ Until the first Starter Kit release is published, use the checkout route.
 
   On Windows use `py -3` or `python` in place of `python3`.
 
+The target must be the root of a Git repository (run `git init` first), or a
+new or empty folder with `--init`. If the target path is a shortened form of
+an existing sibling folder, such as `C:\work\my` next to `C:\work\my
+project` (an unquoted path with spaces), the installer stops and lists both.
+
+The installer installs; it does not update. Running it again in a project
+that has not changed does nothing. Once Bootstrap has filled in
+`sys42/sys42.yaml`, a second run stops with `Installation conflict:
+sys42/sys42.yaml` and writes nothing. To bring method changes into such a
+project, use the sync workflow described above.
+
 Start Bootstrap in the installed repository. The installer preserves existing
 agent instructions. If your repository already has a `CLAUDE.md`, ensure it
 directs Claude Code to the Systems42 instructions in `AGENTS.md`.
