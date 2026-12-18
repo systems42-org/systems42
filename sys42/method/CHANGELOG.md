@@ -13,6 +13,13 @@ Unreleased changes sit at the top until the next Starter Kit release.
 ## [Unreleased]
 
 ### Changed
+- **A `related:` link may be one-sided.** Inspect no longer adds the missing
+  back-link, and the metamodel rule `related-reciprocal` is gone. Only pages
+  about the same concept, such as a domain term and the building block of the
+  same name, still link each other (`same-slug-same-concept`). The dashboard
+  shows the reverse side under "Linked from". Back-links already in a
+  wiki can stay
+  ([#217](https://github.com/systems42-org/systems42/issues/217)).
 - **New projects start on dashboard 0.27.2.** This wiki, and so every project
   created or synced from it, names `dashboard_version: "0.27.2"` instead of
   0.26.0. The newer releases make every link readable in dark mode and leave
