@@ -164,30 +164,32 @@ To adjust what's excluded: Settings → Files and links → Excluded files.
 
 ## Starting another project (or starting over)
 
-Don't wipe a vault to reuse it — spawn a fresh one next to it:
+To create an empty wiki from this Systems42 checkout, run this from the
+repository root. The target directory must be new or empty.
 
+**macOS and Linux:**
+
+```bash
+python3 sys42/method/scripts/install.py install --source . --target "../foo-shop" --init
 ```
-sys42/method/scripts/new-project.sh new ../foo-shop --name "Foo Shop" --tagline "Buy foo, fast."
+
+**Windows (PowerShell):**
+
+```powershell
+py -3 sys42/method/scripts/install.py install --source . --target "../foo-shop" --init
 ```
 
-(or tell the agent: *"start a new project"*). Run this and the `sync` and
-`harvest` commands below in the Systems42 meta repository, the source of the
-method. The new folder gets every method file — the schema, templates,
-anchors, skills, the dashboard launcher, this guide — and an empty
-`sys42/spec/wiki/` and `sys42/spec/raw/`, with its own name and language in
-`sys42/sys42.yaml` (`--language de` for German; default `en`) and an initial
-git commit. It inherits no decision records: decisions are content, so
-`sys42/spec/wiki/decisions/` starts empty and the project's own decisions start at
-`DR-001`. The method files state their rules themselves; the reasons behind
-them stay with the vault you spawned from. Open it in Obsidian and in your
-agentic harness and run the bootstrap workflow there. The vault you spawned it from is
-untouched.
+Alternatively, open this checkout in your agent and ask it to start a new
+Systems42 project. The new folder is a Git repository with the method, skills,
+dashboard launcher, and an empty wiki. Open the **target** in your agent and
+start Bootstrap there to name the project, choose its language, and create
+the first pages. For requirements and other installation options, see
+[Installing a Starter Kit release](#installing-a-starter-kit-release).
 
-When you later fix a template or skill in the original, push the fix into
-the spawned project with `sys42/method/scripts/new-project.sh sync ../foo-shop`.
-Sync refreshes method files only; it never touches the project's pages
-(decision records included), sources, identity or `sys42/custom/`. Treat
-method files in a spawned project as read-only: fix at the source, then sync.
+**Legacy sync.** For projects managed by the old Bash workflow, use
+`sys42/method/scripts/new-project.sh sync ../foo-shop` to send method fixes
+from the source checkout. Sync leaves the project's pages, sources, identity,
+and custom settings intact.
 
 Sync requires PyYAML in the environment used by `python3`. Install it in that
 environment with `python3 -m pip install PyYAML`.
