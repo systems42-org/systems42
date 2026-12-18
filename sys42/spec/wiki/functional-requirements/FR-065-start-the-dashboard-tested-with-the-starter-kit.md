@@ -26,12 +26,13 @@ delivery-checked:
 
 > follows [[user-story-format]]
 
-As a [[STK-002-requirements-engineers|requirements engineer]] I want **to open my wiki in the dashboard tested with my Starter Kit**, so that **I can browse the installed wiki**.
+As a [[STK-002-requirements-engineers|requirements engineer]] I want **to open my wiki in the configured dashboard and update the dashboard independently**, so that **I can use compatible dashboard releases without upgrading the Starter Kit**.
 
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 
-- Given an installed release and the documented prerequisites, when I start the dashboard using the platform’s documented workflow, then the tested dashboard version opens the installed wiki in a browser.
-- Given a different dashboard version, when I select it explicitly, then startup uses that override. A dashboard-only update does not replace the tested default.
+- Given a fresh Starter Kit install, when I start the dashboard using the documented workflow, then the release-tested version opens the wiki. On later starts, the launcher uses the configured `dashboard_version`, including an explicit override, without checking for updates.
+- When I run `dashboard.sh update`, it sets `dashboard_version` to the newest stable dashboard release that declares support for the installed metamodel. It skips newer incompatible releases and does not upgrade the Starter Kit.
+- If no compatible release can be verified, `update` reports why and leaves `dashboard_version` unchanged.
 - The release verifies the documented Windows PowerShell workflow with Docker Desktop. See [[DR-050-build-one-manifest-backed-starter-kit-per-release]] for how the kit selects and packages the tested version.
 
 ## Hierarchy

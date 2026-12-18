@@ -34,7 +34,7 @@ The dashboard reads the metamodel, so the release also needs to select the dashb
 1. Keep the checkout export as the distribution format and implement additional routes around it.
 2. Build one tagged release with a manifest and one installer shared by the routes.
 
-For the dashboard, either let each project default to the newest dashboard release or let the kit supply the tested default. The kit supplies the default because it ships the metamodel that the dashboard reads.
+For the dashboard, the kit supplies the tested initial version because it ships the metamodel that the dashboard reads. Dashboard updates can move independently to a newer compatible release.
 
 ## Decision Outcome
 
@@ -46,14 +46,14 @@ The Systems42 repository runs and tests its own HEAD without pinning a Starter K
 
 ### Dashboard binding
 
-The manifest records the tested dashboard release and the installer sets `dashboard_version` in `sys42/sys42.yaml`. The launcher and the documented Windows PowerShell workflow read that field. [[FR-065-start-the-dashboard-tested-with-the-starter-kit]] specifies startup and explicit overrides. [[FR-064-update-an-installed-starter-kit]] specifies how kit updates handle overrides.
+The manifest records the tested dashboard release and the installer sets the initial `dashboard_version` in `sys42/sys42.yaml`. The launcher and the documented Windows PowerShell workflow read the configured version at startup. [[FR-065-start-the-dashboard-tested-with-the-starter-kit]] defines startup, explicit overrides and independent dashboard updates. The update command uses compatibility data published for dashboard releases to select the newest stable release that supports the installed metamodel. [[FR-064-update-an-installed-starter-kit]] specifies how kit updates handle overrides.
 
 The dashboard repository publishes the Bash launcher. Release assembly and installs from the corresponding tag use the same verified launcher from the pinned dashboard release. Stop if it cannot be verified. The ZIP already contains it. The Windows workflow uses PowerShell and Docker Desktop to run the pinned Linux container with the project mounted read-only. Document it under `sys42/method/`. Docker Desktop may use WSL 2.
 
 The dependency in code goes from the dashboard to the versioned metamodel contract. The Systems42 method and its checks run without dashboard code. Only release assembly needs both the method and a published dashboard artifact.
 
 - **Dashboard CI** tests fixtures owned by the dashboard repository for each supported metamodel version. Record the exact Systems42 commit each fixture comes from. It can come from an unreleased commit. Testing against Systems42 HEAD provides early feedback and does not gate dashboard releases. Maintainers can test a neighboring dashboard checkout during development.
-- **Starter Kit release CI** checks that the candidate dashboard declares support for the metamodel in the kit. It then starts that exact dashboard against the assembled kit and verifies that it renders the wiki. Record immutable identities for the verified artifacts in the kit manifest, such as a container image digest and the launcher checksum. Default startup uses the recorded artifact identity so it runs what CI tested. If either check fails or the artifact cannot be verified, do not publish the kit.
+- **Starter Kit release CI** checks that the candidate dashboard declares support for the metamodel in the kit. It then starts that exact dashboard against the assembled kit and verifies that it renders the wiki. Record immutable identities for the verified artifacts in the kit manifest, such as a container image digest and the launcher checksum. These identities record what was tested with the initial kit configuration. Later dashboard updates can change the configured version without changing the release manifest. If either check fails or the artifact cannot be verified, do not publish the kit.
 
 A metamodel change can land and be tested in development before a compatible dashboard is published. Update the candidate pin when the metamodel needs a different dashboard release. The dashboard repository owns changes to its [product scope](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/functional-requirements/FR-029-the-dashboard-as-a-product.md), [portability](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/quality-requirements/QR-002-runs-alike-on-linux-and-macos.md) and [pinned startup and update behavior](https://github.com/systems42-org/systems42-dashboard/blob/main/sys42/spec/wiki/functional-requirements/FR-042-start-a-pinned-release-with-one-command.md). Any future Windows launcher belongs there.
 
