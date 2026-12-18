@@ -23,15 +23,18 @@ argument-hint: "[new <target-dir> | sync <target-dir>]"
 
 ## `new` — install from this checkout
 
-1. **Check the exact target before writing.** Preserve spaces in the path even
-   if the user did not quote it. For example, `../target project` names one
-   directory, not `../target`. Quote the complete path in every command.
-   If the user describes an existing directory or repository, first check
-   that the complete path exists. If it does not, or if you cannot tell
-   where an unquoted path ends, ask the user to confirm the full path and
-   stop. Never shorten the path, create a substitute directory, or fall back
-   to `--init` because that check failed. For an existing repository, use its
-   Git root.
+1. **Confirm the full target path before writing.** If the user gave a path
+   inline in a sentence without quotes or backticks, ask them to send the
+   complete path in backticks. Do this even if part of the text looks like an
+   existing repository. For example, in “install into ../target project”,
+   do not interpret `../target` as the destination or try installing there.
+   Ask for the full path and end the turn. Do not initialize a directory or
+   run the installer while waiting.
+
+   Once confirmed, keep the full path, quote it in every command, and check
+   it read-only. If the user described an existing directory or repository
+   and that exact path does not exist, ask instead of creating it. For an
+   existing repository, use the Git root.
 2. Run the Python installer from the checkout root. On Windows use
    `py -3` or `python` in place of `python3`.
 
