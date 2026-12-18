@@ -4,8 +4,8 @@ type: context
 title: Systems42 scope
 status: draft
 created: 2026-10-07
-updated: 2026-12-01
-sources: ["[[SRC-004-additional-requirements]]", "[[SRC-041-systems42-site-product-users]]"]
+updated: 2026-12-18
+sources: ["[[SRC-004-additional-requirements]]", "[[SRC-041-systems42-site-product-users]]", "[[SRC-055-starter-kit-releases-installation-and-platform-support]]"]
 related: ["[[DT-002-starter-kit]]", "[[CON-002-open-source]]", "[[CON-003-systems42-is-built-with-systems42]]", "[[STK-001-business-analysts]]", "[[STK-002-requirements-engineers]]", "[[STK-003-product-owners]]", "[[STK-004-software-system-architects]]", "[[STK-005-development-teams]]", "[[STK-006-it-management]]", "[[STK-007-subject-matter-experts]]", "[[STK-010-people-new-to-code]]", "[[STK-011-power-users]]"]
 tags: [context]
 kind: business
@@ -19,7 +19,7 @@ user roles' `provides:`/`receives:` edges ([[DR-013-data-flows-as-edges-context-
 
 **In scope.** Systems42 delivers, as open source ([[CON-002-open-source|CON-002]]):
 - the [[DT-002-starter-kit|Starter Kit]] — a ZIP (Karpathy-pattern wiki +
-  dashboard), also distributed via **npm / npx**;
+  compatible dashboard release) and its installation tools on GitHub Releases, see [[FR-050-install-systems42-into-a-repository]];
 - the **Systems42 Users Guide** (modelled on bmad-method.org) — the main means to
   [[GOAL-005-fast-adoption|GOAL-005]];
 - **worked examples** (modelled on examples.arc42.org).
@@ -52,5 +52,5 @@ Kept out of the vision on purpose (human decision, 2026-10-07): no market
 positioning clause until a real comparison exists.
 
 > [!note] Open points
-> - External neighbours (LLM providers, agentic harnesses, the npm registry) are
+> - External neighbours (LLM providers, agentic harnesses, the release host) are
 >   not yet modelled as [[EIF-...]] pages.

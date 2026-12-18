@@ -4,8 +4,8 @@ type: functional-requirement
 title: Install Systems42 into an empty repository
 status: draft
 created: 2026-12-11
-updated: 2026-12-11
-sources: ["[[SRC-049-how-systems42-is-delivered-installed-into-a-repository]]"]
+updated: 2026-12-18
+sources: ["[[SRC-049-how-systems42-is-delivered-installed-into-a-repository]]", "[[SRC-055-starter-kit-releases-installation-and-platform-support]]"]
 related: ["[[DR-047-systems42-installs-into-a-repository]]"]
 tags: [functional-requirement]
 stereotype: agile
@@ -30,8 +30,8 @@ As a [[STK-002-requirements-engineers|requirements engineer]] I want **to instal
 
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 
-- **Given** an empty repository **when** the installer runs **then** the repository holds the method, an empty spec, the project config, Systems42's own skills for every supported harness, and agent instructions that point to the method.
-- **Given** the install has finished **when** the requirements engineer starts the Bootstrap loop **then** it runs without further setup.
+- **Given** an empty repository **when** a supported installation route completes **then** the repository holds the method, an empty spec, the project config, Systems42's own skills for every supported harness, and agent instructions that point to the method.
+- **Given** the install has finished **and given** the documented prerequisites are met **when** the requirements engineer starts the Bootstrap loop **then** it runs without further setup.
 
 ## Hierarchy
 

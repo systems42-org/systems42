@@ -4,8 +4,8 @@ type: functional-requirement
 title: Install Systems42 into a repository
 status: draft
 created: 2026-12-11
-updated: 2026-12-11
-sources: ["[[SRC-049-how-systems42-is-delivered-installed-into-a-repository]]"]
+updated: 2026-12-18
+sources: ["[[SRC-049-how-systems42-is-delivered-installed-into-a-repository]]", "[[SRC-055-starter-kit-releases-installation-and-platform-support]]"]
 related: ["[[DR-047-systems42-installs-into-a-repository]]", "[[DR-049-systems42-lives-in-one-visible-sys42-folder-with-method-spec]]", "[[FR-042-carry-method-changes-into-derived-projects]]"]
 tags: [functional-requirement]
 stereotype: agile
@@ -34,12 +34,15 @@ A Systems42 wiki owns its repository today. A team with code has to keep its spe
 
 **Success metric(s).** Time from first contact to the first captured source, target at most 5 minutes ([[GOAL-005-fast-adoption|GOAL-005]]). The install is part of that time. Baseline is not yet measured.
 
-**Scope.** in: installing into an empty repository and into an existing one, naming the code repositories a spec covers. · out: upgrading an install to another release ([[FR-042-carry-method-changes-into-derived-projects|FR-042]]), the distribution channel.
+**Scope.** In: first installation into empty or existing repositories, the four launch routes and their distribution, and naming the code repositories a spec covers. Out: upgrading an installed release ([[FR-042-carry-method-changes-into-derived-projects]]) and harvesting local changes.
+
+Every route that installs into a repository follows the applicable empty or existing repository requirements. [[QR-011-install-and-bootstrap-on-windows-macos-and-linux]] defines the launch platform checks.
 
 ## Hierarchy
 
 - **Parent:** none.
 - **Children:** [[FR-051-install-systems42-into-an-empty-repository|FR-051]] first, then [[FR-052-install-systems42-into-an-existing-repository-without-changi|FR-052]], and [[FR-053-name-the-code-repositories-a-spec-covers|FR-053]].
+- **Launch routes:** [[FR-060-install-systems42-from-a-source-checkout]], [[FR-061-start-systems42-from-a-release-zip]], [[FR-062-install-systems42-through-a-setup-skill]], [[FR-063-install-systems42-from-the-terminal]].
 
 > [!note] Open points
 > - The success metric's baseline is not yet measured.

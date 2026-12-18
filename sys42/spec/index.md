@@ -6,7 +6,7 @@ every capture (the `sys42-capture` skill, step 7).
 ## Domain terms
 
 - [DT-001](wiki/domain-terms/DT-001-living-spec.md) — Living Spec: the spec as single source of truth that stays current as sources arrive; code sync optional. `agreed: false`.
-- [DT-002](wiki/domain-terms/DT-002-starter-kit.md) — Starter Kit: the shipped open-source artifact (Karpathy wiki + dashboard) that packages the Systems42 method. `agreed: false`.
+- [DT-002](wiki/domain-terms/DT-002-starter-kit.md) — Starter Kit: the versioned Systems42 method and empty wiki with a compatible dashboard release. `agreed: false`.
 - [DT-003](wiki/domain-terms/DT-003-capture.md) — Capture: the loop in which humans supply raw input and the AI fills the spec. draft.
 - [DT-004](wiki/domain-terms/DT-004-inspect.md) — Inspect: the loop in which the AI checks the spec against its rules and files findings as Issues. draft.
 - [DT-005](wiki/domain-terms/DT-005-decision-record.md) — Decision record: a recorded decision of kind architecture, business or undefined. draft.
@@ -65,7 +65,7 @@ every capture (the `sys42-capture` skill, step 7).
 
 ## Context
 
-- [CTX-001](wiki/context/CTX-001-systems42-scope.md) — Systems42 scope: Starter Kit (ZIP, npm/npx), Users Guide, examples in scope; training/consulting out; BMAD/OpenSpec as related approaches.
+- [CTX-001](wiki/context/CTX-001-systems42-scope.md) — Systems42 scope: Starter Kit and installation tools on GitHub Releases, Users Guide and examples. Training and consulting are out of scope.
 
 ## External interfaces
 
@@ -115,7 +115,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [FR-039](wiki/functional-requirements/FR-039-verify-the-delivery-of-a-story-that-is-already-built.md) — Verify the delivery of a story that is already built (story, Should; verify run: human selects, criteria checked, human confirms, commit to `main`; parent FR-029).
 - [FR-040](wiki/functional-requirements/FR-040-evolve-the-method.md) — Evolve the method (epic, Must, enabler; maintainers change the method and deliver it to derived projects).
 - [FR-041](wiki/functional-requirements/FR-041-check-the-metamodel-for-consistency.md) — Check the metamodel for consistency (story, Must; parent FR-040).
-- [FR-042](wiki/functional-requirements/FR-042-carry-method-changes-into-derived-projects.md) — Carry method changes into derived projects (story, Must; project changes are kept or reported; parent FR-040).
+- [FR-042](wiki/functional-requirements/FR-042-carry-method-changes-into-derived-projects.md) — Update a derived project to another Starter Kit release without losing local work (story, Must; separate from first install, parent FR-040).
 - [FR-043](wiki/functional-requirements/FR-043-capture-a-source.md) — Capture a source (sea-level use case, Must, implemented; source approval, integration, closing round, provenance and archive).
 - [FR-044](wiki/functional-requirements/FR-044-record-project-resources-and-teams.md) — Record project resources and teams in R4 (Resources & Teams) (story, Must, implemented; parent FR-045).
 - [FR-045](wiki/functional-requirements/FR-045-requirements-documentation-req42.md) — Requirements documentation (req42) in the same specification as architecture (feature).
@@ -123,15 +123,19 @@ every capture (the `sys42-capture` skill, step 7).
 - [FR-047](wiki/functional-requirements/FR-047-offer-a-shared-skill-retrospective-in-meta.md) — Offer a shared skill retrospective in Meta (story, Should; parent FR-040).
 - [FR-048](wiki/functional-requirements/FR-048-record-roadmap-entries.md) — Record roadmap entries in R5 (Roadmap) (story, Must; parent FR-045).
 - [FR-049](wiki/functional-requirements/FR-049-keep-each-loop-s-procedure-in-one-skill.md) — Keep each loop's procedure in one skill (story, Should; a skill per loop, no duplicated steps; parent FR-040).
-- [FR-050](wiki/functional-requirements/FR-050-install-systems42-into-a-repository.md) — Install Systems42 into a repository, empty or existing (feature, Must; goals GOAL-005, GOAL-004; DR-047).
-- [FR-051](wiki/functional-requirements/FR-051-install-systems42-into-an-empty-repository.md) — Install Systems42 into an empty repository (story, Must, built first; parent FR-050).
-- [FR-052](wiki/functional-requirements/FR-052-install-systems42-into-an-existing-repository-without-changi.md) — Install Systems42 into an existing repository without changing its files (story, Must; parent FR-050).
+- [FR-050](wiki/functional-requirements/FR-050-install-systems42-into-a-repository.md) — Install Systems42 into a repository (feature, Must; four independent launch routes and shared repository criteria).
+- [FR-051](wiki/functional-requirements/FR-051-install-systems42-into-an-empty-repository.md) — Install Systems42 into an empty repository and make Bootstrap ready once prerequisites are met (story, Must; parent FR-050).
+- [FR-052](wiki/functional-requirements/FR-052-install-systems42-into-an-existing-repository-without-changi.md) — Install Systems42 into an existing repository, preserve project files and stop at conflicts before writing (story, Must; parent FR-050).
 - [FR-053](wiki/functional-requirements/FR-053-name-the-code-repositories-a-spec-covers.md) — Name the code repositories a spec covers (story, Should; parent FR-050; DR-048).
 - [FR-054](wiki/functional-requirements/FR-054-name-the-code-repository-of-a-delivery.md) — Name the code repository of a delivery (story, Could; mechanism open; parent FR-029).
 - [FR-056](wiki/functional-requirements/FR-056-keep-every-skill-loadable-by-its-harness.md) — Keep every skill loadable by its harness (story, Should; `make test` checks skill names and descriptions against the Agent Skills spec; parent FR-040).
 - [FR-057](wiki/functional-requirements/FR-057-capture-a-source-that-is-not-yet-in-the-inbox.md) — File a source for capture (sea-level use case, Should, implemented; review, approve and file a source for Capture now or later).
 - [FR-058](wiki/functional-requirements/FR-058-run-several-loops-from-one-request.md) — Run several loops from one request (story, Should; every loop keeps its gates, "short" shortens only the questions).
 - [FR-059](wiki/functional-requirements/FR-059-start-implement-from-a-roadmap-entry-or-building-block.md) — Start Implement from a roadmap entry or building block (story, Should; proposes the open requirements behind it, delivered in one run; parent FR-029).
+- [FR-060](wiki/functional-requirements/FR-060-install-systems42-from-a-source-checkout.md) — Install Systems42 from a source checkout with the new-project skill (story, Must; parent FR-050).
+- [FR-061](wiki/functional-requirements/FR-061-start-systems42-from-a-release-zip.md) — Start Systems42 from a ready-to-extract release ZIP (story, Must; parent FR-050).
+- [FR-062](wiki/functional-requirements/FR-062-install-systems42-through-a-setup-skill.md) — Install a selected release through a setup skill that verifies the downloaded installer and ZIP (story, Must; parent FR-050).
+- [FR-063](wiki/functional-requirements/FR-063-install-systems42-from-the-terminal.md) — Install a release into a Git repository from the terminal (story, Must; parent FR-050).
 
 ## Quality requirements
 
@@ -144,6 +148,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [QR-008](wiki/quality-requirements/QR-008-safe-evolution-of-derived-projects.md) — Safe evolution of derived projects (flexible, operable; sync loses no project change, such as its language setting). testable: true.
 - [QR-009](wiki/quality-requirements/QR-009-translatable.md) — Translatable (flexible; stub, to be detailed from meta#65). testable: false.
 - [QR-010](wiki/quality-requirements/QR-010-small-agent-context.md) — Small agent context (efficient, Could; method files < 32,000 tokens for a local 64K model). testable: true.
+- [QR-011](wiki/quality-requirements/QR-011-install-and-bootstrap-on-windows-macos-and-linux.md) — Install and bootstrap on Windows, macOS and Linux through all four routes (flexible, operable; Must). testable: true.
 
 ## Constraints
 
@@ -168,6 +173,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [BB-004](wiki/building-blocks/BB-004-product-export-and-sync.md) — Product export and sync: `new-project.sh` with `new` and `sync`; uses BB-002; level 1. current.
 - [BB-005](wiki/building-blocks/BB-005-workflows.md) — Workflows: loop procedures in `_system/workflows/`, pointed to by thin skills; level 1. outdated, superseded by BB-006.
 - [BB-006](wiki/building-blocks/BB-006-loop-skills.md) — Loop skills: one `sys42-<loop>` skill per loop in `.agents/skills/`, long parts as reference files; level 1. current.
+- [BB-008](wiki/building-blocks/BB-008-starter-kit-release-builder-and-installer.md) — Starter Kit release builder and installer: shared assembly and repository installation; target.
 
 ## Solution strategy
 
@@ -218,6 +224,9 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [DR-047](wiki/decisions/DR-047-systems42-installs-into-a-repository.md) — Systems42 installs into a repository, empty or existing; a standalone wiki is an install into an empty repository. accepted.
 - [DR-048](wiki/decisions/DR-048-one-living-spec-per-system-in-a-home-repository.md) — One living spec per system, in a home repository that names the code repositories it covers. accepted.
 - [DR-049](wiki/decisions/DR-049-systems42-lives-in-one-visible-sys42-folder-with-method-spec.md) — One visible `sys42/` folder with `method/`, `spec/` and `custom/`; captured sources in `raw/captured/`; amends DR-037, DR-028, DR-008 and DR-031. accepted.
+- [DR-050](wiki/decisions/DR-050-build-one-manifest-backed-starter-kit-per-release.md) — Build one manifest-backed Starter Kit per release with a shared installer and assembly path. Draft.
+- [DR-051](wiki/decisions/DR-051-bind-the-default-dashboard-to-the-starter-kit-release.md) — Bind the default dashboard to the tested Starter Kit release and document Windows Docker startup. Draft.
+- [DR-052](wiki/decisions/DR-052-generate-portable-copies-of-claude-code-skills.md) — Generate regular Claude skill files from the canonical skills for portable checkout and release packaging. Draft.
 
 ## Issues
 
@@ -275,3 +284,4 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [SRC-052](raw/sources/SRC-052-chained-runs-and-sources-from-outside-the-inbox.md) — Chained runs and sources from outside the inbox. Origin: `raw/captured/chained-runs-and-sources-from-outside-the-inbox.md`.
 - [SRC-053](raw/sources/SRC-053-start-implement-from-a-roadmap-entry-or-building-block.md) — Start Implement from a roadmap entry or building block. Origin: `raw/captured/start-implement-from-roadmap-or-building-block.md`.
 - [SRC-054](raw/sources/SRC-054-recovery-report-capture-at-1315203.md) — Recovery report for Capture at 1315203. Origin: `raw/captured/recovery-systems42-1315203.md`.
+- [SRC-055](raw/sources/SRC-055-starter-kit-releases-installation-and-platform-support.md) — Starter Kit releases, installation, and platform support. Origin: `raw/captured/delivery-releases-with-a-manifest.md`.

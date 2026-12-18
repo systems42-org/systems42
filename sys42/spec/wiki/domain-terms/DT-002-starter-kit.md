@@ -4,8 +4,9 @@ type: domain-term
 title: Starter Kit
 status: draft
 created: 2026-10-06
-updated: 2026-10-07
+updated: 2026-12-18
 sources:
+- "[[SRC-055-starter-kit-releases-installation-and-platform-support]]"
 - '[[SRC-004-additional-requirements]]'
 related:
 - '[[GOAL-001-systems42-vision]]'
@@ -13,6 +14,7 @@ related:
 - '[[CTX-001-systems42-scope]]'
 - '[[CON-002-open-source]]'
 - '[[CON-003-systems42-is-built-with-systems42]]'
+- '[[BB-008-starter-kit-release-builder-and-installer]]'
 tags:
 - domain-term
 aliases:
@@ -28,7 +30,7 @@ stereotype: null
 
 **Definition.** The open-source deliverable that packages the Systems42 method
 into a ready-to-use vault: a Karpathy-pattern wiki (`raw/` + `wiki/` + schema)
-plus a dashboard, distributed as a ZIP and via **npm / npx**.
+plus a compatible dashboard release. GitHub Releases distributes the versioned ZIP, installer, and setup skill. See [[FR-050-install-systems42-into-a-repository]] for the installation routes.
 
 **In context.** One of the in-scope deliverables on
 [[CTX-001-systems42-scope|CTX-001]], alongside the Systems42 Users Guide
@@ -39,9 +41,5 @@ training offerings, which are out of scope ([[CON-002-open-source|CON-002]]).
 
 **Distinguish from.** Systems42 the *method/framework* (what this vault
 specifies) vs. the Starter Kit the *shipped artifact* (one way of adopting the
-method). This vault — `systems42/meta` — is itself the source from which the
+method). This vault is itself the source from which the
 Starter Kit is derived ([[CON-003-systems42-is-built-with-systems42|CON-003]]).
-
-> [!note] Notes
-> The source wrote "mpn, mpx"; the human confirmed this means **npm / npx**
-> (2026-10-07).
