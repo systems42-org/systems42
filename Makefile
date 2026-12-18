@@ -1,14 +1,17 @@
 # Maintainer targets of the Systems42 meta repository. new-project.sh never
 # ships this file: a project wiki has no Makefile of its own (DR-049).
 # They wrap sys42/method/scripts/new-project.sh; see its header and the
-# sys42-new-project skill. The dashboard starts with ./sys42/dashboard.sh.
+# sys42-new-project skill. `make dashboard` only calls ./sys42/dashboard.sh, the
+# documented way to start the dashboard in every wiki; its other commands
+# (down, logs, update, uv) get no target here (#205).
 
 .DEFAULT_GOAL := help
 SCRIPTS := sys42/method/scripts
 
-.PHONY: help new sync harvest test lint
+.PHONY: help dashboard new sync harvest test lint
 
 help:
+	@echo "make dashboard start the dashboard release this wiki names (Docker), opens your browser"
 	@echo "make new TARGET=../foo NAME=\"Foo Shop\" [TAGLINE=\"...\"] [LANGUAGE=de]"
 	@echo "              create a fresh wiki beside this one: method files, no content"
 	@echo "make sync TARGET=../foo [FORCE=1]"
@@ -18,6 +21,9 @@ help:
 	@echo "              bring method changes made in that wiki back here as a patch to review"
 	@echo "make lint     check templates, wiki folders and anchors against the metamodel"
 	@echo "make test     run the maintainer tests (needs PyYAML)"
+
+dashboard:
+	./sys42/dashboard.sh
 
 new:
 	@test -n "$(TARGET)" || { echo "usage: make new TARGET=<dir> NAME=\"<System>\" [TAGLINE=\"<line>\"] [LANGUAGE=<code>]"; exit 2; }
