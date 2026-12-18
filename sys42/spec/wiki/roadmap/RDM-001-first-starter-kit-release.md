@@ -24,5 +24,3 @@ uses: []
 # First Starter Kit release
 
 **Deliverable.** Ship the four installation routes on Windows, macOS and Linux, with the tested dashboard bound to the release. The [[RDM-002-starter-kit-update]] follows separately.
-
-**First Implement trial.** Start from this release entry. Verify that Implement proposes all five stories, then select [[FR-063-install-systems42-from-the-terminal]] and [[FR-065-start-the-dashboard-tested-with-the-starter-kit]] for the first run. Install into a Git repository, create the first page with Bootstrap, and open the wiki in the pinned dashboard.
