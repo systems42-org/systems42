@@ -115,6 +115,19 @@ class StarterKitTests(unittest.TestCase):
         self.assertFalse((target / "sys42").exists())
         self.assertFalse((target / "AGENTS.md").exists())
 
+    def test_git_init_failure_leaves_empty_target_retryable(self):
+        installer = load_script(INSTALLER)
+        target = self.work / "init retry"
+        target.mkdir()
+        files = installer.read_kit((self.release / "systems42-starter-kit.zip").read_bytes())
+        with patch.object(installer, "git", side_effect=subprocess.CalledProcessError(1, ["git"])):
+            with self.assertRaises(subprocess.CalledProcessError):
+                installer.install(target, files, initialize=True)
+        self.assertEqual(list(target.iterdir()), [])
+        installer.install(target, files, initialize=True)
+        self.assertTrue((target / ".git").is_dir())
+        self.assertIn(b"__pycache__/", (target / ".gitignore").read_bytes())
+
     def test_terminal_tag_uses_release_checksum_and_checks_manifest_tag(self):
         installer = load_script(INSTALLER)
         tag = "v0.0.0-test"

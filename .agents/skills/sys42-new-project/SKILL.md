@@ -10,7 +10,7 @@ description: >
   docs) but none of this project's own requirements, or refreshes those product
   files in an existing one. Not for bootstrapping (naming, vision, first terms)
   — that happens inside the new project afterwards.
-argument-hint: "[new <target-dir> --name \"<System>\" | sync <target-dir>]"
+argument-hint: "[new <target-dir> | sync <target-dir>]"
 ---
 
 # /sys42-new-project — spawn or refresh a Systems42 wiki
@@ -101,7 +101,8 @@ a new template or content type should look like. `harvest` is the way back.
    repository's next free `DR-` number. It changes nothing else.
 3. **Review the patch with the user** — a project README or changelog line
    that is project-specific does not belong here; drop those hunks. Then
-   `git apply --3way <patch>`.
+   `git apply --3way <patch>`. Regenerate Claude skill copies with
+   `python3 maintainer/sync-claude-skills.py` after applying canonical skill changes.
 4. **Complete what a patch cannot carry**: `mkdir -p sys42/spec/wiki/<type> && touch
    sys42/spec/wiki/<type>/.gitkeep` for each new content type, its row in the
    `AGENTS.md` type table, its type page and template

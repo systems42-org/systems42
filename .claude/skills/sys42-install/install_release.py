@@ -40,12 +40,15 @@ def install(target, tag, fetch=download):
             path.write_bytes(data)
             paths.append(path)
         subprocess.run(
-            [sys.executable, str(paths[0]), "install", "--zip", str(paths[1]), "--target", str(target)],
+            [sys.executable, str(paths[0]), "install", "--zip", str(paths[1]),
+             "--expect-release", tag, "--target", str(target)],
             check=True,
         )
 
 
 def main():
+    if sys.version_info < (3, 12):
+        sys.exit("Systems42 setup requires Python 3.12 or newer.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=Path.cwd())
     parser.add_argument("--release")

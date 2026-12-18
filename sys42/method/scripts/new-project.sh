@@ -73,8 +73,7 @@ PRODUCT_DIRS_MIRROR=(sys42/method)
 # Directories the product ships but a project may add to: merged, nothing removed.
 # sys42/.obsidian carries the vault settings the guide relies on (excluded
 # files, themes); workspace.json is gitignored and never travels. Skills live
-# in .agents/skills; .claude/skills holds one symlink per skill for Claude
-# Code (DR-037).
+# in .agents/skills; .claude/skills holds generated copies for Claude Code.
 PRODUCT_DIRS_MERGE=(.agents/skills .claude/skills sys42/.obsidian)
 # Skills the product shipped under names it no longer uses: sync removes them
 # from .agents/skills and .claude/skills, since today's sys42-* skills replace
@@ -123,6 +122,12 @@ copy_product() {  # copy_product <target> <mirror|merge-only>
     [ -d "$SRC_ROOT/$p" ] || continue
     mkdir -p "$target/$p"
     rsync -a "${RSYNC_EXCLUDES[@]}" "$SRC_ROOT/$p/" "$target/$p/"
+  done
+  # Generated adapters must match their source. Only mirror known product
+  # adapters, leaving project-specific skills alone.
+  for s in "$SRC_ROOT"/.claude/skills/*; do
+    [ -d "$s" ] && [ ! -L "$s" ] || continue
+    rsync -a --delete "${RSYNC_EXCLUDES[@]}" "$s/" "$target/.claude/skills/$(basename "$s")/"
   done
 }
 
@@ -344,12 +349,16 @@ changed_paths() {  # changed_paths <target>
   retired_skills "$target" | while IFS= read -r f; do       # retired skills go
     if [ -d "$target/$f" ] && [ ! -L "$target/$f" ]; then list_files "$target/$f" | sed "s#^#$f/#"; else printf '%s\n' "$f"; fi
   done
-  for s in "$SRC_ROOT"/.claude/skills/*; do                # real skill folders become links
-    [ -L "$s" ] || continue
+  for s in "$SRC_ROOT"/.claude/skills/*; do
     name="$(basename "$s")"
     f="$target/.claude/skills/$name"
-    if [ -d "$f" ] && [ ! -L "$f" ]; then
+    [ -d "$f" ] && [ ! -L "$f" ] || continue
+    if [ -L "$s" ]; then
       list_files "$f" | sed "s#^#.claude/skills/$name/#"
+    elif [ -d "$s" ]; then
+      list_files "$f" | while IFS= read -r p; do
+        [ -e "$s/$p" ] || [ -L "$s/$p" ] || printf '%s\n' ".claude/skills/$name/$p"
+      done
     fi
   done
 }
@@ -681,9 +690,9 @@ cmd_harvest() {  # harvest <target-dir> [--out <patch-file>]
   # Stage the product paths of both sides in a scratch dir — `a` this repository,
   # `b` the project — with the same excludes `new` and `sync` use, then let git
   # diff them, so the patch carries a/ and b/ prefixes and `git apply` (-p1)
-  # applies it here. rsync and git both keep a symlink a symlink: the
-  # .claude/skills links (DR-037) show up as links, never as a second copy of
-  # the skill they point to, which `git apply` would refuse.
+  # applies it here. Harvest canonical skills once and regenerate their
+  # Claude copies after applying the patch. Standalone Claude skills still
+  # travel as project additions.
   local work; work="$(mktemp -d)"
   # set -e can stop the script anywhere below (a failing rsync); the scratch
   # copy of both sides must not be left behind in $TMPDIR when it does.
@@ -700,6 +709,11 @@ cmd_harvest() {  # harvest <target-dir> [--out <patch-file>]
       [ -d "$src/$p" ] || continue
       mkdir -p "$work/$side/$p"
       rsync -a "${RSYNC_EXCLUDES[@]}" "$src/$p/" "$work/$side/$p/"
+    done
+    local skill
+    for skill in "$src"/.agents/skills/*/SKILL.md; do
+      [ -f "$skill" ] || continue
+      rm -rf "$work/$side/.claude/skills/$(basename "$(dirname "$skill")")"
     done
   done
   # Diff into the scratch dir first: `git diff` exits 1 for "there are

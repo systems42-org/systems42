@@ -30,7 +30,7 @@ END = b"<!-- sys42:end -->"
 PRODUCT_FOLDERS = ("sys42/method/", ".agents/skills/", ".claude/skills/")
 PRODUCT_FILES = {LAUNCHER}
 STARTER_FILES = {
-    AGENTS, "CLAUDE.md", "sys42/sys42.yaml", "sys42/spec/index.md",
+    AGENTS, "CLAUDE.md", ".gitignore", "sys42/sys42.yaml", "sys42/spec/index.md",
     "sys42/custom/templates/README.md", "sys42/custom/stereotypes/README.md",
 }
 TAG = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
@@ -134,7 +134,7 @@ def checkout_payload(root, version):
     for name in paths:
         path = root / name
         if (name.startswith((".claude/skills/", ".agents/skills/sys42-install/"))
-                or name in (AGENTS, "CLAUDE.md", MANIFEST, LAUNCHER)
+                or name in (AGENTS, "CLAUDE.md", ".gitignore", MANIFEST, LAUNCHER)
                 or name in ("sys42/.obsidian/workspace.json", "sys42/.obsidian/workspace-mobile.json")):
             continue
         if (name not in PRODUCT_FILES and name not in STARTER_FILES
@@ -151,6 +151,8 @@ def checkout_payload(root, version):
         raise ValueError("No Systems42 block in source AGENTS.md")
     files[AGENTS] = (block, 0o644)
     files["CLAUDE.md"] = (b"@AGENTS.md\n", 0o644)
+    files[".gitignore"] = (b".DS_Store\n__pycache__/\nsys42/.obsidian/workspace.json\n"
+                           b"sys42/.obsidian/workspace-mobile.json\n", 0o644)
     files[LAUNCHER] = (launcher, 0o755)
     sections = sorted({p.split("/")[3] for p in paths if p.startswith("sys42/spec/wiki/")})
     for folder in ["raw", "raw/assets", "raw/captured", "raw/sources", *(f"wiki/{x}" for x in sections)]:
@@ -207,7 +209,8 @@ def read_kit(data, version=None):
                     or record["mode"] not in (0o644, 0o755)):
                 raise ValueError(f"Invalid manifest entry or checksum for {name}")
             files[name] = (body, record["mode"])
-        if sha(files[LAUNCHER][0]) != manifest["dashboard"]["launcher_sha256"]:
+        if (json.loads(files[PIN][0]) != manifest["dashboard"]
+                or sha(files[LAUNCHER][0]) != manifest["dashboard"]["launcher_sha256"]):
             raise ValueError("Dashboard launcher does not match its pin")
         return files
 
@@ -228,8 +231,8 @@ def plan_install(root, files):
             writes[path] = (data, mode)
             continue
         existing = path.read_bytes()
-        if name == "CLAUDE.md":
-            continue  # repository-owned; existing Claude instructions are never replaced
+        if name in {"CLAUDE.md", ".gitignore"}:
+            continue  # repository-owned, never replaced
         if existing == data:
             continue
         if name == AGENTS:
@@ -252,9 +255,6 @@ def install(root, files, initialize):
     elif Path(os.fsdecode(git(root, "rev-parse", "--show-toplevel")).strip()).resolve() != root:
         raise ValueError("Install into the root of a Git repository")
     writes, rewrite = plan_install(root, files)
-    if initialize:
-        root.mkdir(parents=True, exist_ok=True)
-        git(root, "init", "-q")
     created, folders = [], []
     try:
         for path, (data, mode) in writes.items():
@@ -283,7 +283,13 @@ def install(root, files, initialize):
                     temp.replace(path)
                 finally:
                     temp.unlink(missing_ok=True)
-    except (OSError, ValueError):
+        if initialize:
+            # Prepare Git metadata separately, so a failed init leaves the
+            # target empty and the exact same command can be retried.
+            with tempfile.TemporaryDirectory(dir=root) as staging:
+                git(Path(staging), "init", "-q")
+                (Path(staging) / ".git").rename(root / ".git")
+    except (OSError, ValueError, subprocess.CalledProcessError):
         for path in reversed(created):
             path.unlink()
         for folder in reversed(folders):
@@ -309,6 +315,8 @@ def assemble(root, output, tag):
 
 
 def main():
+    if sys.version_info < (3, 12):
+        sys.exit("Systems42 installer requires Python 3.12 or newer.")
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     builder = commands.add_parser("build", help="assemble release files from a checkout")
@@ -322,8 +330,11 @@ def main():
     choice.add_argument("--source", type=Path, help="use a Systems42 checkout")
     choice.add_argument("--zip", type=Path, help="use a local Starter Kit ZIP")
     choice.add_argument("--release", help="download a release tag (default: latest stable)")
+    installer.add_argument("--expect-release", help=argparse.SUPPRESS)
     args = parser.parse_args()
     try:
+        if args.command == "install" and args.expect_release and not args.zip:
+            raise ValueError("--expect-release requires --zip")
         if args.command == "build":
             assemble(args.source.resolve(), args.out, release_tag(args.release))
             return
@@ -335,7 +346,7 @@ def main():
             version = tags[0] if clean and len(tags) == 1 else f"dev-{revision}"
             files = checkout_payload(source, version)
         elif args.zip:
-            files = read_kit(args.zip.read_bytes())
+            files = read_kit(args.zip.read_bytes(), args.expect_release)
         else:
             data, version = release_zip(args.release)
             files = read_kit(data, version)
