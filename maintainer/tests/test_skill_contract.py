@@ -15,14 +15,13 @@ the whole install — this test is what keeps that true.
 
 Installed means discoverable, not merely present (DR-037): a skill lives once in
 `.agents/skills/`, which OpenCode, Codex and Copilot read, and Claude Code —
-which reads only `.claude/skills/` — reaches it through a symlink there. A skill
+which reads only `.claude/skills/` — reaches its generated copy there. A skill
 that exists in one folder but not the other passes an existence check and is
 still invisible to half the harnesses.
 
 Run from the repository root (needs PyYAML):
     python3 maintainer/tests/test_skill_contract.py
 """
-import os
 import re
 import sys
 from pathlib import Path
@@ -180,28 +179,13 @@ def test_every_installed_skill_meets_the_agent_skills_spec():
     assert not problems, "skills that break the Agent Skills spec: " + str(problems)
 
 
-def test_claude_code_reaches_every_skill_through_a_link():
-    """Claude Code reads only `.claude/skills/`. Each skill there is a relative
-    symlink into `.agents/skills/`, never a second copy that can drift."""
-    missing, wrong = [], []
-    for skill in _skills():
-        name = skill.parent.name
-        link = CLAUDE_LINKS / name
-        if not link.is_symlink():
-            missing.append(name)
-        elif os.readlink(link) != f"../../.agents/skills/{name}" or not (link / "SKILL.md").is_file():
-            wrong.append(f"{name} -> {os.readlink(link)}")
-    assert not missing, f"no .claude/skills link for: {missing}"
-    assert not wrong, f".claude/skills links that do not resolve to .agents/skills: {wrong}"
+def test_claude_code_copies_match_canonical_skills():
+    """A fresh checkout has usable Claude skills without symlink privileges."""
+    import subprocess
+    import sys
 
-
-def test_every_claude_link_points_at_an_installed_skill():
-    """The reverse: a link left behind after a skill was renamed or removed."""
-    if not CLAUDE_LINKS.is_dir():
-        return
-    dangling = [p.name for p in sorted(CLAUDE_LINKS.iterdir())
-                if p.is_symlink() and not (p / "SKILL.md").is_file()]
-    assert not dangling, f"dangling .claude/skills links: {dangling}"
+    subprocess.run([sys.executable, str(REPO / "maintainer/sync-claude-skills.py"),
+                    "--check"], check=True)
 
 
 def test_claude_md_imports_agents_md():

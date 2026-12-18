@@ -227,3 +227,36 @@ source.
 
 For a *partial* undo — one bad page rather than the whole vault — use
 `git checkout -- <path>`.
+
+## Installing a Starter Kit release
+
+Have Git and Python 3.12 or newer available. Install PyYAML into that Python
+environment for Bootstrap (`python -m pip install PyYAML`, or use `py -3`
+on Windows and `python3` on macOS and Linux). The installer itself uses
+only the Python standard library.
+
+- **From a checkout:** open the checkout in your agent and use
+  `sys42-new-project`. It can install into an existing repository or
+  initialize a new one.
+- **From the ZIP:** extract `systems42-starter-kit.zip` into a new folder.
+  In that folder run `git init`, then open the project in your agent.
+- **From a setup skill:** extract `sys42-install.zip` from GitHub Releases.
+  Place its `sys42-install/` folder under `.agents/skills/` for Codex or
+  `.claude/skills/` for Claude Code. For user-wide use, place it under the same
+  relative directory in your user home directory. Invoke `sys42-install`
+  and specify the target repository. The skill verifies both release downloads
+  before running the installer.
+- **From the terminal:** download `install.py` from GitHub Releases. Run the
+  command below from the root of your Git repository. It defaults to the latest
+  stable kit. Add `--release vX.Y.Z` for a release tag, or
+  `--zip /path/to/systems42-starter-kit.zip` for a local ZIP.
+
+  ```text
+  python3 /path/to/install.py install
+  ```
+
+  On Windows use `py -3` or `python` in place of `python3`.
+
+Start Bootstrap in the installed repository. The installer preserves existing
+agent instructions. If your repository already has a `CLAUDE.md`, ensure it
+directs Claude Code to the Systems42 instructions in `AGENTS.md`.

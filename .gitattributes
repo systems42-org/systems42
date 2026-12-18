@@ -1,0 +1,9 @@
+AGENTS.md text eol=lf
+CLAUDE.md text eol=lf
+/.agents/skills/** text=auto eol=lf
+/.claude/skills/** text=auto eol=lf
+/sys42/method/** text=auto eol=lf
+/sys42/custom/templates/README.md text eol=lf
+/sys42/custom/stereotypes/README.md text eol=lf
+/sys42/.obsidian/** text=auto eol=lf
+/sys42/dashboard.sh text eol=lf

@@ -62,8 +62,8 @@ check $? "new ships no LICENSE files"
 # Skills live once in .agents/skills; Claude Code reaches each through a link (DR-037).
 for s in "$SRC_ROOT"/.agents/skills/*/; do
   s="$(basename "$s")"
-  [ -L "$TARGET/.claude/skills/$s" ] && [ "$(readlink "$TARGET/.claude/skills/$s")" = "../../.agents/skills/$s" ]
-  check $? ".claude/skills/$s is a link to .agents/skills/$s"
+  [ ! -L "$TARGET/.claude/skills/$s" ] && diff -qr "$TARGET/.claude/skills/$s" "$TARGET/.agents/skills/$s"
+  check $? ".claude/skills/$s matches .agents/skills/$s"
 done
 [ -x "$TARGET/sys42/dashboard.sh" ]; check $? "dashboard.sh stays executable"
 cmp -s "$TMP/launchers/v$PIN/dashboard.sh" "$TARGET/sys42/dashboard.sh"; check $? "new installs the launcher of the pinned dashboard release (meta#132)"
@@ -150,7 +150,7 @@ echo "project's own changelog" > "$TARGET/CHANGELOG.md"
 echo ".env" >> "$TARGET/.gitignore"
 echo "# edited by hand" >> "$TARGET/sys42/dashboard.sh"
 # a project from before DR-037: a real skill folder where a link now belongs
-rm "$TARGET/.claude/skills/sys42-capture" && mkdir -p "$TARGET/.claude/skills/sys42-capture" \
+rm -rf "$TARGET/.claude/skills/sys42-capture" && mkdir -p "$TARGET/.claude/skills/sys42-capture" \
   && echo "old copy" > "$TARGET/.claude/skills/sys42-capture/SKILL.md"
 mkdir -p "$TARGET/sys42/spec/wiki/decisions"
 printf -- '---\nid: DR-001\ntitle: "Own decision"\n---\n' > "$TARGET/sys42/spec/wiki/decisions/DR-001-own-decision.md"
@@ -195,7 +195,7 @@ cmp -s "$SRC_ROOT/sys42/method/AGENTS.md" "$TARGET/sys42/method/AGENTS.md"; chec
 grep -q 'project-specific edit' "$TARGET/AGENTS.md" && grep -q 'sys42:begin' "$TARGET/AGENTS.md"
 check $? "sync keeps the project's root AGENTS.md and its Systems42 block"
 cmp -s "$SRC_ROOT/sys42/method/writing-style.md" "$TARGET/sys42/method/writing-style.md"; check $? "sync refreshes the writing style from the source"
-[ -L "$TARGET/.claude/skills/sys42-capture" ]; check $? "sync turns an old real skill folder into the link"
+cmp "$TARGET/.claude/skills/sys42-capture/SKILL.md" "$TARGET/.agents/skills/sys42-capture/SKILL.md"; check $? "sync refreshes an old Claude skill copy"
 cmp -s "$TMP/wiki.yaml.before" "$TARGET/sys42/sys42.yaml"; check $? "sync leaves wiki.yaml alone"
 [ "$(cat "$TARGET/sys42/custom/conventions.md")" = "own rule" ]; check $? "sync keeps sys42/custom/conventions.md (meta#142)"
 [ "$(cat "$TARGET/README.md")" = "project's own README" ]; check $? "sync keeps the project's README (meta#141)"
@@ -355,7 +355,7 @@ rsync -a --exclude .git --exclude .venv --exclude __pycache__ "$SRC_ROOT/" "$APP
 (cd "$APPLIED" && git apply "$TMP/h.patch"); check $? "patch applies to a copy of this repository"
 [ -L "$APPLIED/.claude/skills/new-skill" ] && [ -f "$APPLIED/.claude/skills/new-skill/SKILL.md" ]
 check $? "applied, .claude/skills/new-skill is a link that reaches the new skill"
-grep -q '^# harvested skill tweak' "$APPLIED/.agents/skills/sys42-capture/SKILL.md" && [ -L "$APPLIED/.claude/skills/sys42-capture" ]
+grep -q '^# harvested skill tweak' "$APPLIED/.agents/skills/sys42-capture/SKILL.md" && [ ! -L "$APPLIED/.claude/skills/sys42-capture" ]
 check $? "applied, the skill edit lands in .agents and the .claude link stays a link"
 grep -q 'sys42/spec/wiki/risk-registers/' "$TMP/harvest.out"; check $? "reports the project's new wiki folder"
 grep -q 'DR-002-risk-registers — Risk registers as a content type' "$TMP/harvest.out"; check $? "lists the project's decision records with their titles"

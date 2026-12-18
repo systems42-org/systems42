@@ -207,9 +207,12 @@ not in a PR. Anything that reads `main` (reports, exports) must filter on `statu
 
 This wiki runs in any agentic harness that reads the open conventions. This
 file, `AGENTS.md`, is the schema; `CLAUDE.md` only imports it, for Claude Code.
-Skills live once, in `.agents/skills/<name>/SKILL.md`; `.claude/skills/<name>`
-is a symlink to each, because Claude Code reads only that folder. A new skill
-gets both. Each loop has its own skill: `sys42-bootstrap`, `sys42-capture`,
+Author skills in `.agents/skills/<name>/SKILL.md`. Claude Code reads the generated
+copies in `.claude/skills/<name>/`. Regenerate the copies after changing a
+canonical skill. On Windows, use `py -3` or `python` for `python3` commands when
+that is the available Python 3 interpreter.
+
+Each loop has its own skill: `sys42-bootstrap`, `sys42-capture`,
 `sys42-implement`, `sys42-inspect`, `sys42-recover`, `sys42-report`,
 `sys42-resolve`, plus `sys42-new-project`. A long procedure keeps parts in
 reference files in its skill folder, which the `SKILL.md` links. When a task
