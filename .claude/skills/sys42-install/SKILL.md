@@ -9,13 +9,13 @@ argument-hint: "[target repository] [release tag]"
 
 # Install Systems42 from a release
 
-1. Confirm the path of the target Git repository. Ask for a release tag only
+1. Confirm the exact target Git root. Keep the whole path, including any spaces. Ask for a release tag only
    if the user wants a specific release. The default is the latest stable release.
 2. Run the bundled `install_release.py` from this skill's own directory with
    the chosen repository as the target:
 
    ```text
-   python3 <skill-directory>/install_release.py --target <repository> [--release <tag>]
+   python3 "<skill-directory>/install_release.py" --target "<repository>" [--release <tag>]
    ```
 
    On Windows use `py -3` or `python` for Python 3.12 or newer. The helper

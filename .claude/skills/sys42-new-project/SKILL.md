@@ -23,13 +23,14 @@ argument-hint: "[new <target-dir> --name \"<System>\" | sync <target-dir>]"
 
 ## `new` — install from this checkout
 
-1. Confirm the target. For a new standalone project, use a new or empty
-   directory. For an existing code repository, target its Git root.
+1. Use the exact target path the user provided, including spaces. If it is
+   ambiguous, ask before writing. For a new standalone project, use a new or
+   empty directory. For an existing repository, target its Git root.
 2. Run the Python installer from the checkout root. On Windows use
    `py -3` or `python` in place of `python3`.
 
    ```text
-   python3 sys42/method/scripts/install.py install --source . --target <target-dir>
+   python3 sys42/method/scripts/install.py install --source . --target "<target-dir>"
    ```
 
    Add `--init` only for a new or empty directory that needs Git initialization.
