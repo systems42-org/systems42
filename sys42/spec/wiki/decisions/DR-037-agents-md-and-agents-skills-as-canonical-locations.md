@@ -2,10 +2,10 @@
 id: DR-037
 type: decision-record
 title: "The schema lives in AGENTS.md and skills in .agents/skills; Claude Code reaches both through an import and symlinks"
-status: accepted
+status: review
 created: 2026-10-24
-updated: 2026-12-11
-sources: []
+updated: 2026-12-18
+sources: ["[[SRC-055-starter-kit-releases-installation-and-platform-support]]"]
 related: ["[[QR-002-harness-independence]]", "[[ISS-007-pass-thresholds-for-model-and-harness-independence]]", "[[DR-031-product-export-via-allow-list-script]]", "[[DR-034-decisions-as-madr-records-in-the-wiki]]"]
 tags: [decision-record]
 aliases: []
@@ -14,6 +14,7 @@ decided: 2026-10-24
 decision-makers: [Peter Gerstbach]
 consulted: []
 informed: []
+drivers: ["[[FR-060-install-systems42-from-a-source-checkout]]", "[[QR-011-install-and-bootstrap-on-windows-macos-and-linux]]"]
 amends: ["[[DR-031-product-export-via-allow-list-script]]"]
 superseded-by: []
 ---
@@ -21,6 +22,8 @@ superseded-by: []
 # The schema lives in AGENTS.md and skills in .agents/skills; Claude Code reaches both through an import and symlinks
 
 > follows [[MADR]]
+>
+> The [December 18 amendment](#amendment-2026-12-18-generated-claude-code-skills) replaces the original symlink choice.
 >
 > Code paths on this page refer to the dashboard app in [systems42-dashboard](https://github.com/systems42-org/systems42-dashboard); meta no longer holds the dashboard code ([#38](https://github.com/systems42-org/systems42/issues/38)).
 
@@ -189,3 +192,9 @@ marked block in it (`<!-- sys42:begin -->` … `<!-- sys42:end -->`) that
 points to the schema, and a sync renews only that block. `CLAUDE.md` still
 imports the root `AGENTS.md`. Skills stay in `.agents/skills/` with links in
 `.claude/skills/`.
+
+## Amendment (2026-12-18, generated Claude Code skills)
+
+Keep `.agents/skills/` as the sole authoring location. For Claude Code, use option 4: generate regular files in `.claude/skills/` in both the checkout and the packaged release. Requiring symlinks prevents skill discovery in a fresh Windows clone without symlink privileges ([[FR-060-install-systems42-from-a-source-checkout]]). Generated files make that checkout work without a manual generation step. CI checks the copies against their sources so they do not drift. The later [[FR-064-update-an-installed-starter-kit|kit update]] must account for projects with older managed symlinks.
+
+This changes only the skill adapters described in [[DR-049-systems42-lives-in-one-visible-sys42-folder-with-method-spec|DR-049]]. The canonical schema location and the `CLAUDE.md` import stay in place.

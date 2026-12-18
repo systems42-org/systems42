@@ -6,7 +6,7 @@ status: draft
 created: 2026-12-18
 updated: 2026-12-18
 sources: ["[[SRC-055-starter-kit-releases-installation-and-platform-support]]"]
-related: ["[[QR-011-install-and-bootstrap-on-windows-macos-and-linux]]"]
+related: ["[[QR-011-install-and-bootstrap-on-windows-macos-and-linux]]", "[[DR-037-agents-md-and-agents-skills-as-canonical-locations]]"]
 tags: [functional-requirement]
 stereotype: agile
 level: story

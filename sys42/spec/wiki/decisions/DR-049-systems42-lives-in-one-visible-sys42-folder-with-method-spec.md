@@ -21,6 +21,8 @@ superseded-by: []
 
 # Systems42 lives in one visible sys42 folder with method, spec and custom
 
+> The references to skill symlinks below describe the original layout. See [[DR-037-agents-md-and-agents-skills-as-canonical-locations#Amendment (2026-12-18, generated Claude Code skills)|DR-037]] for the planned switch to generated files.
+
 > follows [[MADR]]
 
 ## Context and Problem Statement

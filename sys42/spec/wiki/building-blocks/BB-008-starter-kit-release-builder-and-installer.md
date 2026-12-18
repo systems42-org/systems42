@@ -10,7 +10,7 @@ related: ["[[DT-002-starter-kit]]", "[[BB-004-product-export-and-sync]]"]
 tags: [building-block]
 parent: "[[CTX-001-systems42-scope]]"
 drivers: ["[[FR-050-install-systems42-into-a-repository]]", "[[FR-051-install-systems42-into-an-empty-repository]]", "[[FR-052-install-systems42-into-an-existing-repository-without-changi]]", "[[FR-064-update-an-installed-starter-kit]]", "[[FR-065-start-the-dashboard-tested-with-the-starter-kit]]", "[[QR-011-install-and-bootstrap-on-windows-macos-and-linux]]"]
-decisions: ["[[DR-050-build-one-manifest-backed-starter-kit-per-release]]", "[[DR-051-bind-the-default-dashboard-to-the-starter-kit-release]]", "[[DR-052-generate-portable-copies-of-claude-code-skills]]"]
+decisions: ["[[DR-050-build-one-manifest-backed-starter-kit-per-release]]", "[[DR-037-agents-md-and-agents-skills-as-canonical-locations]]"]
 uses: ["[[BB-002-metamodel]]"]
 location:
 state: target

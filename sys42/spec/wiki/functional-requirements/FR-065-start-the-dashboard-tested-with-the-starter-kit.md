@@ -6,7 +6,7 @@ status: draft
 created: 2026-12-18
 updated: 2026-12-18
 sources: ["[[SRC-055-starter-kit-releases-installation-and-platform-support]]"]
-related: ["[[DR-051-bind-the-default-dashboard-to-the-starter-kit-release]]", "[[FR-064-update-an-installed-starter-kit]]"]
+related: ["[[DR-050-build-one-manifest-backed-starter-kit-per-release]]", "[[FR-064-update-an-installed-starter-kit]]"]
 tags: [functional-requirement]
 stereotype: agile
 level: story
@@ -31,7 +31,8 @@ As a [[STK-002-requirements-engineers|requirements engineer]] I want **to open m
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 
 - Given an installed release and the documented prerequisites, when I start the dashboard using the platform’s documented workflow, then the tested dashboard version opens the installed wiki in a browser.
-- The release verifies the documented Windows PowerShell workflow with Docker Desktop. See [[DR-051-bind-the-default-dashboard-to-the-starter-kit-release]] for how the kit selects the version and starts it.
+- Given a different dashboard version, when I select it explicitly, then startup uses that override. A dashboard-only update does not replace the tested default.
+- The release verifies the documented Windows PowerShell workflow with Docker Desktop. See [[DR-050-build-one-manifest-backed-starter-kit-per-release]] for how the kit selects and packages the tested version.
 
 ## Hierarchy
 

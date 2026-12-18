@@ -213,7 +213,7 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [DR-034](wiki/decisions/DR-034-decisions-as-madr-records-in-the-wiki.md) — Decisions are MADR records in `wiki/decisions/`; only cross-cutting, hard-to-reverse choices among named alternatives qualify; decisions do not ship to new projects. accepted.
 - [DR-035](wiki/decisions/DR-035-explicit-metamodel.md) — The metamodel is explicit: one page per type, relation, framework section and projection in `_system/metamodel/`, enforced by `metamodel-lint.py`; harvested from isaqb-atrium. accepted.
 - [DR-036](wiki/decisions/DR-036-arc42-building-blocks-and-drivers.md) — arc42 enters the metamodel with building blocks (A2) and a typed `drivers:` link from decisions and blocks to requirements; harvested from isaqb-atrium. accepted.
-- [DR-037](wiki/decisions/DR-037-agents-md-and-agents-skills-as-canonical-locations.md) — The schema lives in `AGENTS.md` and skills in `.agents/skills/`; Claude Code reaches both through `CLAUDE.md` (`@AGENTS.md`) and per-skill symlinks in `.claude/skills/`; amends [[DR-031-product-export-via-allow-list-script|DR-031]]. accepted; the symlink convention is amended by [[DR-052-generate-portable-copies-of-claude-code-skills|DR-052]].
+- [DR-037](wiki/decisions/DR-037-agents-md-and-agents-skills-as-canonical-locations.md) — Canonical instructions and skills. The Windows amendment replaces Claude Code symlinks with generated files. In review.
 - [DR-038](wiki/decisions/DR-038-functional-requirement-notations-and-levels.md) — Model functional requirements through notation-specific levels, with one FR type and use cases as a notation; whole-system scope may name the context; amends DR-012 and DR-035. accepted.
 - [DR-039](wiki/decisions/DR-039-one-domain-term-type.md) — Use one Domain Term type for terminology and structured models. Accepted.
 - [DR-040](wiki/decisions/DR-040-arc42-sections-4-6-7-8-as-content-types.md) — Model arc42 sections 4, 6, 7 and 8 as one content type each (solution strategy, runtime scenario, deployment node, crosscutting concept). Accepted.
@@ -226,9 +226,7 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [DR-047](wiki/decisions/DR-047-systems42-installs-into-a-repository.md) — Systems42 installs into a repository, empty or existing; a standalone wiki is an install into an empty repository. accepted.
 - [DR-048](wiki/decisions/DR-048-one-living-spec-per-system-in-a-home-repository.md) — One living spec per system, in a home repository that names the code repositories it covers. accepted.
 - [DR-049](wiki/decisions/DR-049-systems42-lives-in-one-visible-sys42-folder-with-method-spec.md) — One visible `sys42/` folder with `method/`, `spec/` and `custom/`; captured sources in `raw/captured/`; amends DR-037, DR-028, DR-008 and DR-031. accepted.
-- [DR-050](wiki/decisions/DR-050-build-one-manifest-backed-starter-kit-per-release.md) — Build one manifest-backed Starter Kit per release with a shared installer and assembly path. Draft.
-- [DR-051](wiki/decisions/DR-051-bind-the-default-dashboard-to-the-starter-kit-release.md) — Bind the default dashboard to the tested Starter Kit release and document Windows Docker startup. Draft.
-- [DR-052](wiki/decisions/DR-052-generate-portable-copies-of-claude-code-skills.md) — Generate regular Claude skill files from the canonical skills for portable checkout and release packaging. Draft.
+- [DR-050](wiki/decisions/DR-050-build-one-manifest-backed-starter-kit-per-release.md) — One manifest-backed Starter Kit per release, including the tested dashboard pin. Draft.
 
 ## Issues
 

@@ -6,7 +6,7 @@ status: draft
 created: 2026-12-18
 updated: 2026-12-18
 sources: ["[[SRC-055-starter-kit-releases-installation-and-platform-support]]"]
-related: ["[[FR-042-carry-method-changes-into-derived-projects]]", "[[QR-008-safe-evolution-of-derived-projects]]", "[[DR-050-build-one-manifest-backed-starter-kit-per-release]]", "[[DR-051-bind-the-default-dashboard-to-the-starter-kit-release]]"]
+related: ["[[FR-042-carry-method-changes-into-derived-projects]]", "[[QR-008-safe-evolution-of-derived-projects]]", "[[DR-050-build-one-manifest-backed-starter-kit-per-release]]"]
 tags: [functional-requirement]
 stereotype: agile
 level: story
