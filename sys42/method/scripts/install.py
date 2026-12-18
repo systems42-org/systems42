@@ -228,8 +228,11 @@ def check_checkout_target(target):
             siblings.append(sibling)
     if siblings:
         candidates = [target, *sorted(siblings)]
-        displayed = ", ".join(repr(str(path)) for path in candidates)
-        raise ValueError(f"Ambiguous checkout target: {displayed}. Confirm the complete target path before retrying.")
+        displayed = "\n".join(f"  {path}" for path in candidates)
+        raise ValueError(
+            f"Ambiguous checkout target:\n{displayed}\n"
+            "Confirm the complete target path before retrying."
+        )
 
 
 def plan_install(root, files):
