@@ -30,17 +30,12 @@ plain Markdown, and `./sys42/dashboard.sh` shows it to readers without Obsidian.
 3. Point your agentic harness at the repository root. It reads `AGENTS.md`,
    whose Systems42 block leads to `sys42/method/AGENTS.md`, and finds the
    bundled skills in `.agents/skills/` (OpenCode, Codex, Copilot); Claude Code
-   reads them through `CLAUDE.md` and the links in `.claude/skills/`.
-4. Need a second wiki for another system? Run
-   `sys42/method/scripts/new-project.sh new ../foo --name "Foo"` in the
-   Systems42 meta repository (or ask the agent: "start a new project"). It
-   creates one beside that folder with the method files and none of the
-   content, and an empty `sys42/spec/wiki/decisions/`: decisions are content,
-   not method. `new-project.sh sync ../foo` later pushes method fixes into it,
-   never content. Method work done *in* the project — new content types,
-   templates, kept in `method:` commits — comes back with `new-project.sh
-   harvest ../foo`: a patch to review and apply here, plus the list of new
-   `sys42/spec/wiki/` folders to bring over. See
-   [`sys42/method/docs/GETTING-STARTED.md`](sys42/method/docs/GETTING-STARTED.md).
+   reads project instructions through `CLAUDE.md` and loads the generated skill
+   copies in `.claude/skills/`.
+4. To install into another repository, ask the agent to run `sys42-new-project`
+   from this checkout, or follow the
+   [Starter Kit installation guide](sys42/method/docs/GETTING-STARTED.md#installing-a-starter-kit-release).
+   Maintainers can still use `new-project.sh sync` and `harvest` to move method
+   changes between projects.
 
 What changed recently: [`sys42/method/CHANGELOG.md`](sys42/method/CHANGELOG.md).

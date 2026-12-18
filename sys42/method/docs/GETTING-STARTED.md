@@ -25,7 +25,7 @@ is compiled once and kept current as you add more. You browse it in Obsidian:
    follows the open conventions reads `AGENTS.md` and finds the skills in
    `.agents/skills/` — OpenCode, Codex and GitHub Copilot do this directly.
    Claude Code gets the same files through `CLAUDE.md` (which imports
-   `AGENTS.md`) and the links in `.claude/skills/`.
+   `AGENTS.md`) and the generated copies in `.claude/skills/`.
 
 4. **Run the bootstrap workflow once.** Tell the agent: **"Run the bootstrap
    workflow."** It names the vault (the shipped name is `Systems42`, the starter's
@@ -136,7 +136,7 @@ Ask for what you need, e.g.:
 │   └── dashboard.sh    ← starts the live, browsable dashboard release (Docker)
 ├── .agents/skills/     ← the AI skills, one per loop: sys42-capture, sys42-inspect,
 │                         sys42-resolve, … (hidden in Obsidian)
-├── .claude/skills/     ← links to the same skills, for Claude Code
+├── .claude/skills/     ← generated copies of the same skills, for Claude Code
 ├── AGENTS.md           ← your repository's agent file; a marked block points to sys42/method/AGENTS.md
 ├── CLAUDE.md           ← one line: imports AGENTS.md for Claude Code
 └── README.md           ← the project's own
@@ -164,30 +164,33 @@ To adjust what's excluded: Settings → Files and links → Excluded files.
 
 ## Starting another project (or starting over)
 
-Don't wipe a vault to reuse it — spawn a fresh one next to it:
+To create an empty wiki from this Systems42 checkout, run this from the
+repository root. The target directory must be new or empty.
 
+**macOS and Linux:**
+
+```bash
+python3 sys42/method/scripts/install.py install --source . --target "../foo-shop" --init
 ```
-sys42/method/scripts/new-project.sh new ../foo-shop --name "Foo Shop" --tagline "Buy foo, fast."
+
+**Windows (PowerShell):**
+
+```powershell
+py -3 sys42/method/scripts/install.py install --source . --target "../foo-shop" --init
 ```
 
-(or tell the agent: *"start a new project"*). Run this and the `sync` and
-`harvest` commands below in the Systems42 meta repository, the source of the
-method. The new folder gets every method file — the schema, templates,
-anchors, skills, the dashboard launcher, this guide — and an empty
-`sys42/spec/wiki/` and `sys42/spec/raw/`, with its own name and language in
-`sys42/sys42.yaml` (`--language de` for German; default `en`) and an initial
-git commit. It inherits no decision records: decisions are content, so
-`sys42/spec/wiki/decisions/` starts empty and the project's own decisions start at
-`DR-001`. The method files state their rules themselves; the reasons behind
-them stay with the vault you spawned from. Open it in Obsidian and in your
-agentic harness and run the bootstrap workflow there. The vault you spawned it from is
-untouched.
+Alternatively, open this checkout in your agent and ask it to start a new
+Systems42 project. The new folder is a Git repository with the method, skills,
+dashboard launcher, and an empty wiki. Open the **target** in your agent and
+start Bootstrap there to name the project, choose its language, and create
+the first pages. For requirements and other installation options, see
+[Installing a Starter Kit release](#installing-a-starter-kit-release).
 
-When you later fix a template or skill in the original, push the fix into
-the spawned project with `sys42/method/scripts/new-project.sh sync ../foo-shop`.
-Sync refreshes method files only; it never touches the project's pages
-(decision records included), sources, identity or `sys42/custom/`. Treat
-method files in a spawned project as read-only: fix at the source, then sync.
+**Legacy sync.** For projects managed by the old Bash workflow, use
+`sys42/method/scripts/new-project.sh sync ../foo-shop` to send method fixes
+from the source checkout. Sync leaves the project's pages, sources, identity,
+and custom settings intact. Starter Kit projects keep a release manifest and
+are refused by legacy sync.
 
 Sync requires PyYAML in the environment used by `python3`. Install it in that
 environment with `python3 -m pip install PyYAML`.
@@ -227,3 +230,49 @@ source.
 
 For a *partial* undo — one bad page rather than the whole vault — use
 `git checkout -- <path>`.
+
+## Installing a Starter Kit release
+
+Have Git and Python 3.12 or newer available. Install PyYAML into that Python
+environment for Bootstrap (`python -m pip install PyYAML`, or use `py -3`
+on Windows and `python3` on macOS and Linux). The installer itself uses
+only the Python standard library.
+
+Until the first Starter Kit release is published, use the checkout route.
+
+- **From a checkout:** open the checkout in your agent and use
+  `sys42-new-project`. It can install into an existing repository or
+  initialize a new one.
+- **From the ZIP:** extract `systems42-starter-kit.zip` into a new folder.
+  In that folder run `git init`, then open the project in your agent.
+- **From a setup skill:** extract `sys42-install.zip` from GitHub Releases.
+  Place its `sys42-install/` folder under `.agents/skills/` for Codex or
+  `.claude/skills/` for Claude Code. For user-wide use, place it under the same
+  relative directory in your user home directory. Invoke `sys42-install`
+  and specify the target repository. The skill verifies both release downloads
+  before running the installer.
+- **From the terminal:** download `install.py` from GitHub Releases. Run the
+  command below from the root of your Git repository. It defaults to the latest
+  stable kit. Add `--release vX.Y.Z` for a release tag, or
+  `--zip /path/to/systems42-starter-kit.zip` for a local ZIP.
+
+  ```text
+  python3 /path/to/install.py install
+  ```
+
+  On Windows use `py -3` or `python` in place of `python3`.
+
+The target must be the root of a Git repository (run `git init` first), or a
+new or empty folder with `--init`. If the target path is a shortened form of
+an existing sibling folder, such as `C:\work\my` next to `C:\work\my
+project` (an unquoted path with spaces), the installer stops and lists both.
+
+The installer installs; it does not update. Running it again in a project
+that has not changed does nothing. Once Bootstrap has filled in
+`sys42/sys42.yaml`, a second run stops with `Installation conflict:
+sys42/sys42.yaml` and writes nothing. To bring method changes into such a
+project, use the sync workflow described above.
+
+Start Bootstrap in the installed repository. The installer preserves existing
+agent instructions. If your repository already has a `CLAUDE.md`, ensure it
+directs Claude Code to the Systems42 instructions in `AGENTS.md`.

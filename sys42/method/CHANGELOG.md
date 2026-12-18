@@ -13,6 +13,12 @@ Unreleased changes sit at the top until the next Starter Kit release.
 ## [Unreleased]
 
 ### Changed
+- **The installer explains a bad target.** A truncated path is now refused for
+  every route (`--zip` and `--release` too, not only `--source`), and a target
+  that is not a Git repository says to run `git init` or add `--init` instead
+  of showing a raw `git rev-parse` error. The Getting Started guide now says
+  that the installer installs but does not update, so a second run after
+  Bootstrap stops with `Installation conflict: sys42/sys42.yaml`.
 - **A `related:` link may be one-sided.** Inspect no longer adds the missing
   back-link, and the metamodel rule `related-reciprocal` is gone. Only pages
   about the same concept, such as a domain term and the building block of the
@@ -46,6 +52,12 @@ Unreleased changes sit at the top until the next Starter Kit release.
   the log, and the loops are skills. `migrate-layout.py` deletes them.
 
 ### Added
+- **Install Systems42 as a Starter Kit on Windows, macOS and Linux.** Use a
+  source checkout, a release ZIP, the `sys42-install` setup skill, or the Python
+  installer. Each route installs the same method for a given release, including
+  generated Claude skill copies and an install manifest. New projects start
+  with an empty wiki. Legacy sync refuses projects with that manifest. See
+  [Getting Started](docs/GETTING-STARTED.md#installing-a-starter-kit-release).
 - **Sync says when the project names another dashboard release.** At its end
   `new-project.sh sync` compares the project's `dashboard_version:` with the
   one of the repository it syncs from. If the project's is older or missing,

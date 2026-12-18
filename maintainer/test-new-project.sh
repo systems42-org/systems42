@@ -62,8 +62,8 @@ check $? "new ships no LICENSE files"
 # Skills live once in .agents/skills; Claude Code reaches each through a link (DR-037).
 for s in "$SRC_ROOT"/.agents/skills/*/; do
   s="$(basename "$s")"
-  [ -L "$TARGET/.claude/skills/$s" ] && [ "$(readlink "$TARGET/.claude/skills/$s")" = "../../.agents/skills/$s" ]
-  check $? ".claude/skills/$s is a link to .agents/skills/$s"
+  [ ! -L "$TARGET/.claude/skills/$s" ] && diff -qr "$TARGET/.claude/skills/$s" "$TARGET/.agents/skills/$s"
+  check $? ".claude/skills/$s matches .agents/skills/$s"
 done
 [ -x "$TARGET/sys42/dashboard.sh" ]; check $? "dashboard.sh stays executable"
 cmp -s "$TMP/launchers/v$PIN/dashboard.sh" "$TARGET/sys42/dashboard.sh"; check $? "new installs the launcher of the pinned dashboard release (meta#132)"
@@ -140,6 +140,19 @@ echo "== new refuses a non-empty target"
 ! "$SCRIPT" new "$TARGET" --name "Again" >/dev/null 2>&1; check $? "refuses to overwrite an existing project"
 
 echo "== sync"
+MANIFEST="$TARGET/sys42/method/install-manifest.json"
+printf '{"baseline": "v0.0.0-test"}\n' > "$TMP/manifest.before"
+cp "$TMP/manifest.before" "$MANIFEST"
+for option in '' --force; do
+  args=(sync "$TARGET")
+  [ -z "$option" ] || args+=("$option")
+  ! "$SCRIPT" "${args[@]}" >"$TMP/kit-sync.out" 2>&1
+  check $? "sync ${option:-without --force} refuses a Starter Kit project"
+  grep -q 'Legacy sync cannot update Starter Kit projects' "$TMP/kit-sync.out" \
+    && cmp -s "$MANIFEST" "$TMP/manifest.before"
+  check $? "the refusal explains why and leaves the manifest intact"
+done
+rm -f "$MANIFEST"
 mkdir -p "$TARGET/sys42/spec/wiki/goals"
 echo "planted" > "$TARGET/sys42/spec/wiki/goals/GOAL-001-foo.md"
 echo "project-specific edit" >> "$TARGET/CLAUDE.md"
@@ -149,9 +162,12 @@ echo "project's own README" > "$TARGET/README.md"
 echo "project's own changelog" > "$TARGET/CHANGELOG.md"
 echo ".env" >> "$TARGET/.gitignore"
 echo "# edited by hand" >> "$TARGET/sys42/dashboard.sh"
-# a project from before DR-037: a real skill folder where a link now belongs
-rm "$TARGET/.claude/skills/sys42-capture" && mkdir -p "$TARGET/.claude/skills/sys42-capture" \
+# legacy Claude adapters: an old copy with a retired reference and an old symlink
+rm -rf "$TARGET/.claude/skills/sys42-capture" && mkdir -p "$TARGET/.claude/skills/sys42-capture" \
   && echo "old copy" > "$TARGET/.claude/skills/sys42-capture/SKILL.md"
+echo "obsolete reference" > "$TARGET/.claude/skills/sys42-capture/obsolete.md"
+rm -rf "$TARGET/.claude/skills/sys42-bootstrap"
+ln -s ../../.agents/skills/sys42-bootstrap "$TARGET/.claude/skills/sys42-bootstrap"
 mkdir -p "$TARGET/sys42/spec/wiki/decisions"
 printf -- '---\nid: DR-001\ntitle: "Own decision"\n---\n' > "$TARGET/sys42/spec/wiki/decisions/DR-001-own-decision.md"
 mkdir -p "$TARGET/.claude/skills/own-skill" && echo "mine" > "$TARGET/.claude/skills/own-skill/SKILL.md"
@@ -195,7 +211,10 @@ cmp -s "$SRC_ROOT/sys42/method/AGENTS.md" "$TARGET/sys42/method/AGENTS.md"; chec
 grep -q 'project-specific edit' "$TARGET/AGENTS.md" && grep -q 'sys42:begin' "$TARGET/AGENTS.md"
 check $? "sync keeps the project's root AGENTS.md and its Systems42 block"
 cmp -s "$SRC_ROOT/sys42/method/writing-style.md" "$TARGET/sys42/method/writing-style.md"; check $? "sync refreshes the writing style from the source"
-[ -L "$TARGET/.claude/skills/sys42-capture" ]; check $? "sync turns an old real skill folder into the link"
+cmp "$TARGET/.claude/skills/sys42-capture/SKILL.md" "$TARGET/.agents/skills/sys42-capture/SKILL.md"; check $? "sync refreshes an old Claude skill copy"
+[ ! -e "$TARGET/.claude/skills/sys42-capture/obsolete.md" ]; check $? "sync removes retired files from generated copies"
+[ ! -L "$TARGET/.claude/skills/sys42-bootstrap" ] && cmp "$TARGET/.claude/skills/sys42-bootstrap/SKILL.md" "$TARGET/.agents/skills/sys42-bootstrap/SKILL.md"
+check $? "sync replaces the old Claude adapter symlink with a regular copy"
 cmp -s "$TMP/wiki.yaml.before" "$TARGET/sys42/sys42.yaml"; check $? "sync leaves wiki.yaml alone"
 [ "$(cat "$TARGET/sys42/custom/conventions.md")" = "own rule" ]; check $? "sync keeps sys42/custom/conventions.md (meta#142)"
 [ "$(cat "$TARGET/README.md")" = "project's own README" ]; check $? "sync keeps the project's README (meta#141)"
@@ -318,6 +337,7 @@ sync_pins && ! grep -qF "$USED" "$TMP/pins.out"
 check $? "dashboard_version: local gets no hint"
 
 echo "== harvest"
+cp "$TMP/manifest.before" "$MANIFEST"
 tmpl="$(ls "$TARGET/sys42/method/templates/en"/*.md | head -1)"
 echo "# harvested tweak" >> "$tmpl"
 mkdir -p "$TARGET/sys42/spec/wiki/risk-registers" && touch "$TARGET/sys42/spec/wiki/risk-registers/.gitkeep"
@@ -340,23 +360,22 @@ grep -q '^+++ b/.agents/skills/own-agent-skill/SKILL.md' "$TMP/h.patch"; check $
 grep -q '^--- /dev/null' "$TMP/h.patch"; check $? "added files use /dev/null so git apply creates them"
 ! grep -q 'wiki.yaml\|GOAL-002\|identity: changed' "$TMP/h.patch"; check $? "patch excludes identity files and wiki content"
 ! grep -q '^+++ b/README.md\|^+++ b/CHANGELOG.md' "$TMP/h.patch"; check $? "patch leaves the project's README and changelog out (meta#141)"
+! grep -q 'install-manifest.json' "$TMP/h.patch"; check $? "patch leaves the project's install manifest out"
 ! grep -q '1970-01-01' "$TMP/h.patch"; check $? "no epoch timestamps left in the patch"
 [ "$(grep -c '^+# harvested skill tweak' "$TMP/h.patch")" -eq 1 ]; check $? "a skill edit appears once in the patch"
 grep -q '^+++ b/.agents/skills/sys42-capture/SKILL.md' "$TMP/h.patch"; check $? "the skill edit comes through its canonical .agents path"
 ! grep -q '\.claude/skills/sys42-capture' "$TMP/h.patch"; check $? "nothing comes through the skill's .claude link"
 grep -q '^+++ b/.agents/skills/new-skill/SKILL.md' "$TMP/h.patch"; check $? "patch adds a new skill under .agents"
-grep -A1 '^diff --git .*/\.claude/skills/new-skill$' "$TMP/h.patch" | grep -q '^new file mode 120000'
-check $? "patch adds the new skill's .claude link as a symlink"
-grep -q '^+\.\./\.\./\.agents/skills/new-skill$' "$TMP/h.patch"; check $? "the new link points at ../../.agents/skills/new-skill"
+! grep -q '\.claude/skills/new-skill' "$TMP/h.patch"; check $? "patch leaves generated Claude adapters out"
 ! grep -q 'DS_Store\|superpowers' "$TMP/h.patch"; check $? "patch honours the shipping excludes (.DS_Store, docs/superpowers)"
 git -C "$SRC_ROOT" apply --check "$TMP/h.patch"; check $? "patch applies here (git apply --check)"
 APPLIED="$TMP/applied"
 rsync -a --exclude .git --exclude .venv --exclude __pycache__ "$SRC_ROOT/" "$APPLIED/"
 (cd "$APPLIED" && git apply "$TMP/h.patch"); check $? "patch applies to a copy of this repository"
-[ -L "$APPLIED/.claude/skills/new-skill" ] && [ -f "$APPLIED/.claude/skills/new-skill/SKILL.md" ]
-check $? "applied, .claude/skills/new-skill is a link that reaches the new skill"
-grep -q '^# harvested skill tweak' "$APPLIED/.agents/skills/sys42-capture/SKILL.md" && [ -L "$APPLIED/.claude/skills/sys42-capture" ]
-check $? "applied, the skill edit lands in .agents and the .claude link stays a link"
+[ -f "$APPLIED/.agents/skills/new-skill/SKILL.md" ] && [ ! -e "$APPLIED/.claude/skills/new-skill" ]
+check $? "applied, the new canonical skill is ready for Claude copy generation"
+grep -q '^# harvested skill tweak' "$APPLIED/.agents/skills/sys42-capture/SKILL.md" && [ ! -L "$APPLIED/.claude/skills/sys42-capture" ]
+check $? "applied, the skill edit lands in .agents and the generated Claude copy is not harvested"
 grep -q 'sys42/spec/wiki/risk-registers/' "$TMP/harvest.out"; check $? "reports the project's new wiki folder"
 grep -q 'DR-002-risk-registers — Risk registers as a content type' "$TMP/harvest.out"; check $? "lists the project's decision records with their titles"
 ! grep -q 'DR-001-record-architecture-decisions' "$TMP/harvest.out"; check $? "does not list this repository's decision records"
@@ -364,6 +383,7 @@ grep -q 'as DR-[0-9][0-9][0-9] onward' "$TMP/harvest.out"; check $? "names the n
 ! grep -q 'decisions/DR-' "$TMP/h.patch"; check $? "patch carries no decision record"
 ! grep -q 'theme-story' "$TMP/h.patch"; check $? "patch carries no project stereotype"
 "$SCRIPT" harvest "$TARGET" >"$TMP/harvest2.out" 2>&1; check $? "harvest without --out succeeds"
+rm -f "$MANIFEST"
 ls "$SRC_ROOT"/harvest-foo-shop-[0-9]*.patch >/dev/null 2>&1; check $? "default patch lands in the source root, named after the project (no yaml comment in the name)"
 rm -f "$SRC_ROOT"/harvest-foo-shop-*.patch
 grep -q '^harvest-\*\.patch$' "$SRC_ROOT/.gitignore"; check $? ".gitignore keeps harvest patches out of git"

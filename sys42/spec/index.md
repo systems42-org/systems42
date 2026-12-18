@@ -137,7 +137,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [FR-062](wiki/functional-requirements/FR-062-install-systems42-through-a-setup-skill.md) — Install a selected release through a setup skill that verifies the downloaded installer and ZIP (story, Must; parent FR-050).
 - [FR-063](wiki/functional-requirements/FR-063-install-systems42-from-the-terminal.md) — Install a release into a Git repository from the terminal (story, Must; parent FR-050).
 - [FR-064](wiki/functional-requirements/FR-064-update-an-installed-starter-kit.md) — Update an installed Starter Kit to another release, preserving project work and dashboard overrides (story, Must; parent FR-040).
-- [FR-065](wiki/functional-requirements/FR-065-start-the-dashboard-tested-with-the-starter-kit.md) — Start the tested dashboard for the installed Starter Kit, including Windows with Docker Desktop (story, Must; parent FR-010).
+- [FR-065](wiki/functional-requirements/FR-065-start-the-dashboard-tested-with-the-starter-kit.md) — Start the configured dashboard and update it independently to the newest compatible release (story, Must; parent FR-010).
 
 ## Quality requirements
 
