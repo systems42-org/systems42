@@ -6,7 +6,7 @@ status: draft
 created: 2026-12-18
 updated: 2026-12-18
 sources: ["[[SRC-055-starter-kit-releases-installation-and-platform-support]]"]
-related: ["[[DR-050-build-one-manifest-backed-starter-kit-per-release]]", "[[FR-042-carry-method-changes-into-derived-projects]]"]
+related: ["[[DR-050-build-one-manifest-backed-starter-kit-per-release]]", "[[FR-064-update-an-installed-starter-kit]]"]
 tags: [decision-record]
 aliases: []
 kind: architecture
@@ -14,7 +14,7 @@ decided: 2026-12-18
 decision-makers: []
 consulted: []
 informed: []
-drivers: ["[[FR-010-requirements-dashboard]]", "[[FR-050-install-systems42-into-a-repository]]", "[[QR-011-install-and-bootstrap-on-windows-macos-and-linux]]"]
+drivers: ["[[FR-065-start-the-dashboard-tested-with-the-starter-kit]]"]
 amends: []
 superseded-by: []
 ---
@@ -34,11 +34,11 @@ The dashboard reads the metamodel. A launcher that selects the newest dashboard 
 
 ## Decision Outcome
 
-Use the second option. The manifest selects the tested dashboard release. The installer copies it to `dashboard_version` in `sys42/sys42.yaml`. The Bash launcher and documented Windows PowerShell workflow use that field. A dashboard-only update preserves the dashboard version tested with the installed Starter Kit. A different dashboard version requires an explicit override. A Starter Kit release update proposes the new tested dashboard version and keeps a local override unless the user agrees to reset it ([[SRC-055-starter-kit-releases-installation-and-platform-support#Closing round|closing-round decision]]).
+Use the second option. The manifest selects the tested dashboard release. The installer copies it to `dashboard_version` in `sys42/sys42.yaml`. The Bash launcher and documented Windows PowerShell workflow use that field. A dashboard-only update preserves the dashboard version tested with the installed Starter Kit. A different dashboard version requires an explicit override. See [[FR-064-update-an-installed-starter-kit]] for how a kit update treats overrides.
 
 The dashboard repository publishes the Bash launcher. Release assembly and installs from the corresponding tagged checkout use the same verified launcher from the pinned dashboard release. Stop if it cannot be verified. The ZIP contains the launcher and needs no separate launcher download.
 
-For Windows launch, verify and document the PowerShell workflow under `sys42/method/`: run the pinned Linux container through Docker Desktop, mount the project read-only, and open the installed wiki in a browser. Docker Desktop may use WSL 2. The Windows workflow does not use the Bash launcher or Gunicorn-based uv mode.
+The Windows startup workflow in [[FR-065-start-the-dashboard-tested-with-the-starter-kit]] runs the pinned Linux container from PowerShell through Docker Desktop and mounts the project read-only. Document it under `sys42/method/`. Docker Desktop may use WSL 2.
 
 ### Consequences
 

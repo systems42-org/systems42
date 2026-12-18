@@ -32,7 +32,7 @@ As a [[STK-005-development-teams|development team]] I want **to install Systems4
 
 These criteria apply to every supported route that installs into an existing repository.
 
-- **Given** a repository with its own files and none that the installer would create **when** the installer has run **then** the repository holds the same install as after an install into an empty repository ([[FR-051-install-systems42-into-an-empty-repository|FR-051]]), and the Bootstrap loop runs without further setup.
+- **Given** a repository with its own files and none that the installer would create **when** the installer has run **then** the repository holds the same install as after an install into an empty repository ([[FR-051-install-systems42-into-an-empty-repository|FR-051]]).
 - **Given** a repository with its own files **when** the installer runs **then** it writes only into Systems42's own folder, Systems42's own skills and one marked block in the project's agent instructions.
 - **Given** the project already has agent instructions **when** the installer runs **then** their text outside the marked block is unchanged.
 - **Given** the project has its own skills **when** the installer runs **then** they are unchanged.

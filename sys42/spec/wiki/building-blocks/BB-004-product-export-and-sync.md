@@ -4,9 +4,9 @@ type: building-block
 title: Product export and sync
 status: draft
 created: 2026-12-01
-updated: 2026-12-11
-sources: ["[[SRC-042-requirements-for-types-and-templates]]"]
-related: ["[[DT-002-starter-kit]]"]
+updated: 2026-12-18
+sources: ["[[SRC-042-requirements-for-types-and-templates]]", "[[SRC-055-starter-kit-releases-installation-and-platform-support]]"]
+related: ["[[DT-002-starter-kit]]", "[[BB-008-starter-kit-release-builder-and-installer]]"]
 tags: [building-block]
 parent: "[[CTX-001-systems42-scope]]"
 drivers: ["[[FR-042-carry-method-changes-into-derived-projects]]", "[[QR-008-safe-evolution-of-derived-projects]]"]
@@ -23,7 +23,7 @@ superseded-by:
 
 ## Purpose / Responsibility
 
-Creates a new project from the product (`new`) and refreshes the product files in an existing one (`sync`). An allow-list says which files are product, and migrations carry restructures into derived projects.
+Creates a new project from the product (`new`) and refreshes the product files in an existing one (`sync`). An allow-list says which files are product, and migrations carry restructures into derived projects. This is the current implementation. [[BB-008-starter-kit-release-builder-and-installer]] is the planned replacement for `new`. The current `sync` and `harvest` workflows remain here.
 
 ## Interfaces
 

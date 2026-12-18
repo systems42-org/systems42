@@ -5,8 +5,8 @@ title: Browse the wiki in a dashboard
 aliases: ["Requirements dashboard"]
 status: draft
 created: 2026-10-13
-updated: 2026-12-04
-sources: ["[[SRC-007-team-meeting-2026-10-12]]", "[[SRC-014-dashboard-building-block]]", "[[SRC-036-dashboard-requirements-one-home]]"]
+updated: 2026-12-18
+sources: ["[[SRC-007-team-meeting-2026-10-12]]", "[[SRC-014-dashboard-building-block]]", "[[SRC-036-dashboard-requirements-one-home]]", "[[SRC-055-starter-kit-releases-installation-and-platform-support]]"]
 related: ["[[DT-002-starter-kit]]", "[[STK-001-business-analysts]]", "[[STK-007-subject-matter-experts]]", "[[STK-009-workshop-facilitator]]", "[[FR-029-implement-requirements]]"]
 tags: [functional-requirement]
 stereotype: agile
@@ -40,11 +40,11 @@ reason the dashboard is part of the method, and the driver of
 **Success metric(s).** A reviewer finds a given requirement and its context
 without opening a markdown file.
 
-**Scope.** in: what the dashboard shows, how it shows hierarchies, how it
+**Scope.** in: startup from an installed Starter Kit, what the dashboard shows, how it shows hierarchies, how it
 filters noise. · out: editing requirements in the dashboard.
 
 ## Hierarchy
 
 - **Parent:** none.
-- **Children:** none in this wiki. The dashboard's own requirements are in
+- **Children:** [[FR-065-start-the-dashboard-tested-with-the-starter-kit]]. The dashboard's own requirements are in
   [systems42-dashboard](https://github.com/systems42-org/systems42-dashboard/tree/main/sys42/spec/wiki/functional-requirements).

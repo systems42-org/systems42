@@ -26,7 +26,7 @@ delivery-checked:
 
 > follows [[user-story-format]]
 
-As a [[STK-011-power-users]] power user I want **to install Systems42 through a setup skill**, so that **I can start from my agent in the project I choose**.
+As a [[STK-011-power-users|power user]] I want **to install Systems42 through a setup skill**, so that **I can start from my agent in the project I choose**.
 
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 

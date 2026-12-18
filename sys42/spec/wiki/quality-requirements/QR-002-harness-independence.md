@@ -4,8 +4,8 @@ type: quality-requirement
 title: Harness independence
 status: draft
 created: 2026-10-07
-updated: 2026-12-07
-sources: ["[[SRC-004-additional-requirements]]"]
+updated: 2026-12-18
+sources: ["[[SRC-004-additional-requirements]]", "[[SRC-055-starter-kit-releases-installation-and-platform-support]]"]
 related: ["[[QR-001-model-independence]]", "[[DT-002-starter-kit]]", "[[ISS-003-standard-definition-for-review-ready-spec]]", "[[ISS-007-pass-thresholds-for-model-and-harness-independence]]"]
 tags: [quality-requirement]
 dimensions: [flexible]
@@ -31,7 +31,7 @@ servers, may make a run more convenient, but no step depends on them.
 - **Response.** The reference capture (one example source → wiki pages)
   completes. No step needs a feature that only one harness offers.
   Harness-specific files are thin adapters only, for example `CLAUDE.md`,
-  which imports `AGENTS.md`, and the links in `.claude/skills/`.
+  which imports `AGENTS.md`, and the skill adapters in `.claude/skills/`.
 - **Measure.** The resulting wiki **passes the audit without contradictions**
   (as in [[QR-001-model-independence|QR-001]]), revisited at each release:
   - **Must pass:** Claude Code, Codex and OpenCode as harnesses, two frontier

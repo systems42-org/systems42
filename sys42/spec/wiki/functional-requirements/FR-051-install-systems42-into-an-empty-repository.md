@@ -30,7 +30,8 @@ As a [[STK-002-requirements-engineers|requirements engineer]] I want **to instal
 
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 
-- **Given** an empty repository **when** a supported installation route completes **then** the repository holds the method, an empty spec, the project config, Systems42's own skills for every supported harness, and agent instructions that point to the method.
+- A fresh Starter Kit contains the method, an empty spec, project config, Systems42 skills for every supported harness, and agent instructions that point to the method.
+- **Given** an empty repository **when** a route installs into it **then** the repository contains that kit.
 - **Given** the install has finished **and given** the documented prerequisites are met **when** the requirements engineer starts the Bootstrap loop **then** it runs without further setup.
 
 ## Hierarchy

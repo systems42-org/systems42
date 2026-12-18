@@ -6,7 +6,7 @@ status: draft
 created: 2026-12-11
 updated: 2026-12-18
 sources: ["[[SRC-049-how-systems42-is-delivered-installed-into-a-repository]]", "[[SRC-055-starter-kit-releases-installation-and-platform-support]]"]
-related: ["[[DR-047-systems42-installs-into-a-repository]]", "[[DR-049-systems42-lives-in-one-visible-sys42-folder-with-method-spec]]", "[[FR-042-carry-method-changes-into-derived-projects]]"]
+related: ["[[DR-047-systems42-installs-into-a-repository]]", "[[DR-049-systems42-lives-in-one-visible-sys42-folder-with-method-spec]]", "[[FR-064-update-an-installed-starter-kit]]"]
 tags: [functional-requirement]
 stereotype: agile
 level: feature
@@ -34,9 +34,9 @@ A Systems42 wiki owns its repository today. A team with code has to keep its spe
 
 **Success metric(s).** Time from first contact to the first captured source, target at most 5 minutes ([[GOAL-005-fast-adoption|GOAL-005]]). The install is part of that time. Baseline is not yet measured.
 
-**Scope.** In: first installation into empty or existing repositories, the four launch routes and their distribution, and naming the code repositories a spec covers. Out: upgrading an installed release ([[FR-042-carry-method-changes-into-derived-projects]]) and harvesting local changes.
+**Scope.** In: first installation into empty or existing repositories, the four launch routes and their distribution, and naming the code repositories a spec covers. Out: updating an installed release ([[FR-064-update-an-installed-starter-kit]]) and harvesting local changes.
 
-Every route that installs into a repository follows the applicable empty or existing repository requirements. [[QR-011-install-and-bootstrap-on-windows-macos-and-linux]] defines the launch platform checks.
+All launch routes use the kit contents in [[FR-051-install-systems42-into-an-empty-repository]]. The repository-specific criteria in [[FR-051-install-systems42-into-an-empty-repository]] and [[FR-052-install-systems42-into-an-existing-repository-without-changi]] apply to the relevant target. [[QR-011-install-and-bootstrap-on-windows-macos-and-linux]] defines the launch platform checks.
 
 ## Hierarchy
 

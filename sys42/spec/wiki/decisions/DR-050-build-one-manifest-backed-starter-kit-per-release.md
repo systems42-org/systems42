@@ -14,7 +14,7 @@ decided: 2026-12-18
 decision-makers: []
 consulted: []
 informed: []
-drivers: ["[[FR-050-install-systems42-into-a-repository]]", "[[FR-042-carry-method-changes-into-derived-projects]]", "[[QR-011-install-and-bootstrap-on-windows-macos-and-linux]]"]
+drivers: ["[[FR-050-install-systems42-into-a-repository]]", "[[FR-064-update-an-installed-starter-kit]]", "[[QR-011-install-and-bootstrap-on-windows-macos-and-linux]]"]
 amends: ["[[DR-031-product-export-via-allow-list-script]]"]
 superseded-by: []
 ---
@@ -44,4 +44,4 @@ The Systems42 repository runs and tests its own HEAD without pinning a Starter K
 
 - One assembly implementation serves all routes and a release's installed files can be verified.
 - Release CI must check the actual artifacts and maintain an explicit list of what ships.
-- End users use `update` to move to another Starter Kit release. `sync` and `harvest` are maintainer and contributor workflows with separate platform limits. Their use of the installed baseline is deferred to the [[FR-042-carry-method-changes-into-derived-projects|update design]] ([[SRC-055-starter-kit-releases-installation-and-platform-support#Closing round|closing-round decision]]).
+- End users use `update` to move to another Starter Kit release. `sync` and `harvest` are maintainer and contributor workflows with separate platform limits. Their use of the installed baseline is deferred to the [[FR-064-update-an-installed-starter-kit|update design]] ([[SRC-055-starter-kit-releases-installation-and-platform-support#Closing round|closing-round decision]]).

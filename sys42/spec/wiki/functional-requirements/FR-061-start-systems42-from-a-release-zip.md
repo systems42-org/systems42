@@ -26,12 +26,12 @@ delivery-checked:
 
 > follows [[user-story-format]]
 
-As a [[STK-010-people-new-to-code]] person new to code I want **to start from a release ZIP**, so that **I can get a working Starter Kit without running an installer**.
+As a [[STK-010-people-new-to-code|person new to code]] I want **to start from a release ZIP**, so that **I can get a working Starter Kit without running an installer**.
 
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 
-- Given a release ZIP, when I extract it into a new folder, then it contains the method, an empty spec, project configuration, project skills, and agent instructions.
-- Given the extracted kit and the documented prerequisites, when I initialize Git as documented, then I can run Bootstrap.
+- Given a release ZIP, when I extract it into a new folder, then I get a ready-to-use kit with the contents listed in [[FR-051-install-systems42-into-an-empty-repository]].
+- The ZIP instructions show how to initialize Git in the extracted folder for Bootstrap.
 
 ## Hierarchy
 

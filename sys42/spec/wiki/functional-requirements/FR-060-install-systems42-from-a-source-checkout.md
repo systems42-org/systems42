@@ -26,7 +26,7 @@ delivery-checked:
 
 > follows [[user-story-format]]
 
-As a [[STK-008-founders-and-maintainers]] maintainer I want **to create a project from a checkout**, so that **I can use the version I checked out, including unreleased changes**.
+As a [[STK-008-founders-and-maintainers|maintainer]] I want **to create a project from a checkout**, so that **I can use the version I checked out, including unreleased changes**.
 
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 

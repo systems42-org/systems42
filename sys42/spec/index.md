@@ -115,7 +115,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [FR-039](wiki/functional-requirements/FR-039-verify-the-delivery-of-a-story-that-is-already-built.md) — Verify the delivery of a story that is already built (story, Should; verify run: human selects, criteria checked, human confirms, commit to `main`; parent FR-029).
 - [FR-040](wiki/functional-requirements/FR-040-evolve-the-method.md) — Evolve the method (epic, Must, enabler; maintainers change the method and deliver it to derived projects).
 - [FR-041](wiki/functional-requirements/FR-041-check-the-metamodel-for-consistency.md) — Check the metamodel for consistency (story, Must; parent FR-040).
-- [FR-042](wiki/functional-requirements/FR-042-carry-method-changes-into-derived-projects.md) — Update a derived project to another Starter Kit release without losing local work (story, Must; separate from first install, parent FR-040).
+- [FR-042](wiki/functional-requirements/FR-042-carry-method-changes-into-derived-projects.md) — Carry method changes into derived projects through the maintainer workflows (story, Must; parent FR-040).
 - [FR-043](wiki/functional-requirements/FR-043-capture-a-source.md) — Capture a source (sea-level use case, Must, implemented; source approval, integration, closing round, provenance and archive).
 - [FR-044](wiki/functional-requirements/FR-044-record-project-resources-and-teams.md) — Record project resources and teams in R4 (Resources & Teams) (story, Must, implemented; parent FR-045).
 - [FR-045](wiki/functional-requirements/FR-045-requirements-documentation-req42.md) — Requirements documentation (req42) in the same specification as architecture (feature).
@@ -136,6 +136,8 @@ every capture (the `sys42-capture` skill, step 7).
 - [FR-061](wiki/functional-requirements/FR-061-start-systems42-from-a-release-zip.md) — Start Systems42 from a ready-to-extract release ZIP (story, Must; parent FR-050).
 - [FR-062](wiki/functional-requirements/FR-062-install-systems42-through-a-setup-skill.md) — Install a selected release through a setup skill that verifies the downloaded installer and ZIP (story, Must; parent FR-050).
 - [FR-063](wiki/functional-requirements/FR-063-install-systems42-from-the-terminal.md) — Install a release into a Git repository from the terminal (story, Must; parent FR-050).
+- [FR-064](wiki/functional-requirements/FR-064-update-an-installed-starter-kit.md) — Update an installed Starter Kit to another release, preserving project work and dashboard overrides (story, Must; parent FR-040).
+- [FR-065](wiki/functional-requirements/FR-065-start-the-dashboard-tested-with-the-starter-kit.md) — Start the tested dashboard for the installed Starter Kit, including Windows with Docker Desktop (story, Must; parent FR-010).
 
 ## Quality requirements
 
@@ -170,10 +172,10 @@ every capture (the `sys42-capture` skill, step 7).
 - [BB-001](wiki/building-blocks/BB-001-dashboard.md) — Dashboard: a top-level block directly under CTX-001; FR-010 is its driver; its requirements, quality requirements and decisions are in systems42-dashboard. Block code unset. draft.
 - [BB-002](wiki/building-blocks/BB-002-metamodel.md) — Metamodel: types, relations, frameworks, stereotypes and page templates; level 1. current.
 - [BB-003](wiki/building-blocks/BB-003-metamodel-check.md) — Metamodel check: the automatic consistency check (`metamodel-lint.py`); uses BB-002; level 1. current.
-- [BB-004](wiki/building-blocks/BB-004-product-export-and-sync.md) — Product export and sync: `new-project.sh` with `new` and `sync`; uses BB-002; level 1. current.
+- [BB-004](wiki/building-blocks/BB-004-product-export-and-sync.md) — Product export and sync: current `new-project.sh` workflows. BB-008 is planned to take over `new`.
 - [BB-005](wiki/building-blocks/BB-005-workflows.md) — Workflows: loop procedures in `_system/workflows/`, pointed to by thin skills; level 1. outdated, superseded by BB-006.
 - [BB-006](wiki/building-blocks/BB-006-loop-skills.md) — Loop skills: one `sys42-<loop>` skill per loop in `.agents/skills/`, long parts as reference files; level 1. current.
-- [BB-008](wiki/building-blocks/BB-008-starter-kit-release-builder-and-installer.md) — Starter Kit release builder and installer: shared assembly and repository installation; target.
+- [BB-008](wiki/building-blocks/BB-008-starter-kit-release-builder-and-installer.md) — Starter Kit release builder and installer: planned successor to BB-004 for project creation. Target.
 
 ## Solution strategy
 

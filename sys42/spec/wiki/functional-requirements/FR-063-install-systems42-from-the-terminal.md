@@ -26,12 +26,11 @@ delivery-checked:
 
 > follows [[user-story-format]]
 
-As a [[STK-005-development-teams]] development team I want **to install the Starter Kit from the terminal**, so that **we can add Systems42 in an empty repository or alongside our existing code**.
+As a [[STK-005-development-teams|development team]] I want **to install the Starter Kit from the terminal**, so that **we can add Systems42 in an empty repository or alongside our existing code**.
 
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 
 - Given an empty or existing Git repository, when I run the documented installer with a release tag or local release ZIP, then it installs the selected release into that repository.
-- Given a successful install and the documented prerequisites, when I invoke Bootstrap, then it can create the first wiki page.
 
 ## Hierarchy
 
