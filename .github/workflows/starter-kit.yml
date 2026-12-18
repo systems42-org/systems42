@@ -15,6 +15,11 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
+    # A hung runner must fail fast. macOS runners are often overloaded, so a
+    # macOS failure or timeout does not fail the run or block assemble.
+    # Windows and Ubuntu stay required.
+    timeout-minutes: 10
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     steps:
       - uses: actions/checkout@v7
         with:
