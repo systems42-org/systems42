@@ -167,6 +167,9 @@ every capture (the `sys42-capture` skill, step 7).
 
 ## Roadmap
 
+- [RDM-001](wiki/roadmap/RDM-001-first-starter-kit-release.md) — First Starter Kit release: four installation routes and tested dashboard startup.
+- [RDM-002](wiki/roadmap/RDM-002-starter-kit-update.md) — Starter Kit update: follow-on deliverable with no release assignment yet.
+
 ## Building blocks
 
 - [BB-001](wiki/building-blocks/BB-001-dashboard.md) — Dashboard: a top-level block directly under CTX-001; FR-010 is its driver; its requirements, quality requirements and decisions are in systems42-dashboard. Block code unset. draft.
