@@ -13,6 +13,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 import zipfile
 
@@ -238,6 +239,7 @@ def check_checkout_target(target):
 def plan_install(root, files):
     writes = {}
     rewrite = None
+    needs_claude_import = False
     for name, (data, mode) in sorted(files.items()):
         path = root / name
         for parent in path.parents:
@@ -251,8 +253,13 @@ def plan_install(root, files):
             writes[path] = (data, mode)
             continue
         existing = path.read_bytes()
-        if name in {"CLAUDE.md", ".gitignore"}:
-            continue  # repository-owned, never replaced
+        if name == "CLAUDE.md":
+            needs_claude_import = not any(
+                line.strip() in (b"@AGENTS.md", b"@./AGENTS.md") for line in existing.splitlines()
+            )
+            continue  # repository-owned
+        if name == ".gitignore":
+            continue  # repository-owned
         if existing == data:
             continue
         if name == AGENTS:
@@ -265,7 +272,7 @@ def plan_install(root, files):
             if block.replace(b"\r\n", b"\n") == data:
                 continue
         raise ValueError(f"Installation conflict: {name}")
-    return writes, rewrite
+    return writes, rewrite, needs_claude_import
 
 
 def install(root, files, initialize):
@@ -274,7 +281,7 @@ def install(root, files, initialize):
             raise ValueError("--init requires a new or empty directory")
     elif Path(os.fsdecode(git(root, "rev-parse", "--show-toplevel")).strip()).resolve() != root:
         raise ValueError("Install into the root of a Git repository")
-    writes, rewrite = plan_install(root, files)
+    writes, rewrite, needs_claude_import = plan_install(root, files)
     created, folders = [], []
     try:
         for path, (data, mode) in writes.items():
@@ -315,6 +322,7 @@ def install(root, files, initialize):
         for folder in reversed(folders):
             folder.rmdir()
         raise
+    return needs_claude_import
 
 
 def assemble(root, output, tag):
@@ -371,9 +379,17 @@ def main():
         else:
             data, version = release_zip(args.release)
             files = read_kit(data, version)
-        install(args.target.resolve(), files, args.init)
+        needs_claude_import = install(args.target.resolve(), files, args.init)
+        if needs_claude_import:
+            print("Kept the existing CLAUDE.md. To load the Systems42 instructions in Claude Code, "
+                  "make sure it imports AGENTS.md with @AGENTS.md.", file=sys.stderr)
         print(f"Systems42 is installed in {args.target.resolve()}. Start Bootstrap in that repository.")
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError, zipfile.BadZipFile) as exc:
+        if isinstance(exc, HTTPError) and exc.code == 404:
+            release = f"release {args.release!r}" if args.release else "the latest stable release"
+            parser.exit(1, f"Systems42 installer: Could not find the Starter Kit for {release} (HTTP 404). "
+                        "Check GitHub Releases, or install with --source from a Systems42 checkout "
+                        "or --zip from a local Starter Kit.\n")
         parser.exit(1, f"Systems42 installer: {exc}\n")
 
 

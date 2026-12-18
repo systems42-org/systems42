@@ -46,6 +46,12 @@ Unreleased changes sit at the top until the next Starter Kit release.
   the log, and the loops are skills. `migrate-layout.py` deletes them.
 
 ### Added
+- **Install Systems42 as a Starter Kit on Windows, macOS and Linux.** Use a
+  source checkout, a release ZIP, the `sys42-install` setup skill, or the Python
+  installer. Each route installs the same method for a given release, including
+  generated Claude skill copies and an install manifest. New projects start
+  with an empty wiki. Legacy sync refuses projects with that manifest. See
+  [Getting Started](docs/GETTING-STARTED.md#installing-a-starter-kit-release).
 - **Sync says when the project names another dashboard release.** At its end
   `new-project.sh sync` compares the project's `dashboard_version:` with the
   one of the repository it syncs from. If the project's is older or missing,

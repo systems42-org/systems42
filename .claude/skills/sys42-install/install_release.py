@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 REPO = "systems42-org/systems42"
@@ -56,6 +57,10 @@ def main():
     try:
         install(args.target, args.release)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
+        if isinstance(exc, HTTPError) and exc.code == 404:
+            release = f"release {args.release!r}" if args.release else "the latest stable release"
+            parser.exit(1, f"Systems42 setup: Could not find the Starter Kit for {release} (HTTP 404). "
+                        "Check GitHub Releases, or use sys42-new-project from a Systems42 checkout.\n")
         parser.exit(1, f"Systems42 setup: {exc}\n")
 
 

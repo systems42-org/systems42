@@ -24,6 +24,10 @@ jobs:
       - run: python maintainer/sync-claude-skills.py --check
       - run: python maintainer/tests/test_skill_contract.py
       - run: python -m unittest discover -s maintainer/tests -p test_starter_kit.py
+      - if: runner.os == 'Linux'
+        run: python maintainer/tests/test_metamodel_lint.py
+      - if: runner.os == 'Linux'
+        run: bash maintainer/test-new-project.sh
 
   assemble:
     # Publication stays gated on dashboard compatibility verification.

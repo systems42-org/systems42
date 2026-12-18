@@ -22,6 +22,7 @@
 #        project's own files in sys42/custom/, README.md, CHANGELOG.md or the
 #        root AGENTS.md outside its Systems42 block (decision records are
 #        wiki content, so they never travel either way).
+#        It refuses Starter Kit projects, which use an install manifest.
 #        It stops when sys42.yaml names no `language:`, and at a project in
 #        the old root layout: move that with migrate-layout.py first.
 #        It replaces sys42/dashboard.sh with the launcher of the dashboard
@@ -66,6 +67,7 @@ PROJECT_STARTER_FILES=(.gitignore)
 # the version (the tests use file://).
 LAUNCHER_URL="${DASH_LAUNCHER_URL:-https://raw.githubusercontent.com/systems42-org/systems42-dashboard/v%s/sys42/dashboard.sh}"
 CONFIG=sys42/sys42.yaml
+MANIFEST=sys42/method/install-manifest.json
 LAUNCHER=sys42/dashboard.sh
 SPEC=sys42/spec
 # Directories owned entirely by the product: mirrored, stale files removed on sync.
@@ -85,10 +87,11 @@ RETIRED_SKILLS=(1-new-project 2-capture 3-inspect 4-resolve 5-implement 6-recove
 # Decision records are wiki content (DR-034): a new project inherits none and
 # starts at DR-001; the product states its rules in place.
 DR_DIR=sys42/spec/wiki/decisions
-# Never shipped, never deleted: a .git file or folder marks a submodule the
-# project keeps inside the method, which a mirror must not tear out.
+# Never copied or deleted: a project's install baseline and local files such
+# as .git markers for submodules the project keeps inside the method.
 RSYNC_EXCLUDES=(--exclude '.git' --exclude '.venv/' --exclude '__pycache__/'
                 --exclude '*.pyc' --exclude '.pytest_cache/' --exclude '.DS_Store'
+                --exclude "/${MANIFEST##*/}"
                 --exclude 'workspace.json' --exclude 'workspace-mobile.json')
 
 usage() { sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed '$d' | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
@@ -109,9 +112,8 @@ copy_product() {  # copy_product <target> <mirror|merge-only>
       rsync -a "${RSYNC_EXCLUDES[@]}" "$SRC_ROOT/$p/" "$target/$p/"
     fi
   done
-  # A project from before DR-037 has real skill folders in .claude/skills where
-  # the product now ships links; rsync cannot turn a folder into a link, so the
-  # product's own copies go first. Skills the project added stay untouched.
+  # A legacy source can still have links in .claude/skills. rsync cannot turn
+  # a destination folder into a link, so remove that folder before copying.
   local s
   for s in "$SRC_ROOT"/.claude/skills/*; do
     [ -L "$s" ] || continue
@@ -214,6 +216,7 @@ PY
 # such files are neither copied nor deleted. Keep the two lists together.
 is_excluded() {  # is_excluded <path relative to the copied folder>
   local rel="$1" part n i=0 IFS=/
+  [ "$rel" != "${MANIFEST##*/}" ] || return 0
   set -f; set -- $rel; set +f
   n=$#
   for part; do
@@ -558,6 +561,9 @@ cmd_sync() {  # sync <target-dir> [--force]
   [ -f "$target/$CONFIG" ] || die "sync: $target is not a Systems42 project (no $CONFIG)"
   target="$(cd "$target" && pwd)"
   [ "$target" != "$SRC_ROOT" ] || die "sync: target is this project"
+  if [ -e "$target/$MANIFEST" ] || [ -L "$target/$MANIFEST" ]; then
+    die "sync: $target is managed by a Starter Kit manifest ($MANIFEST). Legacy sync cannot update Starter Kit projects."
+  fi
   local problem
   problem="$(language_problem --file "$target/$CONFIG")" || return 1
   if [ -n "$problem" ]; then

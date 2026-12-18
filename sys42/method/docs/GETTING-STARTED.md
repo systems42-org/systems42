@@ -25,7 +25,7 @@ is compiled once and kept current as you add more. You browse it in Obsidian:
    follows the open conventions reads `AGENTS.md` and finds the skills in
    `.agents/skills/` — OpenCode, Codex and GitHub Copilot do this directly.
    Claude Code gets the same files through `CLAUDE.md` (which imports
-   `AGENTS.md`) and the links in `.claude/skills/`.
+   `AGENTS.md`) and the generated copies in `.claude/skills/`.
 
 4. **Run the bootstrap workflow once.** Tell the agent: **"Run the bootstrap
    workflow."** It names the vault (the shipped name is `Systems42`, the starter's
@@ -136,7 +136,7 @@ Ask for what you need, e.g.:
 │   └── dashboard.sh    ← starts the live, browsable dashboard release (Docker)
 ├── .agents/skills/     ← the AI skills, one per loop: sys42-capture, sys42-inspect,
 │                         sys42-resolve, … (hidden in Obsidian)
-├── .claude/skills/     ← links to the same skills, for Claude Code
+├── .claude/skills/     ← generated copies of the same skills, for Claude Code
 ├── AGENTS.md           ← your repository's agent file; a marked block points to sys42/method/AGENTS.md
 ├── CLAUDE.md           ← one line: imports AGENTS.md for Claude Code
 └── README.md           ← the project's own
@@ -189,7 +189,8 @@ the first pages. For requirements and other installation options, see
 **Legacy sync.** For projects managed by the old Bash workflow, use
 `sys42/method/scripts/new-project.sh sync ../foo-shop` to send method fixes
 from the source checkout. Sync leaves the project's pages, sources, identity,
-and custom settings intact.
+and custom settings intact. Starter Kit projects keep a release manifest and
+are refused by legacy sync.
 
 Sync requires PyYAML in the environment used by `python3`. Install it in that
 environment with `python3 -m pip install PyYAML`.
@@ -236,6 +237,8 @@ Have Git and Python 3.12 or newer available. Install PyYAML into that Python
 environment for Bootstrap (`python -m pip install PyYAML`, or use `py -3`
 on Windows and `python3` on macOS and Linux). The installer itself uses
 only the Python standard library.
+
+Until the first Starter Kit release is published, use the checkout route.
 
 - **From a checkout:** open the checkout in your agent and use
   `sys42-new-project`. It can install into an existing repository or

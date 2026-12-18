@@ -2,12 +2,15 @@
 import hashlib
 import importlib.util
 import json
+from contextlib import redirect_stderr
+from io import StringIO
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[2]
 INSTALLER = ROOT / "sys42/method/scripts/install.py"
@@ -92,7 +95,9 @@ class StarterKitTests(unittest.TestCase):
             path = target / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-        self.install_zip(target)
+        result = self.install_zip(target)
+        self.assertIn("Kept the existing CLAUDE.md", result.stderr)
+        self.assertIn("@AGENTS.md", result.stderr)
         self.install_zip(target)
         for name, data in files.items():
             installed = (target / name).read_bytes()
@@ -197,6 +202,23 @@ class StarterKitTests(unittest.TestCase):
 
         setup.install(target, None, fetch=fetch)
         self.verify_kit(target)
+
+    def test_release_404_explains_how_to_install_from_a_checkout(self):
+        installer = load_script(INSTALLER)
+        setup = load_script(SETUP)
+        # The setup function binds its fetch callback when defined.
+        for script, argv, download in ((installer, ["install"], "https"), (setup, [], "install")):
+            for tag in ([], ["--release", "v9.9.9"]):
+                stderr = StringIO()
+                error = HTTPError("https://example.test/missing", 404, "Not Found", None, None)
+                with self.subTest(script=script.__name__, tag=tag), \
+                        patch.object(script, download, side_effect=error), \
+                        patch.object(sys, "argv", [script.__name__, *argv, *tag]), \
+                        redirect_stderr(stderr), self.assertRaises(SystemExit) as result:
+                    script.main()
+                self.assertEqual(result.exception.code, 1)
+                self.assertIn("Systems42 checkout", stderr.getvalue())
+                self.assertIn(tag[-1] if tag else "latest stable release", stderr.getvalue())
 
 
 if __name__ == "__main__":

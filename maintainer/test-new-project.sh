@@ -140,6 +140,19 @@ echo "== new refuses a non-empty target"
 ! "$SCRIPT" new "$TARGET" --name "Again" >/dev/null 2>&1; check $? "refuses to overwrite an existing project"
 
 echo "== sync"
+MANIFEST="$TARGET/sys42/method/install-manifest.json"
+printf '{"baseline": "v0.0.0-test"}\n' > "$TMP/manifest.before"
+cp "$TMP/manifest.before" "$MANIFEST"
+for option in '' --force; do
+  args=(sync "$TARGET")
+  [ -z "$option" ] || args+=("$option")
+  ! "$SCRIPT" "${args[@]}" >"$TMP/kit-sync.out" 2>&1
+  check $? "sync ${option:-without --force} refuses a Starter Kit project"
+  grep -q 'Legacy sync cannot update Starter Kit projects' "$TMP/kit-sync.out" \
+    && cmp -s "$MANIFEST" "$TMP/manifest.before"
+  check $? "the refusal explains why and leaves the manifest intact"
+done
+rm -f "$MANIFEST"
 mkdir -p "$TARGET/sys42/spec/wiki/goals"
 echo "planted" > "$TARGET/sys42/spec/wiki/goals/GOAL-001-foo.md"
 echo "project-specific edit" >> "$TARGET/CLAUDE.md"
@@ -324,6 +337,7 @@ sync_pins && ! grep -qF "$USED" "$TMP/pins.out"
 check $? "dashboard_version: local gets no hint"
 
 echo "== harvest"
+cp "$TMP/manifest.before" "$MANIFEST"
 tmpl="$(ls "$TARGET/sys42/method/templates/en"/*.md | head -1)"
 echo "# harvested tweak" >> "$tmpl"
 mkdir -p "$TARGET/sys42/spec/wiki/risk-registers" && touch "$TARGET/sys42/spec/wiki/risk-registers/.gitkeep"
@@ -346,6 +360,7 @@ grep -q '^+++ b/.agents/skills/own-agent-skill/SKILL.md' "$TMP/h.patch"; check $
 grep -q '^--- /dev/null' "$TMP/h.patch"; check $? "added files use /dev/null so git apply creates them"
 ! grep -q 'wiki.yaml\|GOAL-002\|identity: changed' "$TMP/h.patch"; check $? "patch excludes identity files and wiki content"
 ! grep -q '^+++ b/README.md\|^+++ b/CHANGELOG.md' "$TMP/h.patch"; check $? "patch leaves the project's README and changelog out (meta#141)"
+! grep -q 'install-manifest.json' "$TMP/h.patch"; check $? "patch leaves the project's install manifest out"
 ! grep -q '1970-01-01' "$TMP/h.patch"; check $? "no epoch timestamps left in the patch"
 [ "$(grep -c '^+# harvested skill tweak' "$TMP/h.patch")" -eq 1 ]; check $? "a skill edit appears once in the patch"
 grep -q '^+++ b/.agents/skills/sys42-capture/SKILL.md' "$TMP/h.patch"; check $? "the skill edit comes through its canonical .agents path"
@@ -368,6 +383,7 @@ grep -q 'as DR-[0-9][0-9][0-9] onward' "$TMP/harvest.out"; check $? "names the n
 ! grep -q 'decisions/DR-' "$TMP/h.patch"; check $? "patch carries no decision record"
 ! grep -q 'theme-story' "$TMP/h.patch"; check $? "patch carries no project stereotype"
 "$SCRIPT" harvest "$TARGET" >"$TMP/harvest2.out" 2>&1; check $? "harvest without --out succeeds"
+rm -f "$MANIFEST"
 ls "$SRC_ROOT"/harvest-foo-shop-[0-9]*.patch >/dev/null 2>&1; check $? "default patch lands in the source root, named after the project (no yaml comment in the name)"
 rm -f "$SRC_ROOT"/harvest-foo-shop-*.patch
 grep -q '^harvest-\*\.patch$' "$SRC_ROOT/.gitignore"; check $? ".gitignore keeps harvest patches out of git"
