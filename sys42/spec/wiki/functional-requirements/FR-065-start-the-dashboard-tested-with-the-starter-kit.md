@@ -11,7 +11,7 @@ tags: [functional-requirement]
 stereotype: agile
 level: story
 parent: ["[[FR-010-requirements-dashboard]]"]
-building-blocks: ["[[BB-001-dashboard]]"]
+building-blocks: ["[[BB-001-dashboard]]", "[[BB-008-starter-kit-release-builder-and-installer]]"]
 priority: Must
 lane: display
 order:

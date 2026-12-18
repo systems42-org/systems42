@@ -30,7 +30,7 @@ As a [[STK-005-development-teams|development team]] I want **to move our install
 
 **Acceptance criteria.** > follows [[acceptance-criteria]]
 
-- Given an installed kit and a target release, when I run `update`, then it uses the installed manifest as the baseline, preserves the project spec, config and custom conventions, and reports conflicts in managed files before overwriting them.
+- Given an installed kit and a target release, when I run `update`, then it uses the installed manifest as the baseline, preserves the project spec, config and custom conventions, and reports conflicts in managed files and leaves those files untouched.
 - Given a local dashboard version override, when I update the kit, then the command keeps the override unless I agree to reset it to the target release’s tested dashboard version ([[SRC-055-starter-kit-releases-installation-and-platform-support#Closing round|closing-round decision]]).
 - Given a path retired in the target release, when I update the kit, then the command removes it only if the installed manifest lists it as Systems42-owned and it is unedited.
 - Each release offering `update` verifies the preservation and conflict behavior when updating from its preceding release.
