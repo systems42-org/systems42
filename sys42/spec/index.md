@@ -137,6 +137,8 @@ every capture (the `sys42-capture` skill, step 7).
 - [FR-062](wiki/functional-requirements/FR-062-install-systems42-through-a-setup-skill.md) — Install a selected release through a setup skill that verifies the downloaded installer and ZIP (story, Must; parent FR-050).
 - [FR-063](wiki/functional-requirements/FR-063-install-systems42-from-the-terminal.md) — Install a release into a Git repository from the terminal (story, Must; parent FR-050).
 - [FR-064](wiki/functional-requirements/FR-064-update-an-installed-starter-kit.md) — Update an installed Starter Kit to another release, preserving project work and dashboard overrides (story, Must; parent FR-040).
+- [FR-066](wiki/functional-requirements/FR-066-migrate-project-files-when-the-metamodel-changes.md) — `update` runs the migration steps between the installed and the target metamodel version before it updates the Systems42 files (story, Must; parent FR-040).
+- [FR-067](wiki/functional-requirements/FR-067-checks-report-an-outdated-metamodel-and-nothing-else.md) — The checks know only the current metamodel version and report an older project as "run update first" (story, Should; parent FR-040).
 - [FR-065](wiki/functional-requirements/FR-065-start-the-dashboard-tested-with-the-starter-kit.md) — Start the configured dashboard and update it independently to the newest compatible release (story, Must; parent FR-010).
 
 ## Quality requirements
@@ -230,6 +232,7 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [DR-048](wiki/decisions/DR-048-one-living-spec-per-system-in-a-home-repository.md) — One living spec per system, in a home repository that names the code repositories it covers. accepted.
 - [DR-049](wiki/decisions/DR-049-systems42-lives-in-one-visible-sys42-folder-with-method-spec.md) — One visible `sys42/` folder with `method/`, `spec/` and `custom/`; captured sources in `raw/captured/`; amends DR-037, DR-028, DR-008 and DR-031. accepted.
 - [DR-050](wiki/decisions/DR-050-build-one-manifest-backed-starter-kit-per-release.md) — One manifest-backed Starter Kit per release, including the tested dashboard pin. Draft.
+- [DR-053](wiki/decisions/DR-053-ship-project-changing-metamodel-changes-as-frozen-migration.md) — Project-changing metamodel changes ship as frozen migration steps per metamodel version, run in order by `update`. Draft.
 
 ## Issues
 
@@ -288,3 +291,4 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [SRC-053](raw/sources/SRC-053-start-implement-from-a-roadmap-entry-or-building-block.md) — Start Implement from a roadmap entry or building block. Origin: `raw/captured/start-implement-from-roadmap-or-building-block.md`.
 - [SRC-054](raw/sources/SRC-054-recovery-report-capture-at-1315203.md) — Recovery report for Capture at 1315203. Origin: `raw/captured/recovery-systems42-1315203.md`.
 - [SRC-055](raw/sources/SRC-055-starter-kit-releases-installation-and-platform-support.md) — Starter Kit releases, installation, and platform support. Origin: `raw/captured/delivery-releases-with-a-manifest.md`.
+- [SRC-056](raw/sources/SRC-056-frozen-migration-steps-per-metamodel-version.md) — Frozen migration steps per metamodel version. Origin: `raw/captured/migrations-per-version.md`.

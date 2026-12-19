@@ -14,6 +14,7 @@ target-date:
 responsible:
 targets:
   - to: "[[FR-064-update-an-installed-starter-kit]]"
+  - to: "[[FR-066-migrate-project-files-when-the-metamodel-changes]]"
 uses: []
 ---
 

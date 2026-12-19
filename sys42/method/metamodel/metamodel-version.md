@@ -11,7 +11,9 @@ supports and warns when the wiki's version is not among them.
 project has to react: a type, field, relation, framework section or projection
 is added, removed or renamed. Wording, examples and documentation do not
 change the version. Each step gets an entry in `CHANGELOG.md` that names what
-changed.
+changed. A change that has to rebuild project files, such as moving a type's
+`folder:`, raises the version and ships a frozen migration step that `update`
+runs in order.
 
 **History.**
 - 0.8 (2026-12-11): the `sys42/` layout. Paths are relative to the
