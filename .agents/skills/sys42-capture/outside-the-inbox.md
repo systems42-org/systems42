@@ -11,9 +11,9 @@ the inbox needs none of this: capture it as usual.
 
 ## 1. Draft it in the chat
 
-Draft the raw file in your reply, not on disk. Name it after the source's
-title, with a name that no file in the inbox or in `sys42/spec/archive/captured/`
-has; never overwrite one. It starts with a title and a header that says where
+Draft the file in your reply, not on disk. Name it after the source's
+title, with a name that no file in the inbox or in the archive
+`sys42/spec/archive/` has; never overwrite one. It starts with a title and a header that says where
 the text came from and when you copied it, with the address where there is
 one.
 

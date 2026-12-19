@@ -199,7 +199,7 @@ commit message is the review trail. There is no operations log.
 | Promoting a page to `accepted`, or demoting to `deprecated` | **PR** — only the human promotes; you never merge your own promotion |
 | Substantive edit to an `accepted` page | Set it back to `review` and commit to `main`, or open a PR |
 | `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `sys42/method/` (templates, metamodel, anchors, scripts, apps) | **PR** |
-| A raw file you created from a text the human approved | Commit to `main` on its own, subject `Source: <title>` |
+| An inbox file you created from a text the human approved | Commit to `main` on its own, subject `Source: <title>` |
 | Anything else in `sys42/spec/inbox/` | Outside this policy — human-owned |
 
 Review of `draft` content happens in Capture's opening and closing rounds and by status promotion,
