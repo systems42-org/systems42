@@ -16,8 +16,8 @@ priority: Should
 lane: backbone
 order: 1
 goal: ["[[GOAL-004-spec-and-code-in-sync]]", "[[GOAL-006-predictable-change-effort]]"]
-delivery: outdated
-delivery-checked: 2026-11-25T17:54:19+01:00
+delivery: implemented
+delivery-checked: 2026-12-19T18:33:46+01:00
 ---
 
 # Recover a scope into a recovery report
