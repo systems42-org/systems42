@@ -522,6 +522,48 @@ class UpdateTests(UpdateBase):
         (target / "README.md").write_text("edited\n")
         self.assertIn("uncommitted or untracked", self.update(target, success=False, commit=False).stderr)
 
+    def test_ignored_systems42_file_stops(self):
+        target = self.project()
+        (target / ".git/info/exclude").write_text(".agents/skills/\n")
+        self.update(target)  # tracked files that match a rule are fine: Git restores them
+        self.assertTrue((target / SKILL).read_bytes().endswith(b"Changed in v2.\n"))
+        target = self.project()
+        (target / ".git/info/exclude").write_text(".agents/skills/\n")
+        run("git", "rm", "-r", "-q", "--cached", ".agents/skills", cwd=target)
+        self.assert_stopped(target, f"ignored by Git, so a failed update could not be undone: {SKILL}")
+        target = self.project()
+        (target / ".git/info/exclude").write_text("*.json\n")
+        run("git", "rm", "-q", "--cached", MANIFEST, cwd=target)
+        self.assert_stopped(target, f"could not be undone: {MANIFEST}")
+
+    def test_local_dashboard_version_can_be_reset(self):
+        target = self.project()
+        config = (target / CONFIG).read_bytes()
+        local = re.sub(rb'dashboard_version: "[^"]*"', b'dashboard_version: "local"', config, count=1)
+        (target / CONFIG).write_bytes(local)
+        self.assertIn("Kept your dashboard_version local", self.update(target, self.kit("v7", pin="9.9.9")).stderr)
+        self.update(target, self.kit("v8", pin="9.9.8"), "--reset-dashboard")
+        self.assertIn(b'dashboard_version: "9.9.8"', (target / CONFIG).read_bytes())
+
+    def test_interrupt_is_undone_by_git(self):
+        k = self.installer
+        files = k.read_kit(self.new.read_bytes())
+        target = self.project().resolve()
+        start, before = self.head(target), self.snapshot(target)
+        real = Path.write_bytes
+        calls = []
+
+        def interrupted(path, data):
+            calls.append(path)
+            if len(calls) == 2:
+                raise KeyboardInterrupt
+            return real(path, data)
+
+        with patch.object(Path, "write_bytes", interrupted), self.assertRaises(KeyboardInterrupt):
+            k.update(target, files)
+        self.assertEqual(self.head(target), start)
+        self.assertEqual(self.snapshot(target), before)
+
     def test_failure_is_undone_by_git(self):
         k = self.installer
         files = k.read_kit(self.new.read_bytes())

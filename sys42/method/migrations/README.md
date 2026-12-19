@@ -42,8 +42,9 @@ python <step>.py rewrite <project>
 Missing keys count as empty lists. A step may only move project files: never
 `.git`, `AGENTS.md`, `sys42/dashboard.sh`, `sys42/method/` or the skills.
 
-`rewrite` runs after the moves are committed. It edits project files (fields,
-links, `origin:`) and exits 0. It never edits a captured raw source, whose
+`rewrite` runs after the moves are committed. It edits tracked project files
+only (fields, links, `origin:`), never a file Git ignores, and exits 0.
+Git undoes a failed update, and it cannot restore what it does not track. It never edits a captured raw source, whose
 checksum a source record holds. A step never runs Git and never asks a
 question; it gets no input.
 

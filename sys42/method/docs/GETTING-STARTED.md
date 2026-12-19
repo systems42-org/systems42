@@ -281,18 +281,21 @@ python3 /path/to/install.py update --release vX.Y.Z
 `update` compares three states for every file: what the installed manifest
 (`sys42/method/install-manifest.json`) recorded, what is in your repository
 now, and what the new release ships. It replaces Systems42 files you have not
-edited, adds new ones and removes retired ones. It never changes your spec
+edited, adds new ones and removes retired ones. It leaves your spec
 (`sys42/spec/`), your conventions (`sys42/custom/`), `sys42/sys42.yaml`,
-`.gitignore` or `CLAUDE.md`, and in `AGENTS.md` only the Systems42 block. A
-Systems42 file you edited stays as it is when the release leaves it alone.
+`.gitignore` and `CLAUDE.md` alone, and in `AGENTS.md` changes only the
+Systems42 block. Two exceptions, both described below: migration steps, and
+`dashboard_version`. A Systems42 file you edited stays as it is when the
+release leaves it alone.
 
 If you edited a file that the release also changes, `update` lists every such
 conflict, changes nothing and stops. Move your change to `sys42/custom/` or
 undo it, then run `update` again.
 
 `update` needs a clean working tree: commit or stash your work first. Then
-`git diff` shows exactly what the update changed, and if the update fails,
-Git returns the project to the commit it started from.
+`git diff` shows what the update of the Systems42 files changed, and if the
+update fails, Git returns the project to the commit it started from. For the
+same reason it refuses to change a Systems42 file that Git ignores.
 
 `dashboard_version` in `sys42/sys42.yaml` moves to the dashboard the new
 release was tested with. If you set another version yourself, `update` keeps

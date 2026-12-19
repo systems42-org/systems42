@@ -350,7 +350,7 @@ def install(root, files, initialize):
 # commit it started from.
 
 OWNERS = ("systems42", "project", "shared")
-VERSION_LINE = re.compile(rb'^dashboard_version:[ \t]*"?([0-9][0-9A-Za-z.+-]*)"?', re.M)
+VERSION_LINE = re.compile(rb'^dashboard_version:[ \t]*"?([0-9][0-9A-Za-z.+-]*|local)"?', re.M)
 WINDOWS = os.name == "nt"
 
 
@@ -560,11 +560,19 @@ def plan_update(root, files, reset_dashboard=False):
                 notes.append(f"Kept your dashboard_version {value}; this release was tested with "
                              f"{target_pin}. Run update with --reset-dashboard to switch.")
 
+    # The manifest is compared with the snapshot the plan was made from.
+    if not problems and (actions or base_snapshot[0] != target_data):
+        actions.append(("write", MANIFEST, base_snapshot, (target_data, 0o644)))
+    # Git undoes a failed update, so it may only touch files Git tracks or may track.
+    if actions:
+        ignored = subprocess.run(["git", "-C", str(root), "check-ignore", "-z", "--stdin"],  # untracked only
+                                 input="".join(a[1] + "\0" for a in actions).encode(), capture_output=True)
+        if ignored.returncode not in (0, 1):
+            raise ValueError(ignored.stderr.decode("utf-8", "replace").strip())
+        problems += [f"ignored by Git, so a failed update could not be undone: {os.fsdecode(n)}"
+                     for n in ignored.stdout.split(b"\0") if n]
     if problems:
         raise UpdateStopped(problems)
-    # The manifest is compared with the snapshot the plan was made from.
-    if actions or base_snapshot[0] != target_data:
-        actions.append(("write", MANIFEST, base_snapshot, (target_data, 0o644)))
     return actions, notes, base, target
 
 
@@ -740,11 +748,13 @@ def update(root, files, reset_dashboard=False):
             report = run_migrations(root, steps, files)
             actions, notes, base, target = plan_update(root, files, reset_dashboard)
         apply_update(root, actions)
-    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
-        reason = exc.stderr.decode("utf-8", "replace").strip() if isinstance(
-            exc, subprocess.CalledProcessError) and exc.stderr else str(exc)
+    except BaseException as exc:  # also Ctrl-C: never leave half a migration behind
         git(root, "reset", "-q", "--hard", start)
         git(root, "clean", "-q", "-d", "-f")
+        if not isinstance(exc, (OSError, ValueError, subprocess.CalledProcessError)):
+            raise
+        reason = exc.stderr.decode("utf-8", "replace").strip() if isinstance(
+            exc, subprocess.CalledProcessError) and exc.stderr else str(exc)
         raise MigrationFailed(f"Update failed and was undone (reset to commit {start[:12]}): {reason}") from None
     counts = {"replaced": 0, "added": 0, "removed": 0}
     for kind, name, before, _ in actions:
