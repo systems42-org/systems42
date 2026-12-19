@@ -63,9 +63,10 @@ Unreleased changes sit at the top until the next Starter Kit release.
   shows the reverse side under "Linked from". Back-links already in a
   wiki can stay
   ([#217](https://github.com/systems42-org/systems42/issues/217)).
-- **New projects start on dashboard 0.28.0.** This wiki, and so every project
-  created or synced from it, names `dashboard_version: "0.28.0"` instead of
-  0.26.0. The dashboard now starts with Docker or Podman, without any setting.
+- **New projects start on dashboard 0.29.0.** This wiki, and so every project
+  created or synced from it, names `dashboard_version: "0.29.0"` instead of
+  0.26.0. The dashboard now starts with Docker or Podman, without any setting,
+  and reads a wiki in the `raw/` layout as well as in `inbox/` and `archive/`.
   The newer releases also make every link readable in dark mode and leave no
   dead link on the About page. In an existing project, run
   `./sys42/dashboard.sh update` and commit, then sync: the sync brings the
