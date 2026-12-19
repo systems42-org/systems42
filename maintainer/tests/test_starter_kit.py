@@ -430,6 +430,14 @@ class UpdateTests(unittest.TestCase):
         self.assert_stopped(target, "invalid installed manifest")
 
         target = self.project()
+        (target / "README.md").write_bytes(b"Our project\n")
+        manifest = json.loads((target / MANIFEST).read_text())
+        manifest["files"]["README.md"] = {"owner": "systems42", "mode": 0o644,
+                                          "sha256": hashlib.sha256(b"Our project\n").hexdigest()}
+        (target / MANIFEST).write_text(json.dumps(manifest))
+        self.assert_stopped(target, "invalid installed manifest", "README.md")
+
+        target = self.project()
         manifest = json.loads((target / MANIFEST).read_text())
         manifest["files"][CONFIG]["owner"] = "systems42"
         (target / MANIFEST).write_text(json.dumps(manifest))

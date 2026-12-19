@@ -422,7 +422,7 @@ def validate_installed(manifest):
         raise ValueError("missing dashboard pin")
     folded = {}
     for name, entry in manifest["files"].items():
-        check_path(name)
+        check_name(name)  # only paths a Starter Kit can ship; the recorded owner stays authoritative
         if name == MANIFEST:
             raise ValueError("the manifest lists itself")
         if name.casefold() in folded:
