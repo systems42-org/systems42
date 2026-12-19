@@ -328,6 +328,12 @@ class UpdateBase(unittest.TestCase):
         return {p.relative_to(target).as_posix(): (p.read_bytes(), p.stat().st_mode)
                 for p in target.rglob("*") if p.is_file() and ".git" not in p.relative_to(target).parts}
 
+    def same_content(self, target, before):
+        """Compare with a snapshot; Git may check text files out with CRLF (core.autocrlf on Windows)."""
+        def lf(snapshot):
+            return {n: (d.replace(b"\r\n", b"\n"), m) for n, (d, m) in snapshot.items()}
+        self.assertEqual(lf(self.snapshot(target)), lf(before))
+
     def assert_stopped(self, target, *expected, kit=None):
         self.commit(target)
         start, before = self.head(target), self.snapshot(target)
@@ -562,7 +568,7 @@ class UpdateTests(UpdateBase):
         with patch.object(Path, "write_bytes", interrupted), self.assertRaises(KeyboardInterrupt):
             k.update(target, files)
         self.assertEqual(self.head(target), start)
-        self.assertEqual(self.snapshot(target), before)
+        self.same_content(target, before)
 
     def test_failure_is_undone_by_git(self):
         k = self.installer
@@ -582,7 +588,7 @@ class UpdateTests(UpdateBase):
             k.update(target, files)
         self.assertEqual(len(calls), 3)
         self.assertEqual(self.head(target), start)
-        self.assertEqual(self.snapshot(target), before)
+        self.same_content(target, before)
         self.assertEqual(run("git", "status", "--porcelain", "--untracked-files=all", cwd=target).stdout, "")
 
 
@@ -652,7 +658,7 @@ class MigrationTests(UpdateBase):
         for text in expected:
             self.assertIn(text, result.stderr)
         self.assertEqual(self.head(target), start)
-        self.assertEqual(self.snapshot(target), before)
+        self.same_content(target, before)
         self.assertEqual(run("git", "status", "--porcelain", cwd=target).stdout, "")
 
     def test_steps_commit_moves_then_rewrites_and_keep_history(self):
