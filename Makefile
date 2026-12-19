@@ -1,9 +1,9 @@
 # Maintainer targets of the Systems42 meta repository. new-project.sh never
 # ships this file: a project wiki has no Makefile of its own (DR-049).
 # They wrap sys42/method/scripts/new-project.sh; see its header and the
-# sys42-new-project skill. `make dashboard` only calls ./sys42/dashboard.sh, the
-# documented way to start the dashboard in every wiki; its other commands
-# (down, logs, update, uv) get no target here (#205).
+# sys42-new-project skill. `make dashboard` and `make down` only call
+# ./sys42/dashboard.sh, the documented way to start and stop the dashboard in
+# every wiki; its other commands (logs, update, uv) get no target here (#205).
 
 .DEFAULT_GOAL := help
 SCRIPTS := sys42/method/scripts
@@ -14,10 +14,11 @@ SCRIPTS := sys42/method/scripts
 # `make lint UV=` skips uv.
 UV ?= $(if $(shell command -v uv 2>/dev/null),uv run --no-project --python 3.12 --with pyyaml,)
 
-.PHONY: help dashboard new sync harvest test lint
+.PHONY: help dashboard down new sync harvest test lint
 
 help:
 	@echo "make dashboard start the dashboard release this wiki names (Docker), opens your browser"
+	@echo "make down     stop the dashboard that 'make dashboard' started"
 	@echo "make new TARGET=../foo NAME=\"Foo Shop\" [TAGLINE=\"...\"] [LANGUAGE=de]"
 	@echo "              create a fresh wiki beside this one: method files, no content"
 	@echo "make sync TARGET=../foo [FORCE=1]"
@@ -32,6 +33,9 @@ help:
 
 dashboard:
 	./sys42/dashboard.sh
+
+down:
+	./sys42/dashboard.sh down
 
 new:
 	@test -n "$(TARGET)" || { echo "usage: make new TARGET=<dir> NAME=\"<System>\" [TAGLINE=\"<line>\"] [LANGUAGE=<code>]"; exit 2; }
