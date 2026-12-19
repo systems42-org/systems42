@@ -7,7 +7,7 @@ created: 2026-12-12
 updated: 2026-12-12
 tags: [source]
 source-type: document
-origin: raw/captured/chained-runs-and-sources-from-outside-the-inbox.md
+origin: archive/captured/chained-runs-and-sources-from-outside-the-inbox.md
 captured: 2026-12-12
 sha256: 083c2eecf40be1ac607e56e597e21a5938dce0f1632a9a6d6c746b8820b1432c
 captured-pages: ["[[FR-057-capture-a-source-that-is-not-yet-in-the-inbox]]", "[[FR-058-run-several-loops-from-one-request]]", "[[FR-043-capture-a-source]]", "[[ACT-001-capture]]"]

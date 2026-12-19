@@ -7,7 +7,7 @@ created: 2026-12-12
 updated: 2026-12-12
 tags: [source]
 source-type: document
-origin: raw/captured/check-skill-names-and-descriptions.md
+origin: archive/captured/check-skill-names-and-descriptions.md
 captured: 2026-12-12
 sha256: 87f70ddf7aeacf16b90ca925e637a33646eb9281d071564fee1ba3eaa62ac3e8
 captured-pages: ["[[FR-056-keep-every-skill-loadable-by-its-harness]]"]

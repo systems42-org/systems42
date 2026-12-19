@@ -7,7 +7,7 @@ created: 2026-11-26
 updated: 2026-11-26
 tags: [source]
 source-type: document
-origin: raw/captured/systems42-logo/
+origin: archive/captured/systems42-logo/
 captured: 2026-11-26
 sha256: f9ccec9f644aedd429cda9e4f75c2900b7e8fccb2f4a4695a41c5582e19ff19c
 captured-pages:

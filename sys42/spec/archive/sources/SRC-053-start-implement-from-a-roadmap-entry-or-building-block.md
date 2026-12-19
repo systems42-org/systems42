@@ -7,7 +7,7 @@ created: 2026-12-12
 updated: 2026-12-12
 tags: [source]
 source-type: document
-origin: raw/captured/start-implement-from-roadmap-or-building-block.md
+origin: archive/captured/start-implement-from-roadmap-or-building-block.md
 captured: 2026-12-12
 sha256: dfb356ea3e51b8147545441de9fe80ad7ac9984252b7136095ac7d5b75d3d7d3
 captured-pages: ["[[FR-059-start-implement-from-a-roadmap-entry-or-building-block]]", "[[ISS-026-do-we-need-both-links-between-requirements-and-building-bloc]]", "[[FR-029-implement-requirements]]", "[[DT-021-implement-loop]]", "[[ACT-004-implement]]"]

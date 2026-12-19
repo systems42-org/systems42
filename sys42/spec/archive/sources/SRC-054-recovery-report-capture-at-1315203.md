@@ -7,7 +7,7 @@ created: 2026-12-16
 updated: 2026-12-17
 tags: [source]
 source-type: document
-origin: raw/captured/recovery-systems42-1315203.md
+origin: archive/captured/recovery-systems42-1315203.md
 captured: 2026-12-16
 sha256: 45c815ade03dad3c87e190d08d430b11e34fef5bbad4326532e126c2ab07d520
 captured-pages: ["[[FR-043-capture-a-source]]", "[[ACT-001-capture]]"]

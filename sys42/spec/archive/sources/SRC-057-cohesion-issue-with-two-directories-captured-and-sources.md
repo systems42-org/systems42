@@ -7,7 +7,7 @@ created: 2026-12-19
 updated: 2026-12-19
 tags: [source]
 source-type: ticket
-origin: raw/captured/cohesion-issue-with-two-directories-captured-and-sources.md
+origin: archive/captured/cohesion-issue-with-two-directories-captured-and-sources.md
 captured: 2026-12-19
 sha256: 4d9ef7a4a5f08d3e385a7a8d1a3afd6c83706546530c8b1f858492802cafc169
 captured-pages: ["[[DR-054-the-inbox-holds-pending-sources-the-archive-holds-captured-o]]", "[[DT-038-inbox]]", "[[DT-039-archive]]", "[[RDM-003-inbox-and-archive-layout]]", "[[RDM-001-first-starter-kit-release]]", "[[DT-003-capture]]", "[[DT-029-specification-wiki]]", "[[FR-057-capture-a-source-that-is-not-yet-in-the-inbox]]"]

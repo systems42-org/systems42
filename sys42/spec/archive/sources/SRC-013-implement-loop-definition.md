@@ -7,7 +7,7 @@ created: 2026-10-27
 updated: 2026-10-27
 tags: [source]
 source-type: spec
-origin: raw/captured/Implement - the fourth loop.md
+origin: archive/captured/Implement - the fourth loop.md
 captured: 2026-10-27
 sha256: 78a927e00d2a77edabf1991d62bcfc8c88c810aa90b9c1898108a9d3bb2ea231
 captured-pages:

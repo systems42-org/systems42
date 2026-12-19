@@ -6,7 +6,7 @@ status: draft
 created: 2026-10-06
 updated: 2026-12-19
 sources:
-- '[[raw/sources/SRC-005-capture-loop-definition]]'
+- '[[SRC-005-capture-loop-definition]]'
 - '[[SRC-048-a-loop-s-procedure-belongs-in-its-skill]]'
 related:
 - '[[ACT-001-capture]]'

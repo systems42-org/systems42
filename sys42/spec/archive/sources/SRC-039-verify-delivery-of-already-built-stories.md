@@ -7,7 +7,7 @@ created: 2026-11-25
 updated: 2026-11-25
 tags: [source]
 source-type: document
-origin: raw/captured/verify-delivery-of-already-built-stories.md
+origin: archive/captured/verify-delivery-of-already-built-stories.md
 captured: 2026-11-25
 sha256: 86c073cf8e4a60e120dc021c74ff07a1f068f721d92af67f195b642563fd1676
 captured-pages:

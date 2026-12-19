@@ -7,7 +7,7 @@ created: 2026-12-06
 updated: 2026-12-06
 tags: [source]
 source-type: document
-origin: raw/captured/record-roadmap-entries.md
+origin: archive/captured/record-roadmap-entries.md
 captured: 2026-12-06
 sha256: 07a89a9c3b42fdd7a4a3196530ea467218862bb73ef7fdcf44bb258309fdd9cf
 captured-pages: ["[[FR-048-record-roadmap-entries]]", "[[DR-046-roadmap-owns-release-assignments]]"]

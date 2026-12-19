@@ -5,7 +5,7 @@ title: Inspect the spec against its rules
 status: draft
 created: 2026-10-06
 updated: 2026-12-08
-sources: ["[[raw/sources/SRC-006-inspect-loop-definition]]", "[[SRC-013-implement-loop-definition]]"]
+sources: ["[[SRC-006-inspect-loop-definition]]", "[[SRC-013-implement-loop-definition]]"]
 related: ["[[DT-004-inspect]]", "[[ACT-001-capture]]", "[[ISS-009-inspect-vocabulary-collides-with-constraint-type]]", "[[DT-020-resolve]]", "[[ACT-003-resolve]]", "[[ISS-008-clarify-loop-is-referenced-but-undefined]]", "[[FR-029-implement-requirements]]", "[[FR-032-detect-requirement-drift]]", "[[ACT-005-recover]]", "[[FR-016-spec-inspection]]"]
 tags: [diagram]
 aliases: [Inspect the spec against its guardrails]

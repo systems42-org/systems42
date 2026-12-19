@@ -5,7 +5,7 @@ title: Rule
 status: draft
 created: 2026-12-02
 updated: 2026-12-11
-sources: ["[[raw/sources/SRC-006-inspect-loop-definition]]"]
+sources: ["[[SRC-006-inspect-loop-definition]]"]
 related: ["[[DT-004-inspect]]", "[[DT-027-metamodel]]", "[[ISS-009-inspect-vocabulary-collides-with-constraint-type]]"]
 tags: [domain-term]
 aliases: [rule, metamodel rule]

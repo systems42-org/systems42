@@ -7,7 +7,7 @@ created: 2026-11-21
 updated: 2026-11-22
 tags: [source]
 source-type: document
-origin: raw/captured/arc42-template-EN-withhelp-markdown/arc42-template-EN.md
+origin: archive/captured/arc42-template-EN-withhelp-markdown/arc42-template-EN.md
 captured: 2026-11-21
 sha256: c96b3a7cef5873c3089a94c3f33afaac0327c06e46bb63f59339d8b55c002bc2
 captured-pages: ["[[DR-040-arc42-sections-4-6-7-8-as-content-types]]"]

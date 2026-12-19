@@ -7,7 +7,7 @@ created: 2026-12-11
 updated: 2026-12-11
 tags: [source]
 source-type: document
-origin: raw/captured/delivery-install-into-repository.md
+origin: archive/captured/delivery-install-into-repository.md
 captured: 2026-12-11
 sha256: 983a6638d3cd25bc35134575f9e92c4d2c58f2bd59ceb2a1e1a4e950b661a69b
 captured-pages: ["[[DR-047-systems42-installs-into-a-repository]]", "[[DR-048-one-living-spec-per-system-in-a-home-repository]]", "[[DR-049-systems42-lives-in-one-visible-sys42-folder-with-method-spec]]", "[[DT-037-home-repository]]", "[[FR-050-install-systems42-into-a-repository]]", "[[FR-051-install-systems42-into-an-empty-repository]]", "[[FR-052-install-systems42-into-an-existing-repository-without-changi]]", "[[FR-053-name-the-code-repositories-a-spec-covers]]", "[[FR-054-name-the-code-repository-of-a-delivery]]", "[[FR-029-implement-requirements]]", "[[FR-049-keep-each-loop-s-procedure-in-one-skill]]"]

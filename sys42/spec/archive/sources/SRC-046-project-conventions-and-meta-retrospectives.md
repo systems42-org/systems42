@@ -7,7 +7,7 @@ created: 2026-12-06
 updated: 2026-12-06
 tags: [source]
 source-type: document
-origin: raw/captured/meta-skill-retrospectives.md
+origin: archive/captured/meta-skill-retrospectives.md
 captured: 2026-12-06
 sha256: cbfa087a25181d3ea69fd65f02b34be5a9723fd913093767da4eccb66e1f637e
 captured-pages: ["[[FR-046-apply-project-specific-conventions]]", "[[FR-047-offer-a-shared-skill-retrospective-in-meta]]"]

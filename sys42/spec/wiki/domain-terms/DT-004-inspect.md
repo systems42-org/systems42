@@ -6,7 +6,7 @@ status: draft
 created: 2026-10-06
 updated: 2026-12-10
 sources:
-- '[[raw/sources/SRC-006-inspect-loop-definition]]'
+- '[[SRC-006-inspect-loop-definition]]'
 related:
 - '[[ACT-002-inspect]]'
 - '[[DT-003-capture]]'

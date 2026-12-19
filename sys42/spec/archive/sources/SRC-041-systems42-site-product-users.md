@@ -7,7 +7,7 @@ created: 2026-12-01
 updated: 2026-12-01
 tags: [source]
 source-type: document
-origin: raw/captured/systems42-site-product-users.md
+origin: archive/captured/systems42-site-product-users.md
 captured: 2026-12-01
 sha256: 7cb65ca58d7dc783edfd1b3a576e98ce0babf470f86f79fc2e85c65e5e5aeaae
 captured-pages:
