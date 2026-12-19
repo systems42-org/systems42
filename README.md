@@ -5,9 +5,9 @@ You bring the raw material; the AI agent files it.
 ## The pattern
 
 This wiki follows the Karpathy three-layer LLM-wiki pattern, and everything it
-adds to your repository sits in one folder, `sys42/`. `sys42/spec/raw/` holds
+adds to your repository sits in one folder, `sys42/`. `sys42/spec/inbox/` holds
 your immutable sources — interview notes, transcripts, specs — which you drop
-in and never edit. `sys42/spec/wiki/` holds the structured, interlinked
+in and never edit; once captured, they move unchanged to `sys42/spec/archive/`. `sys42/spec/wiki/` holds the structured, interlinked
 requirements knowledge (domain terms, stakeholders, use cases, stories, and
 more) that the AI agent reads sources into and keeps current. The method in
 `sys42/method/` — the schema `AGENTS.md`, templates, anchors, metamodel —

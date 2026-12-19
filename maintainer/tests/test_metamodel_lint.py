@@ -464,7 +464,7 @@ def _roadmap_fixtures(root):
     for folder in (REPO / "sys42" / "spec" / "wiki").iterdir():
         if folder.is_dir():
             (root / "sys42" / "spec" / "wiki" / folder.name).mkdir(exist_ok=True)
-    (root / "sys42/spec/raw/sources").mkdir(parents=True)
+    (root / "sys42/spec/archive/sources").mkdir(parents=True)
     (root / "sys42/sys42.yaml").write_text("language: en\n", encoding="utf-8")
     _page(root, "sys42/spec/wiki/stakeholders", "STK-001-owner", "stakeholder")
     _page(root, "sys42/spec/wiki/building-blocks", "BB-001-system", "building-block")
@@ -657,7 +657,7 @@ def test_any_in_a_pairing_allows_every_type():
     # `ingested-pages` a source to any type.
     def setup(root):
         _page(root, "sys42/spec/wiki/stakeholders", "STK-001-x", "stakeholder")
-        _page(root, "sys42/spec/raw/sources", "SRC-001-x", "source", 'ingested-pages: ["[[STK-001-x]]"]\n')
+        _page(root, "sys42/spec/archive/sources", "SRC-001-x", "source", 'ingested-pages: ["[[STK-001-x]]"]\n')
         _fr(root, "FR-001-ok", _STORY + 'sources: ["[[SRC-001-x]]"]\nrelated: ["[[STK-001-x]]", "[[SRC-001-x]]"]\n')
         _fr(root, "FR-002-source-wrong", _STORY + 'sources: ["[[STK-001-x]]"]\n')
     r = _lint_copy(setup)

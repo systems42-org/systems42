@@ -757,5 +757,178 @@ class MigrationTests(UpdateBase):
         self.assertEqual(steps, {}, "steps outside the chain")
 
 
+LAYOUT_STEP = ROOT / "sys42/method/migrations/0.8-to-0.9.py"
+ORIGINAL = b"# Meeting notes\n\nWe need a booking calendar.\n"
+
+
+class LayoutMigrationTests(unittest.TestCase):
+    """The step 0.8-to-0.9 and `install.py migrate` move raw/ to inbox/ and archive/ (DR-054, RDM-003)."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.work = Path(self.temp.name)
+
+    def git(self, target, *args):
+        return run("git", *args, cwd=target).stdout
+
+    def write(self, target, name, text):
+        path = target / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text if isinstance(text, bytes) else text.encode())
+
+    def project(self, assets=b""):
+        """A project in the 0.8 layout, with every kind of file the step meets."""
+        target = self.work / "legacy project"
+        target.mkdir()
+        run("git", "init", "-q", cwd=target)
+        for key, value in (("user.name", "Test"), ("user.email", "test@example.test")):
+            run("git", "config", key, value, cwd=target)
+        digest = hashlib.sha256(ORIGINAL).hexdigest()
+        files = {
+            "sys42/spec/raw/.gitkeep": b"",
+            "sys42/spec/raw/assets/.gitkeep": b"",
+            "sys42/spec/raw/pending.md": "A pending source naming raw/ in its text.\n",
+            "sys42/spec/raw/topic/first.md": "A pending source in a topic folder.\n",
+            "sys42/spec/raw/captured/meeting.md": ORIGINAL,
+            "sys42/spec/raw/sources/SRC-001-meeting.md":
+                f"---\nid: SRC-001\norigin: raw/captured/meeting.md\nsha256: {digest}\n"
+                'captured-pages: ["[[GOAL-001-booking]]"]\n---\n\n# Meeting\n\nOne line.\n',
+            "sys42/spec/raw/sources/SRC-002-quoted.md":
+                '---\nid: SRC-002\norigin: "sys42/spec/raw/captured/meeting.md"\n---\n\n# Quoted\n',
+            "sys42/spec/wiki/goals/GOAL-001-booking.md":
+                '---\nsources: ["[[raw/sources/SRC-001-meeting]]"]\n---\n\n'
+                "See [[sys42/spec/raw/sources/SRC-002-quoted|the record]] and "
+                "[the original](../../raw/captured/meeting.md).\n",
+            "sys42/spec/wiki/domain-terms/DT-001-inbox.md":
+                "Before 0.9 the inbox was `sys42/spec/raw/`.\n",
+            "sys42/spec/wiki/functional-requirements/FR-001-book.md":
+                '---\nsources: ["[[raw/sources/SRC-001-meeting]]"]\ndelivery: implemented\n---\n\n# Book\n',
+            "sys42/spec/wiki/decisions/DR-001-raw.md":
+                '---\nsources: ["[[raw/sources/SRC-001-meeting]]"]\n---\n\nSources live in `raw/sources/`.\n',
+            "sys42/spec/index.md":
+                "- [SRC-001](raw/sources/SRC-001-meeting.md) — Meeting. Origin: `raw/captured/meeting.md`.\n",
+            "sys42/custom/conventions.md": "Never cite a file in `sys42/spec/raw/`.\n",
+        }
+        if assets:
+            files["sys42/spec/raw/assets/logo.svg"] = assets
+        for name, text in files.items():
+            self.write(target, name, text)
+        self.git(target, "add", "-A")
+        self.git(target, "commit", "-q", "-m", "Project in the 0.8 layout")
+        return target
+
+    def migrate(self, target, success=True):
+        return run(sys.executable, str(INSTALLER), "migrate", "--target", str(target), success=success)
+
+    def snapshot(self, target):
+        return {p.relative_to(target).as_posix(): p.read_bytes()
+                for p in target.rglob("*") if p.is_file() and ".git" not in p.relative_to(target).parts}
+
+    def test_migrate_moves_rewrites_and_reports(self):
+        target = self.project()
+        result = self.migrate(target)
+        spec = target / "sys42/spec"
+        log = self.git(target, "log", "--format=%s").splitlines()
+        self.assertEqual(log[:2], ["Migrate: metamodel 0.8 to 0.9 (rewrite)", "Migrate: metamodel 0.8 to 0.9 (move)"])
+        self.assertEqual(self.git(target, "status", "--porcelain"), "")
+        self.assertFalse((spec / "raw").exists())
+        self.assertTrue((spec / "inbox/pending.md").is_file())
+        self.assertTrue((spec / "inbox/topic/first.md").is_file())
+        self.assertFalse((spec / "inbox/assets").exists())
+        self.assertEqual((spec / "archive/captured/meeting.md").read_bytes(), ORIGINAL)
+        record = (spec / "archive/sources/SRC-001-meeting.md").read_text()
+        self.assertIn("origin: archive/captured/meeting.md", record)
+        origin = re.search(r"(?m)^origin: (.+)$", record)[1]
+        self.assertEqual(hashlib.sha256((spec / origin).read_bytes()).hexdigest(),
+                         re.search(r"(?m)^sha256: (\w+)$", record)[1])
+        self.assertIn('origin: "sys42/spec/archive/captured/meeting.md"',
+                      (spec / "archive/sources/SRC-002-quoted.md").read_text())
+        goal = (spec / "wiki/goals/GOAL-001-booking.md").read_text()
+        self.assertIn('["[[SRC-001-meeting]]"]', goal)
+        self.assertIn("[[SRC-002-quoted|the record]]", goal)
+        self.assertIn("](../../archive/captured/meeting.md)", goal)
+        index = (spec / "index.md").read_text()
+        self.assertIn("](archive/sources/SRC-001-meeting.md)", index)
+        self.assertIn("Origin: `archive/captured/meeting.md`", index)
+        self.assertIn("[[raw/sources/SRC-001-meeting]]", (spec / "wiki/decisions/DR-001-raw.md").read_text())
+        self.assertEqual((spec / "inbox/pending.md").read_text(), "A pending source naming raw/ in its text.\n")
+        follow = self.git(target, "log", "--follow", "--format=%s", "--", "sys42/spec/archive/captured/meeting.md")
+        self.assertIn("Project in the 0.8 layout", follow)
+        for expected in ("DT-001-inbox.md: still names raw/", "FR-001-book.md: has an implementation claim",
+                         "sys42/custom/conventions.md: names raw/"):
+            self.assertIn(expected, result.stderr)
+            self.assertIn(expected, self.git(target, "log", "-1", "--format=%B"))
+        self.assertNotIn("DR-001", result.stderr)
+
+        head = self.git(target, "rev-parse", "HEAD")
+        again = self.migrate(target)
+        self.assertIn("nothing to migrate", again.stdout)
+        self.assertEqual(self.git(target, "rev-parse", "HEAD"), head)
+
+    def test_assets_with_files_move_to_the_archive_and_are_reported(self):
+        target = self.project(assets=b"<svg/>\n")
+        result = self.migrate(target)
+        self.assertEqual((target / "sys42/spec/archive/assets/logo.svg").read_bytes(), b"<svg/>\n")
+        self.assertIn("moved to sys42/spec/archive/assets/", result.stderr)
+
+    def test_uncommitted_ignored_or_mixed_stop_without_a_change(self):
+        cases = {
+            "uncommitted": ("uncommitted or untracked changes",
+                            lambda t: self.write(t, "sys42/spec/raw/new.md", "not committed\n")),
+            "ignored": ("ignored files under sys42/spec/",
+                        lambda t: (self.write(t, ".git/info/exclude", "*.tmp\n"),
+                                   self.write(t, "sys42/spec/wiki/goals/scratch.tmp", "ignored\n"))),
+            "mixed": ("raw/ and also inbox/ or archive/",
+                      lambda t: (self.write(t, "sys42/spec/inbox/.gitkeep", ""),
+                                 self.git(t, "add", "-A"), self.git(t, "commit", "-q", "-m", "inbox"))),
+        }
+        for name, (message, prepare) in cases.items():
+            with self.subTest(name):
+                target = self.project()
+                prepare(target)
+                head, before = self.git(target, "rev-parse", "HEAD"), self.snapshot(target)
+                result = self.migrate(target, success=False)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                self.assertEqual(self.git(target, "rev-parse", "HEAD"), head)
+                self.assertEqual(self.snapshot(target), before)
+                self.temp.cleanup()
+                self.work.mkdir()
+
+    def test_update_from_rc3_runs_the_step(self):
+        """FR-066: the release that ships the step verifies it on a project installed from the preceding one."""
+        if run("git", "rev-parse", "-q", "--verify", "v0.1.0-rc.3^{commit}", success=False).returncode:
+            self.skipTest("tag v0.1.0-rc.3 is not in this clone")
+        if LAYOUT_STEP.relative_to(ROOT).as_posix() not in run("git", "ls-files", cwd=ROOT).stdout:
+            self.skipTest("the step is not tracked yet; update builds its kit from tracked files")
+        old = self.work / "rc3"
+        run("git", "clone", "-q", "--shared", "--no-checkout", str(ROOT), str(old))
+        run("git", "checkout", "-q", "v0.1.0-rc.3", cwd=old)
+        target = self.work / "installed"
+        target.mkdir()
+        run("git", "init", "-q", cwd=target)
+        for key, value in (("user.name", "Test"), ("user.email", "test@example.test")):
+            run("git", "config", key, value, cwd=target)
+        run(sys.executable, str(old / "sys42/method/scripts/install.py"), "install",
+            "--source", str(old), "--target", str(target))
+        self.write(target, "sys42/spec/raw/pending.md", "Pending.\n")
+        self.write(target, "sys42/spec/raw/captured/meeting.md", ORIGINAL)
+        self.write(target, "sys42/spec/raw/sources/SRC-001-meeting.md",
+                   f"---\nid: SRC-001\norigin: raw/captured/meeting.md\nsha256: {hashlib.sha256(ORIGINAL).hexdigest()}\n---\n")
+        self.git(target, "add", "-A")
+        self.git(target, "commit", "-q", "-m", "Installed from rc.3, with sources")
+        result = run(sys.executable, str(INSTALLER), "update", "--source", str(ROOT), "--target", str(target))
+        self.assertIn("Migrated metamodel 0.8 to 0.9", result.stderr)
+        spec = target / "sys42/spec"
+        self.assertEqual((spec / "archive/captured/meeting.md").read_bytes(), ORIGINAL)
+        self.assertIn("origin: archive/captured/meeting.md", (spec / "archive/sources/SRC-001-meeting.md").read_text())
+        self.assertTrue((spec / "inbox/pending.md").is_file())
+        self.assertFalse((spec / "raw").exists())
+        self.assertIn(b'version: "0.9"', (target / VERSION).read_bytes())
+        self.assertEqual(self.git(target, "log", "--format=%s").splitlines()[:2],
+                         ["Migrate: metamodel 0.8 to 0.9 (rewrite)", "Migrate: metamodel 0.8 to 0.9 (move)"])
+
+
 if __name__ == "__main__":
     unittest.main()

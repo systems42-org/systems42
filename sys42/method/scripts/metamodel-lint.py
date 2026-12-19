@@ -74,6 +74,7 @@ REPO = ROOT.parent
 METHOD = layout.method(ROOT)
 SPEC = layout.spec(ROOT)
 CUSTOM = layout.custom(ROOT)
+SOURCES = layout.sources(ROOT)  # archive/sources/ (DR-054)
 MM = METHOD / "metamodel"
 TEMPLATES = METHOD / "templates"
 CUSTOM_TEMPLATES = CUSTOM / "templates"
@@ -328,7 +329,7 @@ def lint_diagrams(spec: dict, universal: list[str]) -> None:
     prefixes = [str(spec["prefix"])] + [str(p) for p in spec.get("old-prefixes") or []]
     syntaxes = [str(v) for v in fields.get("syntax", {}).get("values") or []]
     stems = {path.stem for path in (SPEC / "wiki").rglob("*.md")} | \
-            {path.stem for path in (SPEC / "raw" / "sources").glob("*.md")}
+            {path.stem for path in SOURCES.glob("*.md")}
     for path in sorted(folder.glob("*.md")) if folder.is_dir() else []:
         where = repo_path(path)
         data = frontmatter(path)
@@ -492,7 +493,7 @@ def lint_translations() -> None:
     paths = []
     for folder in (SPEC / "wiki", MM, CUSTOM / "stereotypes"):
         paths += sorted(folder.rglob("*.md")) if folder.is_dir() else []
-    paths += sorted((SPEC / "raw" / "sources").glob("*.md")) if (SPEC / "raw" / "sources").is_dir() else []
+    paths += sorted(SOURCES.glob("*.md")) if SOURCES.is_dir() else []
     for path in paths:
         m = _FM.match(path.read_text(encoding="utf-8"))
         try:
@@ -514,7 +515,7 @@ def lint_unique_ids() -> None:
     parallel can take the same `TYPE-NNN` under different slugs, and Git
     reports no conflict for that."""
     paths = sorted((SPEC / "wiki").rglob("*.md")) if (SPEC / "wiki").is_dir() else []
-    paths += sorted((SPEC / "raw" / "sources").glob("*.md")) if (SPEC / "raw" / "sources").is_dir() else []
+    paths += sorted(SOURCES.glob("*.md")) if SOURCES.is_dir() else []
     seen: dict[str, Path] = {}
     for path in paths:
         # pages without frontmatter, or with broken YAML, are other checks'
@@ -555,7 +556,7 @@ def lint_link_targets(types: dict, relations: dict, model: "mmodel.Metamodel", u
     the linking page. A link to no page is Inspect's finding (broken links),
     and a value that is no wikilink (`raised-by: agent`) is none."""
     paths = sorted((SPEC / "wiki").rglob("*.md")) if (SPEC / "wiki").is_dir() else []
-    paths += sorted((SPEC / "raw" / "sources").glob("*.md")) if (SPEC / "raw" / "sources").is_dir() else []
+    paths += sorted(SOURCES.glob("*.md")) if SOURCES.is_dir() else []
     pages: dict[Path, dict] = {}
     for path in paths:
         # as in lint_unique_ids: a page this check cannot read is another check's concern

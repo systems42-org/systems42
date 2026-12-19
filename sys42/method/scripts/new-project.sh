@@ -486,7 +486,7 @@ cmd_new() {
   for d in "$SRC_ROOT/$SPEC"/wiki/*/; do
     mkdir -p "$target/$SPEC/wiki/$(basename "$d")"; touch "$target/$SPEC/wiki/$(basename "$d")/.gitkeep"
   done
-  for d in raw raw/captured raw/sources raw/assets; do
+  for d in inbox archive/captured archive/sources; do
     mkdir -p "$target/$SPEC/$d"; touch "$target/$SPEC/$d/.gitkeep"
   done
 
@@ -563,6 +563,15 @@ cmd_sync() {  # sync <target-dir> [--force]
   [ "$target" != "$SRC_ROOT" ] || die "sync: target is this project"
   if [ -e "$target/$MANIFEST" ] || [ -L "$target/$MANIFEST" ]; then
     die "sync: $target is managed by a Starter Kit manifest ($MANIFEST). Legacy sync cannot update Starter Kit projects."
+  fi
+  # Metamodel 0.9 replaced raw/ with inbox/ and archive/ (DR-054). The layout
+  # tells whether a project has moved: its version file stays 0.8 until this sync.
+  if [ -d "$target/$SPEC/raw" ]; then
+    if [ -e "$target/$SPEC/inbox" ] || [ -e "$target/$SPEC/archive" ]; then
+      die "sync: $target/$SPEC has raw/ and also inbox/ or archive/. Merge them by hand into one layout first."
+    fi
+    die "sync: $target still has $SPEC/raw/. Move it to inbox/ and archive/ first (DR-054), then sync again:
+  python3 $HERE/install.py migrate --target \"$target\""
   fi
   local problem
   problem="$(language_problem --file "$target/$CONFIG")" || return 1

@@ -80,7 +80,7 @@ argument-hint: "[new <target-dir> | sync <target-dir>]"
    It replaces `sys42/dashboard.sh` with the
    launcher of the dashboard release the target pins (meta#132). Of `sys42/custom/stereotypes/` and `sys42/custom/templates/`
    only the READMEs are refreshed; the project's own stereotypes and templates there are never touched. Skills and docs the project added are
-   kept; its `sys42/spec/wiki/` (decision records included), `sys42/spec/raw/`, `sys42/sys42.yaml`,
+   kept; its `sys42/spec/wiki/` (decision records included), `sys42/spec/inbox/`, `sys42/sys42.yaml`,
    `sys42/spec/index.md`, `README.md`, `CHANGELOG.md`, `.gitignore`, the root
    `AGENTS.md` outside its Systems42 block and `sys42/custom/conventions.md` are never touched. If the user edited any of the overwritten
    files in the target, those edits are lost — the fix belongs here, then sync.
@@ -137,7 +137,7 @@ a new template or content type should look like. `harvest` is the way back.
   `harvest`; anything else drifts, and the Starter Kit never learns.
 - **Findings about the method travel back as sources.** Friction met in a
   spawned project is raw material for *this* wiki: a notes file dropped into
-  this repository's `sys42/spec/raw/` inbox and captured like any other source.
+  this repository's inbox `sys42/spec/inbox/` and captured like any other source.
   `harvest` carries files; sources carry the reasoning.
 - **A project's own rules for agents stay local.** They go in
   `sys42/custom/conventions.md`, which `AGENTS.md` tells agents to read and which
