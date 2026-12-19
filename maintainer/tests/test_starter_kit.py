@@ -874,7 +874,7 @@ class LayoutMigrationTests(unittest.TestCase):
 
     def test_uncommitted_ignored_or_mixed_stop_without_a_change(self):
         cases = {
-            "uncommitted": ("uncommitted or untracked changes",
+            "uncommitted": ("or move uncommitted files in sys42/spec/raw/ to a folder outside the project",
                             lambda t: self.write(t, "sys42/spec/raw/new.md", "not committed\n")),
             "ignored": ("ignored files under sys42/spec/",
                         lambda t: (self.write(t, ".git/info/exclude", "*.tmp\n"),

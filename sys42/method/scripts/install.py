@@ -751,7 +751,7 @@ def update(root, files, reset_dashboard=False):
     if not steps and not actions:
         return f"Systems42 {target['release']} is already installed; nothing to update.", notes
     if tree_changed(root):
-        raise UpdateStopped(["the working tree has uncommitted or untracked changes; commit or stash them first"])
+        raise UpdateStopped([DIRTY_TREE + (INBOX_ASIDE if steps else "")])
     report = []
     try:
         if steps:
@@ -776,6 +776,9 @@ def update(root, files, reset_dashboard=False):
     return f"Updated Systems42 from {base['release']} to {target['release']}: {summary}.", report + notes
 
 
+DIRTY_TREE = "the working tree has uncommitted or untracked changes; commit or stash them first"
+INBOX_ASIDE = (", or move uncommitted files in sys42/spec/raw/ to a folder outside the"
+               " project until the migration is done")
 LAYOUT_STEP = ("0.8", "0.9", MIGRATIONS + "0.8-to-0.9.py")
 
 
@@ -816,7 +819,7 @@ def migrate(root, source):
     except subprocess.CalledProcessError:
         raise ValueError("the repository has no commit yet") from None
     if tree_changed(root):
-        raise ValueError("the working tree has uncommitted or untracked changes; commit or stash them first")
+        raise ValueError(DIRTY_TREE + INBOX_ASIDE)
     try:
         check_ignored_spec(root)
         report = run_migrations(root, [LAYOUT_STEP], {LAYOUT_STEP[2]: (step.read_bytes(), 0o644)})
