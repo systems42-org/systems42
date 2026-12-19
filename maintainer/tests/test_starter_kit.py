@@ -485,6 +485,57 @@ class UpdateTests(unittest.TestCase):
         self.assertIn(changed, str(raised.exception))
         self.assertEqual(Path(calls[0]).read_bytes(), b"saved by an editor meanwhile\n")
 
+    def test_retiring_a_whole_folder_removes_it(self):
+        folder = "sys42-capture"  # several files in one folder
+        def retire(files):
+            for name in [n for n in files if f"/skills/{folder}/" in n]:
+                del files[name]
+        target = self.project()
+        result = self.update(target, self.kit("v6", retire))
+        self.assertIn("removed", result.stdout)
+        self.assertFalse((target / ".agents/skills" / folder).exists())
+        self.assertFalse((target / ".claude/skills" / folder).exists())
+
+    def test_failure_while_creating_a_file_removes_it(self):
+        k = self.installer
+        files = k.read_kit(self.new.read_bytes())
+        target = self.project()
+        before = self.snapshot(target)
+        real = Path.chmod
+
+        def failing(path, mode, **kwargs):
+            if path.name == Path(ADDED).name:
+                raise OSError("permission denied")
+            return real(path, mode, **kwargs)
+
+        with patch.object(Path, "chmod", failing), self.assertRaisesRegex(OSError, "permission denied"):
+            k.update(target.resolve(), files)
+        self.assertEqual(self.snapshot(target), before)
+
+    @unittest.skipIf(os.name == "nt", "symlinks need privileges on Windows")
+    def test_rollback_does_not_follow_a_link_placed_at_a_deleted_path(self):
+        k = self.installer
+        files = k.read_kit(self.new.read_bytes())
+        target = self.project().resolve()
+        outside = self.work / "outside target.md"
+        outside.write_bytes(b"not ours\n")
+        real = Path.replace
+        calls = []
+
+        def link_then_fail(path, destination):
+            calls.append(destination)
+            if len(calls) == 3:
+                self.assertFalse((target / RETIRED).exists())
+                (target / RETIRED).symlink_to(outside)
+                raise OSError("disk full")
+            return real(path, destination)
+
+        with patch.object(Path, "replace", link_then_fail), \
+                self.assertRaisesRegex(ValueError, "Rollback incomplete") as raised:
+            k.update(target, files)
+        self.assertIn(RETIRED, str(raised.exception))
+        self.assertEqual(outside.read_bytes(), b"not ours\n")
+
     def test_file_changed_between_planning_and_applying_stops(self):
         k = self.installer
         files = k.read_kit(self.new.read_bytes())

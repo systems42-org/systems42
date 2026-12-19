@@ -442,13 +442,13 @@ def read_installed(root):
     path = root / MANIFEST
     if not path.is_file():
         raise ValueError(f"No installed Starter Kit in {root}: {MANIFEST} is missing. Use install first.")
-    data = path.read_bytes()
+    snapshot = read_state(path)
     try:
-        manifest = json.loads(data)
+        manifest = json.loads(snapshot[0])
         validate_installed(manifest)
     except (ValueError, TypeError, AttributeError) as exc:
         raise UpdateStopped([f"invalid installed manifest {MANIFEST}: {exc}"]) from None
-    return manifest, data
+    return manifest, snapshot
 
 
 def eol_of(data):
@@ -457,7 +457,7 @@ def eol_of(data):
 
 def plan_update(root, files, reset_dashboard=False):
     """Return (actions, notes, base, target). Raise UpdateStopped on any conflict."""
-    base, base_data = read_installed(root)
+    base, base_snapshot = read_installed(root)
     target_data = files[MANIFEST][0]
     target = json.loads(target_data)
     old, new = base["files"], target["files"]
@@ -560,14 +560,29 @@ def plan_update(root, files, reset_dashboard=False):
 
     if problems:
         raise UpdateStopped(problems)
-    manifest_local = read_state(root / MANIFEST)
-    if actions or manifest_local[0] != target_data:
-        actions.append(("write", MANIFEST, manifest_local, (target_data, 0o644)))
+    # The manifest is compared with the snapshot the plan was made from.
+    if actions or base_snapshot[0] != target_data:
+        actions.append(("write", MANIFEST, base_snapshot, (target_data, 0o644)))
     return actions, notes, base, target
 
 
 class RollbackIncomplete(ValueError):
     pass
+
+
+def replace_file(path, data, mode):
+    """Replace or create path through a temporary file; a link at path is replaced, not followed."""
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
+        temp = Path(out.name)
+    try:
+        temp.write_bytes(data)
+        temp.chmod(mode)
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+UNFINISHED = object()
 
 
 def apply_update(root, actions):
@@ -576,43 +591,39 @@ def apply_update(root, actions):
     try:
         for kind, name, before, after in actions:
             path = root / name
-            problem = check_local_path(root, name)
-            if problem or read_state(path) != before:
+            if check_local_path(root, name) or read_state(path) != before:
                 raise ValueError(f"{name} changed during the update")
             if kind == "delete":
                 path.unlink()
-            elif before is None:
-                missing = [f for f in path.parents if f != root and not f.exists() and root in f.parents]
-                for folder in reversed(missing):
+                done.append([name, before, None])
+                continue
+            if before is None:
+                for folder in reversed([f for f in path.parents if root in f.parents and not f.exists()]):
                     folder.mkdir()
                     folders.append(folder)
                 with path.open("xb") as out:
+                    done.append([name, None, UNFINISHED])
                     out.write(after[0])
                 path.chmod(after[1])
             else:
-                with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
-                    temp = Path(out.name)
-                try:
-                    temp.write_bytes(after[0])
-                    temp.chmod(after[1])
-                    temp.replace(path)
-                finally:
-                    temp.unlink(missing_ok=True)
-            done.append((path, before, read_state(path)))
+                replace_file(path, *after)
+                done.append([name, before, UNFINISHED])
+            done[-1][2] = read_state(path)
     except (OSError, ValueError) as exc:
         left = []
-        for path, before, written in reversed(done):
+        for name, before, written in reversed(done):
+            path = root / name
             try:
-                if read_state(path) != written:
-                    left.append(path.relative_to(root).as_posix())
+                current = read_state(path)
+                if check_local_path(root, name) or (written is not UNFINISHED and current != written):
+                    left.append(name)
                 elif before is None:
-                    path.unlink()
+                    path.unlink(missing_ok=True)
                 else:
                     path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_bytes(before[0])
-                    path.chmod(before[1])
+                    replace_file(path, *before)
             except OSError:
-                left.append(path.relative_to(root).as_posix())
+                left.append(name)
         for folder in reversed(folders):
             try:
                 folder.rmdir()
@@ -623,12 +634,17 @@ def apply_update(root, actions):
                 f"Update failed ({exc}). Rollback incomplete: these files changed during the update "
                 "and were left as they are: " + ", ".join(left)) from exc
         raise
+    # Remove folders that retired files left empty; a failure here changes nothing.
     for kind, name, _, _ in actions:
-        if kind == "delete":
-            for folder in (root / name).parents:
+        if kind != "delete":
+            continue
+        for folder in (root / name).parents:
+            try:
                 if folder == root or any(folder.iterdir()):
                     break
                 folder.rmdir()
+            except OSError:
+                break
 
 
 def update(root, files, reset_dashboard=False):
