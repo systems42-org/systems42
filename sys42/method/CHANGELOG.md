@@ -447,6 +447,8 @@ Unreleased changes sit at the top until the next Starter Kit release.
   report (meta#59).
 
 ### Fixed
+- `metamodel-lint` prints its paths with forward slashes on Windows too, as
+  on macOS and Linux (`sys42/method/...`, not `sys42\method\...`).
 - `sync` distinguishes failed legacy migration checks from pending migrations.
   The domain term and stereotype checks recognize quoted YAML keys.
 - `metamodel-lint` fails when two pages in `wiki/` or `raw/sources/` share an
