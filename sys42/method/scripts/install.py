@@ -879,12 +879,15 @@ def main():
                          help="set dashboard_version to the release's tested version, replacing an override")
     migrator = commands.add_parser("migrate", help="move a project without an installed kit to the current spec layout")
     migrator.add_argument("--target", type=Path, default=Path.cwd())
-    migrator.add_argument("--source", type=Path, default=Path(__file__).resolve().parents[3],
+    migrator.add_argument("--source", type=Path,
                           help="the Systems42 checkout that holds the migration step (default: this one)")
     args = parser.parse_args()
     try:
         if args.command == "migrate":
-            message, notes = migrate(args.target.resolve(), args.source.resolve())
+            # The default is resolved only here: a copy of this file outside a checkout
+            # (as the setup skill runs it) has no folder three levels up.
+            source = args.source or Path(__file__).resolve().parents[3]
+            message, notes = migrate(args.target.resolve(), source.resolve())
             for note in notes:
                 print(note, file=sys.stderr)
             print(message)
