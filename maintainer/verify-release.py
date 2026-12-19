@@ -6,7 +6,7 @@ checks them, and runs every installation route in throwaway folders. It
 calls no AI agent and costs nothing.
 
 Agent sessions cost money (tokens). They run only on an explicit request:
---claude and/or --codex, after a warning you confirm (or skip with --yes).
+--claude and/or --codex, after a warning you confirm by typing yes.
 
     python maintainer/verify-release.py --release v0.1.0-rc.2
     python maintainer/verify-release.py --release v0.1.0-rc.2 --claude
@@ -33,6 +33,8 @@ import zipfile
 
 REPO = "systems42-org/systems42"
 ASSETS = ("install.py", "SHA256SUMS", "systems42-starter-kit.zip", "sys42-install.zip")
+SKILLS = ("sys42-bootstrap", "sys42-capture", "sys42-implement", "sys42-inspect",
+          "sys42-new-project", "sys42-recover", "sys42-report", "sys42-resolve")
 TOP_LEVEL = {".agents", ".claude", ".gitignore", "AGENTS.md", "CLAUDE.md", "sys42"}
 RESULTS: list[tuple[str, str, str]] = []
 
@@ -80,11 +82,23 @@ def out(result):
 
 def git_init(path):
     path.mkdir(parents=True, exist_ok=True)
-    run(["git", "init", "-q"], cwd=path)
+    result = run(["git", "init", "-q"], cwd=path)
+    if result.returncode:
+        raise RuntimeError(f"git init failed in {path}: {out(result)}")
 
 
 def porcelain(path):
-    return run(["git", "status", "--porcelain"], cwd=path).stdout
+    result = run(["git", "status", "--porcelain"], cwd=path)
+    if result.returncode:
+        raise RuntimeError(f"git status failed in {path}: {out(result)}")
+    return result.stdout
+
+
+def tree(path):
+    """Every file below path except .git, with its hash. Detects any write."""
+    return {p.relative_to(path).as_posix(): sha(p.read_bytes())
+            for p in sorted(path.rglob("*"))
+            if p.is_file() and ".git" not in p.relative_to(path).parts}
 
 
 def is_link(path):
@@ -119,16 +133,24 @@ def verify_kit(label, target, tag, extra_untracked=()):
     ok = check(f"{label}: manifest names {tag}", manifest.get("release") == tag, str(manifest.get("release")))
     bad = [n for n, h in owned.items()
            if not (target / n).is_file() or sha((target / n).read_bytes()) != h]
-    ok &= check(f"{label}: all {len(owned)} Systems42 files match their hashes", not bad, ", ".join(bad[:3]))
-    skills = sorted((target / ".claude/skills").glob("*"))
-    linked = [p.name for p in skills if is_link(p) or is_link(p / "SKILL.md")]
-    missing = [p.name for p in skills if p.name in ("sys42-capture", "sys42-bootstrap")
-               and not (p / "SKILL.md").is_file()]
-    ok &= check(f"{label}: .claude/skills holds real files, no links", not linked and not missing,
-                ", ".join(linked + missing))
+    essential = ["sys42/method/AGENTS.md", "sys42/dashboard.sh",
+                 *(f"{folder}/{s}/SKILL.md" for s in SKILLS for folder in (".agents/skills", ".claude/skills"))]
+    absent = [n for n in essential if n not in owned]
+    ok &= check(f"{label}: all {len(owned)} Systems42 files match their hashes",
+                bool(owned) and not bad and not absent, ", ".join((bad + absent)[:3]) or "empty inventory")
+    problems = []
+    for name in SKILLS:
+        for folder in (".agents/skills", ".claude/skills"):
+            skill = target / folder / name / "SKILL.md"
+            if not skill.is_file() or is_link(skill) or is_link(skill.parent):
+                problems.append(f"{folder}/{name}")
+    ok &= check(f"{label}: all {len(SKILLS)} skills are real files in .agents and .claude, no links",
+                not problems, ", ".join(problems[:3]))
     yaml_text = (target / "sys42/sys42.yaml").read_text(encoding="utf-8")
     pin = manifest.get("dashboard", {}).get("version", "?")
-    ok &= check(f"{label}: sys42.yaml pins dashboard {pin}", f'"{pin}"' in yaml_text, yaml_text[:80])
+    ok &= check(f"{label}: sys42.yaml pins dashboard {pin}",
+                re.search(rf'^dashboard_version:\s*"?{re.escape(pin)}"?\s*$', yaml_text, re.M) is not None,
+                yaml_text[:80])
     ok &= check(f"{label}: launcher present", (target / "sys42/dashboard.sh").is_file())
     extra = {line[3:].split("/")[0].rstrip() for line in porcelain(target).splitlines()} - TOP_LEVEL - set(extra_untracked)
     ok &= check(f"{label}: Git sees only the expected new top-level entries", not extra, ", ".join(sorted(extra)))
@@ -156,8 +178,11 @@ def stage_assets(tag, work):
         match = re.fullmatch(r"([0-9a-f]{64})  ([A-Za-z0-9._-]+)", line)
         if match:
             sums[match[2]] = match[1]
-    for name in ("install.py", "systems42-starter-kit.zip"):
-        check(f"SHA256SUMS matches {name}", sums.get(name) == sha((assets / name).read_bytes()))
+    matched = [check(f"SHA256SUMS matches {name}", sums.get(name) == sha((assets / name).read_bytes()))
+               for name in ("install.py", "systems42-starter-kit.zip")]
+    if not all(matched):
+        record("FAIL", "stopped: a downloaded file does not match SHA256SUMS, nothing is executed")
+        return None
     record("NOTE", "sys42-install.zip is not listed in SHA256SUMS",
            "listed: " + ", ".join(sorted(sums)))
     return assets
@@ -203,7 +228,8 @@ def stage_routes(tag, work, assets):
     r = installer(assets, "--release", tag, "--target", t, "--init")
     if check("exit code 0", r.returncode == 0, out(r)[-300:]):
         check("Git repository created", (t / ".git").is_dir())
-        verify_kit("init", t, tag)
+        if verify_kit("init", t, tag):
+            routes["init"] = t
 
     stage("Routes agree")
     owned = {}
@@ -223,17 +249,18 @@ def stage_rerun_and_conflict(tag, assets, routes):
         record("SKIP", "re-run and conflict", "terminal route failed")
         return
     stage("Second run is a no-op, a changed kit file is a conflict")
-    before = porcelain(target)
+    before = tree(target)
     r = installer(assets, "--release", tag, "--target", target)
     check("second run succeeds", r.returncode == 0, out(r)[-300:])
-    check("second run changes nothing", porcelain(target) == before)
+    check("second run changes no file (names and hashes)", tree(target) == before)
     yaml = target / "sys42/sys42.yaml"
     original = yaml.read_bytes()
     yaml.write_bytes(original + b"# local change\n")
+    before = tree(target)
     r = installer(assets, "--release", tag, "--target", target)
     check("changed file stops the run with 'Installation conflict: sys42/sys42.yaml'",
           r.returncode != 0 and "Installation conflict: sys42/sys42.yaml" in out(r), out(r)[-300:])
-    check("the changed file is left alone", yaml.read_bytes() == original + b"# local change\n")
+    check("the conflict writes nothing", tree(target) == before)
     yaml.write_bytes(original)
 
 
@@ -267,7 +294,7 @@ def stage_target_guards(tag, work, assets):
     check("a folder without Git says to run git init or use --init",
           r.returncode != 0 and "is not a Git repository" in out(r) and "returned non-zero" not in out(r),
           out(r)[-300:])
-    check("nothing was written there", not any(plain.iterdir()))
+    check("nothing was written there", tree(plain) == {})
 
 
 def tampered_zip(path):
@@ -291,7 +318,7 @@ def stage_tampering(tag, work, assets):
     r = installer(assets, "--zip", bad, "--target", t)
     check("installer rejects a ZIP that differs from its manifest",
           r.returncode != 0 and "checksum" in out(r).lower(), out(r)[-300:])
-    check("nothing was written", not (t / "sys42").exists())
+    check("nothing was written", tree(t) == {})
 
     helper_path = work / "route skill/.claude/skills/sys42-install/install_release.py"
     if helper_path.is_file():
@@ -311,14 +338,14 @@ def stage_tampering(tag, work, assets):
         except ValueError as exc:
             check("setup skill rejects a download that differs from SHA256SUMS",
                   "checksum" in str(exc).lower(), str(exc))
-        check("nothing was written", not (t / "sys42").exists())
+        check("nothing was written", tree(t) == {})
 
         t = work / "missing release"
         git_init(t)
         r = run([sys.executable, helper_path, "--target", t, "--release", "v0.0.0-does-not-exist"])
         check("a missing release gives a readable message, not a traceback",
               r.returncode != 0 and "Could not find" in out(r) and "Traceback" not in out(r), out(r)[-300:])
-        check("nothing was written", not (t / "sys42").exists())
+        check("nothing was written", tree(t) == {})
 
 
 def agent_warning(names):
@@ -326,7 +353,8 @@ def agent_warning(names):
     print("WARNING: the following agent sessions cost money (tokens) and take minutes:")
     for name in names:
         print(f"  - {name}")
-    print("They run headless in throwaway folders, with narrowly allowed tools.")
+    print("They run headless in throwaway folders. Claude Code may run Python and Git")
+    print("commands; that is not a sandbox. Use a release and a machine you trust.")
     print("!" * 72)
 
 
@@ -334,7 +362,7 @@ def stage_claude(tag, work, assets, args):
     exe = shutil.which("claude")
     stage("Agent session: Claude Code installs through the setup skill")
     if not exe:
-        record("SKIP", "claude not found on PATH")
+        record("INCONCLUSIVE", "claude not found on PATH")
         return None
     tools = "Read,Glob,Grep,Bash(python:*),Bash(python3:*),Bash(py:*),Bash(git:*)"
     base = [exe, "--permission-mode", "acceptEdits", "--allowedTools", tools]
@@ -349,8 +377,8 @@ def stage_claude(tag, work, assets, args):
               "Say which command you ran.")
     r = run([*base, "-p", prompt], cwd=t, timeout=args.agent_timeout)
     print("    agent said: " + out(r).strip().replace("\n", " ")[:300])
-    if not (t / "sys42/method/install-manifest.json").is_file():
-        record("INCONCLUSIVE", "Claude Code did not install the kit", f"exit {r.returncode}")
+    if r.returncode != 0 or not (t / "sys42/method/install-manifest.json").is_file():
+        record("INCONCLUSIVE", "Claude Code did not finish the install", f"exit {r.returncode}")
         return None
     verify_kit("claude install", t, tag)
 
@@ -364,7 +392,7 @@ def stage_codex(tag, work, assets, args):
     exe = shutil.which("codex")
     stage("Agent session: Codex runs Bootstrap (kit installed from the release ZIP)")
     if not exe:
-        record("SKIP", "codex not found on PATH")
+        record("INCONCLUSIVE", "codex not found on PATH")
         return
     t = work / "agent codex"
     git_init(t)
@@ -381,9 +409,10 @@ def stage_codex(tag, work, assets, args):
 
 def check_bootstrap(label, target, result):
     yaml = (target / "sys42/sys42.yaml").read_text(encoding="utf-8")
-    goals = list((target / "sys42/spec/wiki/goals").glob("GOAL-001-*.md"))
-    named = "Foo-Shop" in yaml
-    if named and goals:
+    goals = [g for g in (target / "sys42/spec/wiki/goals").glob("GOAL-001-*.md")
+             if g.is_file() and g.stat().st_size > 0]
+    named = re.search(r'^system_name:\s*"?Foo-Shop"?\s*$', yaml, re.M) is not None
+    if named and goals and result.returncode == 0:
         check(f"{label}: system named and GOAL-001 written", True)
         lint = target / "sys42/method/scripts/metamodel-lint.py"
         try:
@@ -402,11 +431,11 @@ def check_bootstrap(label, target, result):
 def main():
     if sys.version_info < (3, 12):
         sys.exit("verify-release.py needs Python 3.12 or newer.")
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+                                     allow_abbrev=False)
     parser.add_argument("--release", required=True, help="release tag, for example v0.1.0-rc.2")
     parser.add_argument("--claude", action="store_true", help="also run Claude Code sessions (costs money)")
     parser.add_argument("--codex", action="store_true", help="also run a Codex session (costs money)")
-    parser.add_argument("--yes", action="store_true", help="skip the confirmation for agent sessions")
     parser.add_argument("--claude-model")
     parser.add_argument("--codex-model")
     parser.add_argument("--agent-timeout", type=int, default=900, help="seconds per agent session")
@@ -424,7 +453,11 @@ def main():
         agents.append("Codex: Bootstrap (1 session)")
     if agents:
         agent_warning(agents)
-        if not args.yes and input("Run these agent sessions? Type 'yes' to continue: ").strip() != "yes":
+        try:
+            answer = input("Run these agent sessions? Type 'yes' to continue: ").strip()
+        except EOFError:
+            answer = ""
+        if answer != "yes":
             sys.exit("Cancelled. Run again without --claude/--codex for the free checks only.")
 
     work = Path(tempfile.mkdtemp(prefix="sys42 verify "))
@@ -451,11 +484,14 @@ def main():
             print(f"  {status}: {name} {detail}")
         report = work / "report.txt"
         report.write_text("\n".join(f"{s}\t{n}\t{d}" for s, n, d in RESULTS), encoding="utf-8")
+        code = 1 if failed else 3 if unclear else 0
+        if code == 3:
+            print("Exit code 3: a requested agent session did not complete, so it is not verified.")
         if failed or unclear or args.keep:
             print(f"Working folder kept: {work}")
         else:
             remove_tree(work)
-    sys.exit(1 if failed else 0)
+    sys.exit(code)
 
 
 if __name__ == "__main__":
