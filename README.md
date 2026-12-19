@@ -21,7 +21,7 @@ plain Markdown, and `./sys42/dashboard.sh` shows it to readers without Obsidian.
 
 ## Quick start
 
-1. Run `./sys42/dashboard.sh` to start the live dashboard (Docker) at
+1. Run `./sys42/dashboard.sh` to start the live dashboard (Docker or Podman) at
    `http://localhost:8080` — a browsable view of the wiki, useful even while it's
    still empty. It runs the release that `dashboard_version:` in
    `sys42/sys42.yaml` names. `./sys42/dashboard.sh update` names the newest.

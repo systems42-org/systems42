@@ -55,7 +55,7 @@ Open `sys42/spec/index.md` for the catalog, or use the **graph view** to see how
 connects. Follow the links. If something's off, just tell the agent. Prefer a browser
 to Obsidian? Run `./sys42/dashboard.sh` for a live, read-only view of the wiki —
 handy for a quick check or for showing someone else without installing anything.
-(That path needs Docker. Without Docker, run `./sys42/dashboard.sh uv`: it needs
+(That path needs Docker or Podman. Without either, run `./sys42/dashboard.sh uv`: it needs
 only [uv](https://docs.astral.sh/uv/), which fetches Python itself. Both run the
 dashboard release that `dashboard_version:` in `sys42/sys42.yaml` names;
 `./sys42/dashboard.sh update` names the newest.) In the dashboard, <kbd>⌘K</kbd>
@@ -133,7 +133,7 @@ Ask for what you need, e.g.:
 │   │                     scripts, this guide; replaced as a whole on every sync
 │   ├── custom/         ← your own stereotypes, templates and conventions; never synced
 │   ├── sys42.yaml      ← project identity (system name, tagline, language, dashboard release)
-│   └── dashboard.sh    ← starts the live, browsable dashboard release (Docker)
+│   └── dashboard.sh    ← starts the live, browsable dashboard release (Docker or Podman)
 ├── .agents/skills/     ← the AI skills, one per loop: sys42-capture, sys42-inspect,
 │                         sys42-resolve, … (hidden in Obsidian)
 ├── .claude/skills/     ← generated copies of the same skills, for Claude Code

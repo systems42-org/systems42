@@ -17,7 +17,7 @@ UV ?= $(if $(shell command -v uv 2>/dev/null),uv run --no-project --python 3.12 
 .PHONY: help dashboard down new sync harvest test lint
 
 help:
-	@echo "make dashboard start the dashboard release this wiki names (Docker), opens your browser"
+	@echo "make dashboard start the dashboard release this wiki names (Docker or Podman), opens your browser"
 	@echo "make down     stop the dashboard that 'make dashboard' started"
 	@echo "make new TARGET=../foo NAME=\"Foo Shop\" [TAGLINE=\"...\"] [LANGUAGE=de]"
 	@echo "              create a fresh wiki beside this one: method files, no content"
