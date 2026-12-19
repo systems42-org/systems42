@@ -38,6 +38,8 @@ every capture (the `sys42-capture` skill, step 7).
 - [DT-035](wiki/domain-terms/DT-035-page-template.md) — Page template: the skeleton of a new page for one type or stereotype in one language. `agreed: false`.
 - [DT-036](wiki/domain-terms/DT-036-project-convention.md) — Project convention: a project's own rule in its conventions file, adds to the schema. `agreed: false`.
 - [DT-037](wiki/domain-terms/DT-037-home-repository.md) — Home repository: the one repository that holds a system's living spec, may hold code too; distinct from code repositories. `agreed: false`.
+- [DT-038](wiki/domain-terms/DT-038-inbox.md) — Inbox: the folder in which a human puts a source that awaits Capture; alias `raw`. `agreed: false`.
+- [DT-039](wiki/domain-terms/DT-039-archive.md) — Archive: the folder that keeps the originals of captured sources and their source records. `agreed: false`.
 
 ## Goals
 
@@ -171,6 +173,7 @@ every capture (the `sys42-capture` skill, step 7).
 
 - [RDM-001](wiki/roadmap/RDM-001-first-starter-kit-release.md) — First Starter Kit release: four installation routes and tested dashboard startup.
 - [RDM-002](wiki/roadmap/RDM-002-starter-kit-update.md) — Starter Kit update: follow-on deliverable with no release assignment yet.
+- [RDM-003](wiki/roadmap/RDM-003-inbox-and-archive-layout.md) — Inbox and archive layout: metamodel 0.9 with one migration step; comes before RDM-001.
 
 ## Building blocks
 
@@ -233,6 +236,7 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [DR-049](wiki/decisions/DR-049-systems42-lives-in-one-visible-sys42-folder-with-method-spec.md) — One visible `sys42/` folder with `method/`, `spec/` and `custom/`; captured sources in `raw/captured/`; amends DR-037, DR-028, DR-008 and DR-031. accepted.
 - [DR-050](wiki/decisions/DR-050-build-one-manifest-backed-starter-kit-per-release.md) — One manifest-backed Starter Kit per release, including the tested dashboard pin. Draft.
 - [DR-053](wiki/decisions/DR-053-ship-project-changing-metamodel-changes-as-frozen-migration.md) — Project-changing metamodel changes ship as frozen migration steps per metamodel version, run in order by `update`. Draft.
+- [DR-054](wiki/decisions/DR-054-the-inbox-holds-pending-sources-the-archive-holds-captured-o.md) — `inbox/` replaces `raw/`; captured originals and source records move to `archive/`; amends DR-006, DR-008, DR-049 and DR-024. Draft.
 
 ## Issues
 
@@ -292,3 +296,4 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [SRC-054](raw/sources/SRC-054-recovery-report-capture-at-1315203.md) — Recovery report for Capture at 1315203. Origin: `raw/captured/recovery-systems42-1315203.md`.
 - [SRC-055](raw/sources/SRC-055-starter-kit-releases-installation-and-platform-support.md) — Starter Kit releases, installation, and platform support. Origin: `raw/captured/delivery-releases-with-a-manifest.md`.
 - [SRC-056](raw/sources/SRC-056-frozen-migration-steps-per-metamodel-version.md) — Frozen migration steps per metamodel version. Origin: `raw/captured/migrations-per-version.md`.
+- [SRC-057](raw/sources/SRC-057-cohesion-issue-with-two-directories-captured-and-sources.md) — Cohesion issue with two directories (captured and sources), GitHub issue #213 with comments. Origin: `raw/captured/cohesion-issue-with-two-directories-captured-and-sources.md`.

@@ -4,7 +4,7 @@ type: domain-term
 title: Capture
 status: draft
 created: 2026-10-06
-updated: 2026-12-11
+updated: 2026-12-19
 sources:
 - '[[raw/sources/SRC-005-capture-loop-definition]]'
 - '[[SRC-048-a-loop-s-procedure-belongs-in-its-skill]]'
@@ -15,6 +15,8 @@ related:
 - '[[ISS-008-clarify-loop-is-referenced-but-undefined]]'
 - '[[DT-025-recover-loop]]'
 - '[[FR-043-capture-a-source]]'
+- '[[DT-038-inbox]]'
+- '[[DT-039-archive]]'
 tags:
 - domain-term
 aliases:

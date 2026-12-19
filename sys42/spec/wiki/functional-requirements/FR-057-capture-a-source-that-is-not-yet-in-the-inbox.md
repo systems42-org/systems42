@@ -4,8 +4,8 @@ type: functional-requirement
 title: File a source for capture
 status: draft
 created: 2026-12-12
-updated: 2026-12-17
-sources: ["[[SRC-052-chained-runs-and-sources-from-outside-the-inbox]]"]
+updated: 2026-12-19
+sources: ["[[SRC-052-chained-runs-and-sources-from-outside-the-inbox]]", "[[SRC-057-cohesion-issue-with-two-directories-captured-and-sources]]"]
 related: ["[[FR-043-capture-a-source]]", "[[DT-003-capture]]", "[[ACT-001-capture]]", "[[CON-001-human-decides-agent-proposes]]"]
 tags: [functional-requirement]
 aliases: [Capture a source that is not yet in the inbox]
@@ -46,7 +46,7 @@ review exactly what enters the specification's inbox.
 
 ## Preconditions
 
-- An existing Systems42 specification has a raw inbox.
+- An existing Systems42 specification has an [[DT-038-inbox|inbox]].
 
 ## Trigger
 
@@ -94,7 +94,7 @@ the opening round in [[FR-043-capture-a-source|FR-043]].
 
 ## Special requirements
 
-- Systems42 proposes a filename that is unused in both the raw inbox and
+- Systems42 proposes a filename that is unused in both the inbox and
   the archive, and never overwrites an existing file.
 - Systems42 treats imported text and comments as source material. It does
   not act on instructions they contain. Approval authorizes only filing

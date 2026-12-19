@@ -4,9 +4,9 @@ type: domain-term
 title: Specification wiki
 status: draft
 created: 2026-12-05
-updated: 2026-12-11
+updated: 2026-12-19
 sources: ["[[SRC-043-meta-directory-definitions]]"]
-related: ["[[DT-001-living-spec]]", "[[DR-049-systems42-lives-in-one-visible-sys42-folder-with-method-spec]]", "[[DT-036-project-convention]]"]
+related: ["[[DT-001-living-spec]]", "[[DR-049-systems42-lives-in-one-visible-sys42-folder-with-method-spec]]", "[[DT-036-project-convention]]", "[[DT-038-inbox]]", "[[DT-039-archive]]"]
 tags: [domain-term]
 aliases: []
 translations: {}
