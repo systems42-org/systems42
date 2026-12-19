@@ -49,9 +49,7 @@ Chosen option: **1**, because the metamodel is what a project-changing change al
 
 - Every change that has to rebuild project files raises the metamodel version, also when it only moves a type's folder (`folder:` on the type).
 - A step is one file, `sys42/method/migrations/<from>-to-<to>.py`, owned by Systems42 and shipped in the kit. After its release it is frozen: never changed, and it imports nothing from `sys42/method/scripts/`, only the Python standard library.
-- `update` reads the installed and the target metamodel version and runs every step between them in order, taking the steps from the target kit. The chain starts at 0.8 and serves projects with an installed manifest.
-- `update` first plans the update of the Systems42 files and stops on any conflict before a step runs. Steps need a clean working tree. A step commits its moves, then its rewrites. The update of the Systems42 files that follows stays uncommitted for review.
-- A step never asks a question. What needs judgement stays unchanged and is listed in the output and in the step's commit message. A step that cannot proceed stops, and `update` resets the project to the commit it started from.
+- `update` runs every step between the installed and the target metamodel version in order, from the target kit, before it updates the Systems42 files. [[FR-066-migrate-project-files-when-the-metamodel-changes|FR-066]] specifies the observable behavior: clean working tree, commits, rollback, and what is left to a human. The chain starts at 0.8 and serves projects with an installed manifest.
 
 ### Consequences
 

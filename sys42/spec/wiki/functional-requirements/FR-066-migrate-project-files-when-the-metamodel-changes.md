@@ -32,10 +32,11 @@ As a [[STK-005-development-teams|development team]] I want **`update` to migrate
 
 - **Given** an installed kit whose metamodel version is older than the target release's, **when** I run `update`, **then** it runs every migration step between the two versions in order, taking the steps from the target kit, before it updates the Systems42 files ([[DR-053-ship-project-changing-metamodel-changes-as-frozen-migration|DR-053]]).
 - **Given** pending migration steps and a working tree with uncommitted or untracked changes, **when** I run `update`, **then** it stops before changing anything and says to commit or stash first.
-- **Given** a step that moves files, **when** it runs, **then** it commits the moves before it rewrites any file, so Git keeps each file's history; a step's rewrites become a second commit. The following update of the Systems42 files stays uncommitted for review.
+- **Given** a migration step, **when** it runs, **then** its changes are committed, the moves of files in a commit of their own before any rewrite, so Git keeps each file's history. The following update of the Systems42 files stays uncommitted for review.
 - **Given** a conflict in the planned update of the Systems42 files, **when** I run `update`, **then** it stops before any migration step runs.
-- **Given** a step that fails or cannot proceed without a human decision, **when** I run `update`, **then** it resets the project to the commit it started from, removes the files the steps created, and names the step and the reason.
-- **Given** a step that meets something needing judgement, **when** it runs, **then** it leaves that file unchanged and lists it in `update`'s output and in the step's commit message.
+- **Given** a step that fails, or that cannot run at all without a human decision, **when** I run `update`, **then** it resets the project to the commit it started from, removes the files the steps created, and names the step and the reason.
+- **Given** a step that meets a file needing judgement but can run without it, **when** it runs, **then** it leaves that file unchanged and lists it in `update`'s output and in the step's commit message.
+- A migration step never prompts for input, so `update` also runs headless.
 - Each release that ships a migration step verifies it on a project installed from the preceding release.
 
 ## Hierarchy
