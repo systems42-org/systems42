@@ -4,7 +4,7 @@ type: functional-requirement
 title: Recover requirements and architecture from existing code
 status: draft
 created: 2026-11-21
-updated: 2026-12-04
+updated: 2026-12-19
 sources: ["[[SRC-037-recover-loop-definition]]"]
 related: ["[[DT-025-recover-loop]]", "[[DT-026-abstraction]]", "[[ACT-005-recover]]", "[[FR-029-implement-requirements]]", "[[CON-001-human-decides-agent-proposes]]", "[[STK-002-requirements-engineers]]", "[[STK-004-software-system-architects]]", "[[FR-038-answer-recovery-gaps-in-a-closing-round]]", "[[FR-036-recover-a-scope-into-a-recovery-report]]"]
 tags: [functional-requirement]
@@ -44,7 +44,7 @@ A run is worth it when, judged by the human after the closing round:
 
 Agreement alone is not a measure: a run the human only nods through may simply be a good run, but it is a warning sign. The questions should make the human think. Baseline and target are not yet set.
 
-**Scope.** in: one human-named scope per run; top-down recovery to level 1 (context, external interfaces, constraints, level-1 building blocks, features); one level deeper for a named feature or block; evidence labels; at least one observed check per constraint touched; resolving requirement IDs cited in code; a closing round whose answers go into the report; the report in the `raw/` inbox. · out: writing wiki pages directly; deriving goals, stakeholders or decision records; stories for a whole scope; setting delivery status (that is [[FR-029-implement-requirements|Implement]]); a repeated Inspect check of IDs cited in code.
+**Scope.** in: one human-named scope per run; top-down recovery to level 1 (context, external interfaces, constraints, level-1 building blocks, features); one level deeper for a named feature or block; evidence labels; at least one observed check per constraint touched; resolving requirement IDs cited in code; a closing round whose answers go into the report; the report in the inbox. · out: writing wiki pages directly; deriving goals, stakeholders or decision records; stories for a whole scope; setting delivery status (that is [[FR-029-implement-requirements|Implement]]); a repeated Inspect check of IDs cited in code.
 
 ## Hierarchy
 

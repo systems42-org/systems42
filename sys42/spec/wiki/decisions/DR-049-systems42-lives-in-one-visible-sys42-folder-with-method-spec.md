@@ -4,7 +4,7 @@ type: decision-record
 title: Systems42 lives in one visible sys42 folder with method, spec and custom
 status: accepted
 created: 2026-12-11
-updated: 2026-12-12
+updated: 2026-12-19
 sources: ["[[SRC-049-how-systems42-is-delivered-installed-into-a-repository]]", "[[SRC-043-meta-directory-definitions]]"]
 related: ["[[DT-029-specification-wiki]]", "[[DR-047-systems42-installs-into-a-repository]]", "[[DR-048-one-living-spec-per-system-in-a-home-repository]]", "[[FR-052-install-systems42-into-an-existing-repository-without-changi]]", "[[FR-046-apply-project-specific-conventions]]"]
 tags: [decision-record]
@@ -24,6 +24,10 @@ superseded-by: []
 > The references to skill symlinks below describe the original layout. See [[DR-037-agents-md-and-agents-skills-as-canonical-locations#Amendment (2026-12-18, generated Claude Code skills)|DR-037]] for the planned switch to generated files.
 
 > follows [[MADR]]
+
+> Amended by [[DR-054-the-inbox-holds-pending-sources-the-archive-holds-captured-o|DR-054]]
+> (2026-12-19): `spec/` holds `inbox/`,
+> `archive/` and `wiki/`.
 
 ## Context and Problem Statement
 

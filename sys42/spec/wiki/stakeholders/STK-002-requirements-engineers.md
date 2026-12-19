@@ -4,7 +4,7 @@ type: stakeholder
 title: Requirements Engineers
 status: draft
 created: 2026-10-06
-updated: 2026-12-08
+updated: 2026-12-19
 sources: ["[[SRC-001-stakeholder-initial-version]]", "[[SRC-048-a-loop-s-procedure-belongs-in-its-skill]]"]
 related: ["[[GOAL-001-systems42-vision]]", "[[DT-001-living-spec]]", "[[FR-038-answer-recovery-gaps-in-a-closing-round]]", "[[FR-035-recover-requirements-and-architecture-from-existing-code]]", "[[FR-036-recover-a-scope-into-a-recovery-report]]"]
 tags: [stakeholder]
@@ -12,7 +12,7 @@ aliases: []
 role: Requirements Engineer
 influence: high
 interest: high
-provides: ["curation decisions on raw/ sources", "answers in Capture's opening and closing rounds"]
+provides: ["curation decisions on inbox sources", "answers in Capture's opening and closing rounds"]
 receives: ["the full wiki/ — every typed page, Issues, decision records"]
 nature: person
 context-role:
@@ -21,7 +21,7 @@ context-role:
 # Requirements Engineers
 
 **Snapshot.** The primary hands-on operator of a Systems42 vault: curates
-`raw/`, decides what's in scope, answers the AI's questions, and owns the final
+the inbox, decides what's in scope, answers the AI's questions, and owns the final
 call on every contradiction. In this vault's own terms (`AGENTS.md`), this is
 the "human" who curates while the agent writes.
 

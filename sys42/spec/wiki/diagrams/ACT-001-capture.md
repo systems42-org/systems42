@@ -4,7 +4,7 @@ type: diagram
 title: Capture raw input into the spec
 status: draft
 created: 2026-10-06
-updated: 2026-12-16
+updated: 2026-12-19
 sources: ["[[SRC-005-capture-loop-definition]]", "[[SRC-013-implement-loop-definition]]", "[[SRC-052-chained-runs-and-sources-from-outside-the-inbox]]", "[[SRC-054-recovery-report-capture-at-1315203]]"]
 related: ["[[DT-003-capture]]", "[[ACT-002-inspect]]", "[[DT-020-resolve]]", "[[ACT-003-resolve]]", "[[ISS-008-clarify-loop-is-referenced-but-undefined]]", "[[FR-029-implement-requirements]]", "[[FR-033-warn-on-changes-to-delivered-requirements]]", "[[ACT-005-recover]]", "[[FR-038-answer-recovery-gaps-in-a-closing-round]]", "[[FR-043-capture-a-source]]", "[[FR-057-capture-a-source-that-is-not-yet-in-the-inbox]]"]
 tags: [diagram]
@@ -61,7 +61,7 @@ stop
 
 **Outcome.** The spec sections touched by the input are updated and cross-linked. Every piece of input that could not be placed exists as a question or Issue for a human.
 
-**Related.** [[DT-003-capture]], [[ACT-002-inspect]] (the loop that checks what Capture filed), and [[FR-033-warn-on-changes-to-delivered-requirements]]. The wiki's own instance of this loop is the `sys42-capture` skill ([[BB-006-loop-skills]]). The input kinds are listed in the not-yet-captured source "Additional Requirements" (`raw/` inbox).
+**Related.** [[DT-003-capture]], [[ACT-002-inspect]] (the loop that checks what Capture filed), and [[FR-033-warn-on-changes-to-delivered-requirements]]. The wiki's own instance of this loop is the `sys42-capture` skill ([[BB-006-loop-skills]]). The input kinds are listed in the not-yet-captured source "Additional Requirements" (inbox).
 
 > [!assumption]
 > The actors are a generic "Human" and "the AI"; the source does not say which stakeholder roles may trigger a capture.

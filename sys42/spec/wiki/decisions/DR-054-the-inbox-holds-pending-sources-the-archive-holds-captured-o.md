@@ -2,7 +2,7 @@
 id: DR-054
 type: decision-record
 title: The inbox holds pending sources, the archive holds captured originals and source records
-status: draft
+status: accepted
 created: 2026-12-19
 updated: 2026-12-19
 sources: ["[[SRC-057-cohesion-issue-with-two-directories-captured-and-sources]]"]

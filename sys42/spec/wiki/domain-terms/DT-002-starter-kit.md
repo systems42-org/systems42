@@ -4,7 +4,7 @@ type: domain-term
 title: Starter Kit
 status: draft
 created: 2026-10-06
-updated: 2026-12-18
+updated: 2026-12-19
 sources:
 - "[[SRC-055-starter-kit-releases-installation-and-platform-support]]"
 - '[[SRC-004-additional-requirements]]'
@@ -29,7 +29,7 @@ stereotype: null
 # Starter Kit
 
 **Definition.** The open-source deliverable that packages the Systems42 method
-into a ready-to-use vault: a Karpathy-pattern wiki (`raw/` + `wiki/` + schema)
+into a ready-to-use vault: a Karpathy-pattern wiki (inbox and archive + `wiki/` + schema)
 plus a compatible dashboard release. GitHub Releases distributes the versioned ZIP, installer, and setup skill. See [[FR-050-install-systems42-into-a-repository]] for the installation routes.
 
 **In context.** One of the in-scope deliverables on
