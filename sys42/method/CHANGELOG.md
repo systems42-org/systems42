@@ -28,6 +28,11 @@ Unreleased changes sit at the top until the next Starter Kit release.
   failed update.
 
 ### Changed
+- **The method is under CC BY 4.0 instead of CC BY-SA 4.0.** You may publish a
+  changed version under a licence of your choice, as long as you give credit.
+  Material adapted from req42 and arc42 stays CC BY-SA 4.0; `LICENSE` and
+  `ABOUT-SYSTEMS42.md` name the files. What you create with Systems42,
+  including templates you fill in, belongs to you. Scripts stay MIT.
 - **`SHA256SUMS` lists the setup skill too.** A release's checksum file now
   covers `sys42-install.zip` next to `install.py` and the Starter Kit ZIP, so
   all three downloads can be checked.

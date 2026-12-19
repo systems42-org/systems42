@@ -1,7 +1,7 @@
 Copyright (c) 2026 systems42 contributors
 
 This repository holds the Systems42 method and its own requirements wiki.
-It is licensed in two parts.
+It is licensed in parts.
 
 Code, under the MIT License (LICENSE-MIT):
 - sys42/method/scripts/
@@ -9,13 +9,17 @@ Code, under the MIT License (LICENSE-MIT):
 - sys42/dashboard.sh
 - maintainer/ and the Makefile
 
-Everything else, under the Creative Commons Attribution-ShareAlike 4.0
-International License (LICENSE-CC-BY-SA-4.0,
-https://creativecommons.org/licenses/by-sa/4.0/). That covers the method
+Everything else, under the Creative Commons Attribution 4.0 International
+License (LICENSE-CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/). That covers the method
 (AGENTS.md, CLAUDE.md, sys42/method/ apart from the scripts, .agents/,
 sys42/custom/), this repository's own wiki (sys42/spec/) and the brand files
-(sys42/method/brand/). Systems42 builds on req42 and arc42, which are CC BY-SA 4.0 as well,
-and the ShareAlike clause applies to content derived from them.
+(sys42/method/brand/).
+
+Exception: material adapted from req42 and arc42 stays under their licence, the
+Creative Commons Attribution-ShareAlike 4.0 International License
+(LICENSE-CC-BY-SA-4.0, https://creativecommons.org/licenses/by-sa/4.0/). That is:
+- sys42/method/anchors/req42.md and sys42/method/anchors/arc42.md
+- sys42/method/metamodel/frameworks/
 
 Third-party files keep their own licences:
 - sys42/.obsidian/plugins/terminal/ is the Obsidian Terminal plugin by polyipseity
@@ -24,3 +28,6 @@ Third-party files keep their own licences:
 
 A wiki created from Systems42 carries ABOUT-SYSTEMS42.md, which names the
 method's licence. The wiki's own requirements belong to that project.
+
+Your content is yours. What you create with Systems42, including templates you
+fill in, belongs to you. These licences put no conditions on it.
