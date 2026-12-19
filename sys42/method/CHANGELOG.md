@@ -12,6 +12,15 @@ Unreleased changes sit at the top until the next Starter Kit release.
 
 ## [Unreleased]
 
+### Added
+- **`install.py update` moves an installed kit to another release** (FR-064).
+  It uses the installed manifest as its baseline, replaces Systems42 files you
+  have not edited, adds new ones and removes retired ones, and never touches
+  your spec, `sys42/custom/` or project settings. If an edited file is also
+  changed by the release, it lists every conflict and writes nothing. A
+  dashboard version you set yourself is kept unless you add
+  `--reset-dashboard`.
+
 ### Changed
 - **`SHA256SUMS` lists the setup skill too.** A release's checksum file now
   covers `sys42-install.zip` next to `install.py` and the Starter Kit ZIP, so
@@ -20,8 +29,8 @@ Unreleased changes sit at the top until the next Starter Kit release.
   every route (`--zip` and `--release` too, not only `--source`), and a target
   that is not a Git repository says to run `git init` or add `--init` instead
   of showing a raw `git rev-parse` error. The Getting Started guide now says
-  that the installer installs but does not update, so a second run after
-  Bootstrap stops with `Installation conflict: sys42/sys42.yaml`.
+  that `install` only installs, so a second `install` after Bootstrap stops
+  with `Installation conflict: sys42/sys42.yaml`; use `update` instead.
 - **A `related:` link may be one-sided.** Inspect no longer adds the missing
   back-link, and the metamodel rule `related-reciprocal` is gone. Only pages
   about the same concept, such as a domain term and the building block of the

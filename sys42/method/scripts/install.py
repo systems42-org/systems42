@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a Starter Kit ZIP or install it into a Git repository (Python 3.12+)."""
+"""Build a Starter Kit ZIP, install it into a Git repository, or update an installed kit (Python 3.12+)."""
 from __future__ import annotations
 
 import argparse
@@ -98,13 +98,17 @@ def owner(name):
     raise ValueError(f"Unexpected Starter Kit path: {name}")
 
 
-def check_name(name):
+def check_path(name):
     p = PurePosixPath(name)
     if (p.is_absolute() or p.as_posix() != name or ".." in p.parts
             or any(re.search(r'[\\:*?"<>|\x00-\x1f]', part) or part.endswith((" ", "."))
                    or re.fullmatch(r"(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?", part)
                    for part in p.parts)):
         raise ValueError(f"Invalid Starter Kit path: {name!r}")
+
+
+def check_name(name):
+    check_path(name)
     if name != MANIFEST:
         owner(name)
 
@@ -217,6 +221,17 @@ def read_kit(data, version=None):
         return files
 
 
+def git_root(root):
+    try:
+        top = Path(os.fsdecode(git(root, "rev-parse", "--show-toplevel")).strip()).resolve()
+    except (OSError, subprocess.CalledProcessError):
+        raise ValueError(
+            f"{root} is not a Git repository. Run git init there, or add --init "
+            "for a new or empty directory.") from None
+    if top != root:
+        raise ValueError("Install into the root of a Git repository")
+
+
 def check_install_target(target):
     """Refuse a likely prefix of a sibling path split at whitespace."""
     if not target.name or not target.parent.is_dir():
@@ -281,14 +296,7 @@ def install(root, files, initialize):
         if root.exists() and any(root.iterdir()):
             raise ValueError("--init requires a new or empty directory")
     else:
-        try:
-            top = Path(os.fsdecode(git(root, "rev-parse", "--show-toplevel")).strip()).resolve()
-        except (OSError, subprocess.CalledProcessError):
-            raise ValueError(
-                f"{root} is not a Git repository. Run git init there, or add --init "
-                "for a new or empty directory.") from None
-        if top != root:
-            raise ValueError("Install into the root of a Git repository")
+        git_root(root)
     writes, rewrite, needs_claude_import = plan_install(root, files)
     created, folders = [], []
     try:
@@ -333,6 +341,311 @@ def install(root, files, initialize):
     return needs_claude_import
 
 
+# --- update -----------------------------------------------------------------
+#
+# A three-way comparison per path: base (the installed manifest), local (the
+# working tree) and target (the selected kit). Absence is a state of its own.
+# The update plans everything first and writes nothing if anything conflicts.
+
+OWNERS = ("systems42", "project", "shared")
+VERSION_LINE = re.compile(rb'^dashboard_version:[ \t]*"?([0-9][0-9A-Za-z.+-]*)"?', re.M)
+WINDOWS = os.name == "nt"
+
+
+class UpdateStopped(ValueError):
+    """The update cannot go ahead; nothing was written."""
+
+    def __init__(self, problems):
+        self.problems = problems
+        super().__init__("Update stopped; nothing was changed:\n" + "\n".join(f"  {p}" for p in problems)
+                         + "\nResolve these, commit or stash your edits, and run update again.")
+
+
+def is_text(data):
+    if b"\0" in data:
+        return False
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
+def executable(mode):
+    return bool(mode & 0o100)
+
+
+def matches(local, entry):
+    """True if a local state (bytes, mode) or None equals a manifest entry or None."""
+    if local is None or entry is None:
+        return local is None and entry is None
+    data, mode = local
+    if sha(data) != entry["sha256"] and not (
+            is_text(data) and b"\r\n" in data and sha(data.replace(b"\r\n", b"\n")) == entry["sha256"]):
+        return False
+    return WINDOWS or executable(mode) == executable(entry["mode"])
+
+
+def same_entry(a, b):
+    if a is None or b is None:
+        return a is None and b is None
+    return a["sha256"] == b["sha256"] and executable(a["mode"]) == executable(b["mode"])
+
+
+def check_local_path(root, name):
+    """Return a problem if a path or one of its parents is linked or not what it should be."""
+    path = root / name
+    for parent in path.parents:
+        if parent == root:
+            break
+        if is_link(parent) or (parent.exists() and not parent.is_dir()):
+            return f"linked or blocked path: {parent.relative_to(root).as_posix()}"
+    if is_link(path) or (path.exists() and not path.is_file()):
+        return f"linked or blocked path: {name}"
+    return None
+
+
+def read_state(path):
+    if is_link(path) or not path.exists():
+        return None
+    return path.read_bytes(), stat.S_IMODE(path.stat().st_mode)
+
+
+def validate_installed(manifest):
+    """Check the installed baseline as strictly as a downloaded kit's manifest."""
+    if not isinstance(manifest, dict) or manifest.get("format") != 1:
+        raise ValueError("unsupported manifest format")
+    if not isinstance(manifest.get("release"), str) or not isinstance(manifest.get("files"), dict):
+        raise ValueError("missing release or files")
+    dashboard = manifest.get("dashboard")
+    if not isinstance(dashboard, dict) or not isinstance(dashboard.get("version"), str):
+        raise ValueError("missing dashboard pin")
+    folded = {}
+    for name, entry in manifest["files"].items():
+        check_path(name)
+        if name == MANIFEST:
+            raise ValueError("the manifest lists itself")
+        if name.casefold() in folded:
+            raise ValueError(f"case-conflicting paths: {folded[name.casefold()]}, {name}")
+        folded[name.casefold()] = name
+        if (not isinstance(entry, dict) or entry.get("owner") not in OWNERS
+                or (entry["owner"] == "shared") != (name == AGENTS)
+                or not re.fullmatch(r"[0-9a-f]{64}", str(entry.get("sha256")))
+                or entry.get("mode") not in (0o644, 0o755)):
+            raise ValueError(f"invalid entry for {name}")
+
+
+def read_installed(root):
+    problem = check_local_path(root, MANIFEST)
+    if problem:
+        raise UpdateStopped([problem])
+    path = root / MANIFEST
+    if not path.is_file():
+        raise ValueError(f"No installed Starter Kit in {root}: {MANIFEST} is missing. Use install first.")
+    data = path.read_bytes()
+    try:
+        manifest = json.loads(data)
+        validate_installed(manifest)
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise UpdateStopped([f"invalid installed manifest {MANIFEST}: {exc}"]) from None
+    return manifest, data
+
+
+def eol_of(data):
+    return b"\r\n" if b"\r\n" in data else b"\n"
+
+
+def plan_update(root, files, reset_dashboard=False):
+    """Return (actions, notes, base, target). Raise UpdateStopped on any conflict."""
+    base, base_data = read_installed(root)
+    target_data = files[MANIFEST][0]
+    target = json.loads(target_data)
+    old, new = base["files"], target["files"]
+    problems, actions, notes = [], [], []
+
+    for name in sorted(set(old) & set(new)):
+        if old[name]["owner"] != new[name]["owner"]:
+            problems.append(f"unsupported ownership change: {name} "
+                            f"({old[name]['owner']} -> {new[name]['owner']})")
+    folded = {}
+    for name in sorted(set(old) | set(new)):
+        other = folded.setdefault(name.casefold(), name)
+        if other != name:
+            problems.append(f"case-only rename between releases: {other} / {name}")
+
+    def state(name):
+        problem = check_local_path(root, name)
+        if problem:
+            problems.append(problem)
+            return False
+        return read_state(root / name)
+
+    # Files owned by Systems42: the three-way rules.
+    for name in sorted(set(old) | set(new)):
+        b, t = old.get(name), new.get(name)
+        if (b or t)["owner"] != "systems42":
+            continue
+        local = state(name)
+        if local is False:
+            continue
+        if matches(local, t):
+            continue
+        if matches(local, b):
+            if t is None:
+                actions.append(("delete", name, local, None))
+            else:
+                actions.append(("write", name, local, files[name]))
+        elif same_entry(b, t):
+            continue  # a local edit the release leaves alone
+        elif local is None:
+            problems.append(f"conflict: {name} (missing locally, changed in the release)")
+        elif b is None:
+            problems.append(f"conflict: {name} (exists locally, new in the release)")
+        elif t is None:
+            problems.append(f"conflict: {name} (edited locally, removed in the release)")
+        else:
+            problems.append(f"conflict: {name} (edited locally, changed in the release)")
+
+    # Project files: only new ones are created; nothing is changed or removed.
+    for name in sorted(n for n, e in new.items() if e["owner"] == "project"):
+        if name in old:
+            continue
+        local = state(name)
+        if local is None:
+            actions.append(("write", name, None, files[name]))
+
+    # AGENTS.md: only the managed block, compared with LF line endings.
+    local = state(AGENTS) if AGENTS in new else False
+    if local is not False:
+        b, t = old.get(AGENTS), new[AGENTS]
+        block = current = None
+        try:
+            block = None if local is None else managed_block(local[0])
+        except ValueError as exc:
+            problems.append(f"{AGENTS}: {exc}")
+            local = False
+        if block is not None:
+            current = (block.replace(b"\r\n", b"\n"), 0o644)
+        if local is False or matches(current, t):
+            pass
+        elif current is not None and matches(current, b):
+            new_block = files[AGENTS][0].replace(b"\n", eol_of(local[0]))
+            actions.append(("write", AGENTS, local, (local[0].replace(block, new_block, 1), local[1])))
+        elif same_entry(b, t):
+            pass  # a local edit, or a removed block, the release leaves alone
+        elif local is None:
+            problems.append(f"conflict: {AGENTS} (missing locally, Systems42 block changed in the release)")
+        elif current is None:
+            problems.append(f"conflict: {AGENTS} (no Systems42 block, block changed in the release)")
+        else:
+            problems.append(f"conflict: {AGENTS} (Systems42 block edited locally, changed in the release)")
+
+    # dashboard_version: kept when overridden, unless the human resets it.
+    config = "sys42/sys42.yaml"
+    installed_pin, target_pin = base["dashboard"]["version"], target["dashboard"]["version"]
+    local = state(config)
+    if local is not False:
+        match = VERSION_LINE.search(local[0]) if local else None
+        value = match[1].decode() if match else None
+        if value is None:
+            notes.append(f"{config} has no readable dashboard_version; set it to \"{target_pin}\" yourself.")
+        elif value != target_pin:
+            if value == installed_pin or reset_dashboard:
+                after = local[0][:match.start(1)] + target_pin.encode() + local[0][match.end(1):]
+                actions.append(("write", config, local, (after, local[1])))
+                notes.append(f"dashboard_version: {value} -> {target_pin}")
+            else:
+                notes.append(f"Kept your dashboard_version {value}; this release was tested with "
+                             f"{target_pin}. Run update with --reset-dashboard to switch.")
+
+    if problems:
+        raise UpdateStopped(problems)
+    manifest_local = read_state(root / MANIFEST)
+    if actions or manifest_local[0] != target_data:
+        actions.append(("write", MANIFEST, manifest_local, (target_data, 0o644)))
+    return actions, notes, base, target
+
+
+class RollbackIncomplete(ValueError):
+    pass
+
+
+def apply_update(root, actions):
+    """Apply planned actions as one transaction; undo them on failure."""
+    done, folders = [], []
+    try:
+        for kind, name, before, after in actions:
+            path = root / name
+            problem = check_local_path(root, name)
+            if problem or read_state(path) != before:
+                raise ValueError(f"{name} changed during the update")
+            if kind == "delete":
+                path.unlink()
+            elif before is None:
+                missing = [f for f in path.parents if f != root and not f.exists() and root in f.parents]
+                for folder in reversed(missing):
+                    folder.mkdir()
+                    folders.append(folder)
+                with path.open("xb") as out:
+                    out.write(after[0])
+                path.chmod(after[1])
+            else:
+                with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
+                    temp = Path(out.name)
+                try:
+                    temp.write_bytes(after[0])
+                    temp.chmod(after[1])
+                    temp.replace(path)
+                finally:
+                    temp.unlink(missing_ok=True)
+            done.append((path, before, read_state(path)))
+    except (OSError, ValueError) as exc:
+        left = []
+        for path, before, written in reversed(done):
+            try:
+                if read_state(path) != written:
+                    left.append(path.relative_to(root).as_posix())
+                elif before is None:
+                    path.unlink()
+                else:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(before[0])
+                    path.chmod(before[1])
+            except OSError:
+                left.append(path.relative_to(root).as_posix())
+        for folder in reversed(folders):
+            try:
+                folder.rmdir()
+            except OSError:
+                pass
+        if left:
+            raise RollbackIncomplete(
+                f"Update failed ({exc}). Rollback incomplete: these files changed during the update "
+                "and were left as they are: " + ", ".join(left)) from exc
+        raise
+    for kind, name, _, _ in actions:
+        if kind == "delete":
+            for folder in (root / name).parents:
+                if folder == root or any(folder.iterdir()):
+                    break
+                folder.rmdir()
+
+
+def update(root, files, reset_dashboard=False):
+    git_root(root)
+    actions, notes, base, target = plan_update(root, files, reset_dashboard)
+    if not actions:
+        return f"Systems42 {target['release']} is already installed; nothing to update.", notes
+    apply_update(root, actions)
+    counts = {"replaced": 0, "added": 0, "removed": 0}
+    for kind, name, before, _ in actions:
+        if name == MANIFEST:
+            continue
+        counts["removed" if kind == "delete" else "added" if before is None else "replaced"] += 1
+    summary = ", ".join(f"{n} {k}" for k, n in counts.items())
+    return f"Updated Systems42 from {base['release']} to {target['release']}: {summary}.", notes
+
+
 def assemble(root, output, tag):
     output.mkdir(parents=True, exist_ok=True)
     files = checkout_payload(root, tag)
@@ -368,6 +681,14 @@ def main():
     choice.add_argument("--zip", type=Path, help="use a local Starter Kit ZIP")
     choice.add_argument("--release", help="download a release tag (default: latest stable)")
     installer.add_argument("--expect-release", help=argparse.SUPPRESS)
+    updater = commands.add_parser("update", help="move an installed kit to another release")
+    updater.add_argument("--target", type=Path, default=Path.cwd())
+    source = updater.add_mutually_exclusive_group()
+    source.add_argument("--source", type=Path, help="use a Systems42 checkout")
+    source.add_argument("--zip", type=Path, help="use a local Starter Kit ZIP")
+    source.add_argument("--release", help="download a release tag (default: latest stable)")
+    updater.add_argument("--reset-dashboard", action="store_true",
+                         help="set dashboard_version to the release's tested version, replacing an override")
     args = parser.parse_args()
     try:
         if args.command == "install" and args.expect_release and not args.zip:
@@ -375,7 +696,8 @@ def main():
         if args.command == "build":
             assemble(args.source.resolve(), args.out, release_tag(args.release))
             return
-        check_install_target(args.target.absolute())
+        if args.command == "install":
+            check_install_target(args.target.absolute())
         if args.source:
             source = args.source.resolve()
             revision = git(source, "rev-parse", "HEAD").decode().strip()
@@ -384,10 +706,16 @@ def main():
             version = tags[0] if clean and len(tags) == 1 else f"dev-{revision}"
             files = checkout_payload(source, version)
         elif args.zip:
-            files = read_kit(args.zip.read_bytes(), args.expect_release)
+            files = read_kit(args.zip.read_bytes(), getattr(args, "expect_release", None))
         else:
             data, version = release_zip(args.release)
             files = read_kit(data, version)
+        if args.command == "update":
+            message, notes = update(args.target.resolve(), files, args.reset_dashboard)
+            for note in notes:
+                print(note, file=sys.stderr)
+            print(message)
+            return
         needs_claude_import = install(args.target.resolve(), files, args.init)
         if needs_claude_import:
             print("Kept the existing CLAUDE.md. To load the Systems42 instructions in Claude Code, "
