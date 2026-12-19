@@ -183,8 +183,12 @@ def stage_assets(tag, work):
     if not all(matched):
         record("FAIL", "stopped: a downloaded file does not match SHA256SUMS, nothing is executed")
         return None
-    record("NOTE", "sys42-install.zip is not listed in SHA256SUMS",
-           "listed: " + ", ".join(sorted(sums)))
+    if "sys42-install.zip" in sums:
+        check("SHA256SUMS matches sys42-install.zip",
+              sums["sys42-install.zip"] == sha((assets / "sys42-install.zip").read_bytes()))
+    else:
+        record("NOTE", "sys42-install.zip is not listed in SHA256SUMS (releases before v0.1.0-rc.3)",
+               "listed: " + ", ".join(sorted(sums)))
     return assets
 
 
