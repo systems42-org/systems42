@@ -267,11 +267,46 @@ new or empty folder with `--init`. If the target path is a shortened form of
 an existing sibling folder, such as `C:\work\my` next to `C:\work\my
 project` (an unquoted path with spaces), the installer stops and lists both.
 
-The installer installs; it does not update. Running it again in a project
-that has not changed does nothing. Once Bootstrap has filled in
-`sys42/sys42.yaml`, a second run stops with `Installation conflict:
-sys42/sys42.yaml` and writes nothing. To bring method changes into such a
-project, use the sync workflow described above.
+`install` only installs. Running it again in a project that has not changed
+does nothing. Once Bootstrap has filled in `sys42/sys42.yaml`, a second run
+stops with `Installation conflict: sys42/sys42.yaml` and writes nothing.
+
+To move an installed kit to another release, run `update` from the root of
+the repository. It takes the same `--release`, `--zip` and `--source` options:
+
+```text
+python3 /path/to/install.py update --release vX.Y.Z
+```
+
+`update` compares three states for every file: what the installed manifest
+(`sys42/method/install-manifest.json`) recorded, what is in your repository
+now, and what the new release ships. It replaces Systems42 files you have not
+edited, adds new ones and removes retired ones. It leaves your spec
+(`sys42/spec/`), your conventions (`sys42/custom/`), `sys42/sys42.yaml`,
+`.gitignore` and `CLAUDE.md` alone, and in `AGENTS.md` changes only the
+Systems42 block. Two exceptions, both described below: migration steps, and
+`dashboard_version`. A Systems42 file you edited stays as it is when the
+release leaves it alone.
+
+If you edited a file that the release also changes, `update` lists every such
+conflict, changes nothing and stops. Move your change to `sys42/custom/` or
+undo it, then run `update` again.
+
+`update` needs a clean working tree: commit or stash your work first. Then
+`git diff` shows what the update of the Systems42 files changed, and if the
+update fails, Git returns the project to the commit it started from. For the
+same reason it refuses to change a Systems42 file that Git ignores.
+
+`dashboard_version` in `sys42/sys42.yaml` moves to the dashboard the new
+release was tested with. If you set another version yourself, `update` keeps
+it and says so; add `--reset-dashboard` to switch to the tested one.
+
+When the release raises the metamodel version and project files have to move
+or change, `update` first runs the release's migration steps. Each step
+commits its moves and its rewrites on its own, so Git keeps every file's
+history. Anything a step cannot decide alone is listed in the output and in
+the commit message. The update of the Systems42 files afterwards stays
+uncommitted, as without migrations.
 
 Start Bootstrap in the installed repository. The installer preserves existing
 agent instructions. If your repository already has a `CLAUDE.md`, ensure it

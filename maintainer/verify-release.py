@@ -11,6 +11,8 @@ OpenCode uses its default model unless you pass --opencode-model provider/model.
 Headless agy auto-denies shell commands, so its Bootstrap run is usually INCONCLUSIVE.
 
     python maintainer/verify-release.py --release v0.1.0-rc.2
+    python maintainer/verify-release.py --release v0.1.0 --from v0.1.0-rc.3
+    python maintainer/verify-release.py --release v0.1.0 --assets dist --from v0.1.0-rc.3
     python maintainer/verify-release.py --release v0.1.0-rc.2 --claude
     py -3 maintainer\\verify-release.py --release v0.1.0-rc.2 --claude --codex
 """
@@ -163,18 +165,18 @@ def installer(assets, *args, cwd=None):
     return run([sys.executable, assets / "install.py", "install", *args], cwd=cwd)
 
 
-def stage_assets(tag, work):
-    stage("Release assets")
+def stage_assets(tag, work, local=None):
+    stage("Release assets" + (f" from {local}" if local else ""))
     assets = work / "assets"
     assets.mkdir()
     for name in ASSETS:
         try:
-            data = download(tag, name)
+            data = (local / name).read_bytes() if local else download(tag, name)
         except Exception as exc:  # noqa: BLE001 - any download problem is a finding
-            check(f"download {name}", False, str(exc))
+            check(f"{'read' if local else 'download'} {name}", False, str(exc))
             return None
         (assets / name).write_bytes(data)
-        check(f"download {name}", len(data) > 0, "empty")
+        check(f"{'read' if local else 'download'} {name}", len(data) > 0, "empty")
     sums = {}
     for line in (assets / "SHA256SUMS").read_text(encoding="ascii").splitlines():
         match = re.fullmatch(r"([0-9a-f]{64})  ([A-Za-z0-9._-]+)", line)
@@ -192,6 +194,110 @@ def stage_assets(tag, work):
         record("NOTE", "sys42-install.zip is not listed in SHA256SUMS (releases before v0.1.0-rc.3)",
                "listed: " + ", ".join(sorted(sums)))
     return assets
+
+
+def stage_update(previous, tag, work, assets):
+    """Update from the preceding release to this one, in separate repositories (FR-064)."""
+    stage(f"Update from {previous} to {tag}")
+    kit = assets / "systems42-starter-kit.zip"
+
+    def from_previous(name):
+        t = work / name
+        git_init(t)
+        r = installer(assets, "--release", previous, "--target", t)
+        if not check(f"{name}: {previous} installed", r.returncode == 0, out(r)[-300:]):
+            return None
+        return t
+
+    def commit_all(t, message):
+        """Commit the test project, as a migrating update needs a clean working tree."""
+        for key, value in (("user.name", "Release check"), ("user.email", "release-check@example.test")):
+            run(["git", "config", key, value], cwd=t)
+        run(["git", "add", "-A"], cwd=t)
+        r = run(["git", "commit", "-q", "-m", message], cwd=t)
+        check(f"test project committed: {message}", r.returncode == 0, out(r)[-200:])
+
+    def metamodel(text):
+        match = re.search(r'^version:\s*"?([0-9.]+)"?', text, re.M)
+        return match[1] if match else None
+
+    with zipfile.ZipFile(kit) as archive:
+        target_version = metamodel(archive.read("sys42/method/metamodel/metamodel-version.md").decode("utf-8"))
+
+    def update(t, zip_path, *extra):
+        return run([sys.executable, assets / "install.py", "update", "--zip", zip_path, "--target", t, *extra])
+
+    t = from_previous("update keeps project work")
+    if t:
+        config = t / "sys42/sys42.yaml"
+        text = config.read_text(encoding="utf-8")
+        text = re.sub(r"^system_name:.*$", 'system_name: "Foo-Shop"', text, count=1, flags=re.M)
+        text = re.sub(r"^dashboard_version:.*$", 'dashboard_version: "0.0.1"  # local override', text,
+                      count=1, flags=re.M)
+        config.write_text(text, encoding="utf-8", newline="\n")
+        work_files = {
+            "sys42/spec/wiki/goals/GOAL-001-foo-shop.md": "# Foo-Shop\n",
+            "sys42/custom/templates/our-template.md": "# Ours\n",
+            "README.md": "Our project\n",
+        }
+        for name, body in work_files.items():
+            (t / name).parent.mkdir(parents=True, exist_ok=True)
+            (t / name).write_text(body, encoding="utf-8", newline="\n")
+        commit_all(t, "Project work")
+        installed_version = metamodel((t / "sys42/method/metamodel/metamodel-version.md").read_text(encoding="utf-8"))
+        r = update(t, kit)
+        check("update to the candidate succeeds", r.returncode == 0, out(r)[-300:])
+        if installed_version != target_version:
+            version_now = metamodel((t / "sys42/method/metamodel/metamodel-version.md").read_text(encoding="utf-8"))
+            check(f"metamodel moved from {installed_version} to {target_version}",
+                  version_now == target_version, str(version_now))
+            check("update reports the migration steps it ran",
+                  f"to {target_version}." in out(r) and "Migrated metamodel" in out(r), out(r)[-300:])
+        check("project files are unchanged",
+              config.read_text(encoding="utf-8") == text
+              and all((t / n).read_text(encoding="utf-8") == b for n, b in work_files.items()))
+        check("the dashboard override is kept and reported", "Kept your dashboard_version 0.0.1" in out(r),
+              out(r)[-300:])
+        manifest, owned = kit_files(t)
+        check(f"manifest names {tag}", manifest.get("release") == tag, str(manifest.get("release")))
+        bad = [n for n, h in owned.items() if not (t / n).is_file() or sha((t / n).read_bytes()) != h]
+        check(f"all {len(owned)} Systems42 files match the candidate", bool(owned) and not bad, ", ".join(bad[:3]))
+        before = tree(t)
+        r = update(t, kit)
+        check("a second update has nothing to do", r.returncode == 0 and "nothing to update" in out(r)
+              and tree(t) == before, out(r)[-300:])
+
+    t = from_previous("update stops on a conflict")
+    if t:
+        old = kit_files(t)[1]
+        with zipfile.ZipFile(kit) as archive:
+            new = {n: e for n, e in json.loads(archive.read("sys42/method/install-manifest.json"))["files"].items()
+                   if e["owner"] == "systems42"}
+        changed = sorted(n for n in old.keys() & new.keys() if old[n] != new[n]["sha256"] and n.endswith(".md"))
+        target_kit = kit
+        if not changed:
+            record("NOTE", "no Markdown file differs between the releases; using a fixture with one change")
+            spec = importlib.util.spec_from_file_location("candidate_installer", assets / "install.py")
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            files = module.read_kit(kit.read_bytes())
+            manifest = json.loads(files[module.MANIFEST][0])
+            name = "sys42/method/AGENTS.md"
+            body = files[name][0] + b"\nChanged by the update check.\n"
+            files[name] = (body, files[name][1])
+            manifest["files"][name]["sha256"] = module.sha(body)
+            files[module.MANIFEST] = (module.json_bytes(manifest), 0o644)
+            target_kit = work / "fixture kit.zip"
+            target_kit.write_bytes(module.make_zip(files))
+            changed = [name]
+        edited = t / changed[0]
+        edited.write_bytes(edited.read_bytes() + b"\nA local edit.\n")
+        commit_all(t, "A local edit")
+        before = tree(t)
+        r = update(t, target_kit)
+        check(f"update reports the conflict in {changed[0]}",
+              r.returncode != 0 and f"conflict: {changed[0]}" in out(r), out(r)[-300:])
+        check("nothing was written", tree(t) == before)
 
 
 def stage_routes(tag, work, assets):
@@ -496,10 +602,19 @@ def main():
     parser.add_argument("--vibe-model")
     parser.add_argument("--opencode-model")
     parser.add_argument("--agent-timeout", type=int, default=900, help="seconds per agent session")
+    parser.add_argument("--from", dest="previous", metavar="TAG",
+                        help="also check update from this earlier release (FR-064)")
+    parser.add_argument("--assets", type=Path,
+                        help="take the candidate from this folder instead of GitHub Releases; "
+                             "runs only the update check and needs --from")
     parser.add_argument("--keep", action="store_true", help="keep the working folder")
     args = parser.parse_args()
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", args.release):
-        sys.exit(f"Invalid release tag: {args.release!r}")
+    for value in (args.release, args.previous):
+        if value is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", value):
+            sys.exit(f"Invalid release tag: {value!r}")
+    if args.assets and (not args.previous or any(
+            (args.claude, args.codex, args.agy, args.vibe, args.opencode))):
+        sys.exit("--assets needs --from and runs no agent sessions.")
     if not shutil.which("git"):
         sys.exit("git is required.")
 
@@ -527,13 +642,17 @@ def main():
     print(f"Verifying {REPO} {args.release} on {platform.system()} {platform.release()}, "
           f"Python {platform.python_version()}\nWorking folder: {work}")
     try:
-        assets = stage_assets(args.release, work)
-        if assets:
+        assets = stage_assets(args.release, work, args.assets.resolve() if args.assets else None)
+        if assets and args.assets:
+            stage_update(args.previous, args.release, work, assets)
+        elif assets:
             routes = stage_routes(args.release, work, assets)
             stage_rerun_and_conflict(args.release, assets, routes)
             stage_existing_repository(work, assets)
             stage_target_guards(args.release, work, assets)
             stage_tampering(args.release, work, assets)
+            if args.previous:
+                stage_update(args.previous, args.release, work, assets)
             if args.claude:
                 stage_claude(args.release, work, assets, args)
             if args.codex:

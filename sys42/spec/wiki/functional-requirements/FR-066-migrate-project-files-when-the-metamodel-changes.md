@@ -16,8 +16,8 @@ priority: Must
 lane: backbone
 order:
 goal: []
-delivery:
-delivery-checked:
+delivery: implemented
+delivery-checked: 2026-12-19T15:14:39+01:00
 ---
 
 # Migrate project files when the metamodel changes

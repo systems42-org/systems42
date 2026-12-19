@@ -48,6 +48,20 @@ jobs:
         with:
           python-version: '3.12'
       - run: python sys42/method/scripts/install.py build --release "$GITHUB_REF_NAME" --out dist
+      # FR-064: each release checks update from its preceding published
+      # release (pre-releases included) before it is published.
+      - name: Check update from the preceding release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 50 \
+            --json tagName,createdAt --jq 'sort_by(.createdAt) | reverse | map(.tagName)
+            | map(select(. != env.GITHUB_REF_NAME)) | .[0] // ""')
+          if [ -z "$previous" ]; then
+            echo "::notice::No preceding release; update check skipped."
+          else
+            python maintainer/verify-release.py --release "$GITHUB_REF_NAME" --assets dist --from "$previous"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: starter-kit
