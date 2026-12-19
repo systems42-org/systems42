@@ -6,6 +6,11 @@
 .DEFAULT_GOAL := help
 SCRIPTS := sys42/method/scripts
 
+# lint and test need Python 3.12 and PyYAML. With uv on the PATH, uv supplies
+# both, also to the python3 that the scripts under test start themselves.
+# Without uv, the python3 on the PATH must have them. `make lint UV=` skips uv.
+UV ?= $(if $(shell command -v uv 2>/dev/null),uv run --no-project --python 3.12 --with pyyaml,)
+
 .PHONY: help new sync harvest test lint
 
 help:
@@ -17,7 +22,9 @@ help:
 	@echo "make harvest TARGET=../foo [OUT=file.patch]"
 	@echo "              bring method changes made in that wiki back here as a patch to review"
 	@echo "make lint     check templates, wiki folders and anchors against the metamodel"
-	@echo "make test     run the maintainer tests (needs PyYAML)"
+	@echo "make test     run the maintainer tests"
+	@echo "              lint and test take Python 3.12 and PyYAML from uv when it is installed;"
+	@echo "              without uv, or with UV= on the command line, python3 must have PyYAML"
 
 new:
 	@test -n "$(TARGET)" || { echo "usage: make new TARGET=<dir> NAME=\"<System>\" [TAGLINE=\"<line>\"] [LANGUAGE=<code>]"; exit 2; }
@@ -33,8 +40,8 @@ harvest:
 	./$(SCRIPTS)/new-project.sh harvest "$(TARGET)" $(if $(OUT),--out "$(OUT)",)
 
 lint:
-	python3 $(SCRIPTS)/metamodel-lint.py
+	$(UV) python3 $(SCRIPTS)/metamodel-lint.py
 
 test:
-	for t in maintainer/tests/test_*.py; do python3 "$$t" || exit 1; done
-	bash maintainer/test-new-project.sh
+	for t in maintainer/tests/test_*.py; do $(UV) python3 "$$t" || exit 1; done
+	$(UV) bash maintainer/test-new-project.sh
