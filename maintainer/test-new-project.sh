@@ -496,6 +496,8 @@ mkdir -p "$M08" && git -C "$SRC_ROOT" archive v0.1.0-rc.3 | tar -x -C "$M08"
 "$M08/sys42/method/scripts/new-project.sh" sync "$OLD" --force >"$TMP/ml-sync.out" 2>&1 && oldq add -A && oldq commit -q -m "synced at 0.8" \
   && python3 "$OLD/sys42/method/scripts/metamodel-lint.py" >"$TMP/ml-lint.out" 2>&1
 check $? "the moved project syncs from a 0.8 method and passes its metamodel lint"
+# migrate commits as the project does: give it an identity, as a real project has.
+git -C "$OLD" config user.name test && git -C "$OLD" config user.email test@example.invalid
 python3 "$SRC_ROOT/sys42/method/scripts/install.py" migrate --target "$OLD" >"$TMP/ml-migrate.out" 2>&1 \
   && [ -d "$OLD/sys42/spec/inbox" ] && [ -d "$OLD/sys42/spec/archive/captured" ] && [ ! -e "$OLD/sys42/spec/raw" ] \
   && [ -z "$(git -C "$OLD" status --porcelain)" ] \
