@@ -163,7 +163,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [CON-003](wiki/constraints/CON-003-systems42-is-built-with-systems42.md) — Systems42 is built with Systems42; product is a by-product (organizational).
 - [CON-004](wiki/constraints/CON-004-architecture-documented-with-arc42.md) — Architecture is documented with the full arc42 template (technical).
 - [CON-005](wiki/constraints/CON-005-ubiquitous-language-is-english.md) — The ubiquitous language of this wiki is English; a per-project choice (organizational; formerly ADR-0005).
-- [CON-006](wiki/constraints/CON-006-the-systems42-logo.md) — Systems42 carries the helix logo: colours, canonical files in `raw/`, rules; wordmark provisional (organizational).
+- [CON-006](wiki/constraints/CON-006-the-systems42-logo.md) — Systems42 carries the helix logo: colours, canonical files in the archive, rules; wordmark provisional (organizational).
 
 ## Resources
 
@@ -236,7 +236,7 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [DR-049](wiki/decisions/DR-049-systems42-lives-in-one-visible-sys42-folder-with-method-spec.md) — One visible `sys42/` folder with `method/`, `spec/` and `custom/`; captured sources in `raw/captured/`; amends DR-037, DR-028, DR-008 and DR-031. accepted.
 - [DR-050](wiki/decisions/DR-050-build-one-manifest-backed-starter-kit-per-release.md) — One manifest-backed Starter Kit per release, including the tested dashboard pin. Draft.
 - [DR-053](wiki/decisions/DR-053-ship-project-changing-metamodel-changes-as-frozen-migration.md) — Project-changing metamodel changes ship as frozen migration steps per metamodel version, run in order by `update`. Draft.
-- [DR-054](wiki/decisions/DR-054-the-inbox-holds-pending-sources-the-archive-holds-captured-o.md) — `inbox/` replaces `raw/`; captured originals and source records move to `archive/`; amends DR-006, DR-008, DR-049 and DR-024. Draft.
+- [DR-054](wiki/decisions/DR-054-the-inbox-holds-pending-sources-the-archive-holds-captured-o.md) — `inbox/` replaces `raw/`; captured originals and source records move to `archive/`; amends DR-006, DR-008, DR-049 and DR-024. Accepted.
 
 ## Issues
 
@@ -261,39 +261,39 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 
 ## Sources
 
-- [SRC-001](raw/sources/SRC-001-stakeholder-initial-version.md) — Stakeholder Roles — Initial Version. Origin: `raw/captured/stakeholder - initial version.md`.
-- [SRC-002](raw/sources/SRC-002-visions-and-goals.md) — Visions and Goals. Origin: `raw/captured/Visions and Goals.md`.
-- [SRC-003](raw/sources/SRC-003-assets-and-team.md) — Assets & Team. Origin: `raw/captured/Assets & Team.md`.
-- [SRC-004](raw/sources/SRC-004-additional-requirements.md) — Additional Requirements. Origin: `raw/captured/Additional Requirements.md`.
-- [SRC-005](raw/sources/SRC-005-capture-loop-definition.md) — Capture loop definition, dictated 2026-10-06. Origin: `raw/captured/capture - the new name for the former ingest loop.md`.
-- [SRC-006](raw/sources/SRC-006-inspect-loop-definition.md) — Inspect loop definition, dictated 2026-10-06. Origin: `raw/captured/inspect - the new name for the former audit loop.md`.
-- [SRC-007](raw/sources/SRC-007-team-meeting-2026-10-12.md) — Team meeting decisions, 2026-10-12. Origin: `raw/captured/entscheidungen-meeting-12-10-2026.md`.
-- [SRC-008](raw/sources/SRC-008-backlog-structuring-requirements.md) — Backlog structuring requirements. Origin: `raw/captured/backlog-requirements.md`.
-- [SRC-009](raw/sources/SRC-009-additional-requirement-types.md) — Additional requirement types. Origin: `raw/captured/requirement-types.md`.
-- [SRC-010](raw/sources/SRC-010-clarify-loop-definition.md) — Clarify, the third loop. Origin: `raw/captured/Clarify - the third loop.md`.
-- [SRC-011](raw/sources/SRC-011-dashboard-firefox-shutdown.md) — Dashboard shut down in Firefox although the page was open. Origin: `raw/captured/dashboard-firefox-shutdown.md`.
-- [SRC-012](raw/sources/SRC-012-functional-requirement-level-and-notation.md) — Functional requirements: separate level and notation. Origin: `raw/captured/functional-requirement-level-and-notation.md`.
-- [SRC-013](raw/sources/SRC-013-implement-loop-definition.md) — Implement — the fourth loop (v1). Origin: `raw/captured/Implement - the fourth loop.md`.
-- [SRC-014](raw/sources/SRC-014-dashboard-building-block.md) — Dashboard building block. Origin: `raw/captured/dashboard-building-block.md`.
-- [SRC-015](raw/sources/SRC-015-dashboard-scope-and-traceability-review.md) — Human-approved Dashboard scope and traceability review. Origin: `raw/captured/dashboard-scope-and-traceability-review.md`.
-- [SRC-036](raw/sources/SRC-036-dashboard-requirements-one-home.md) — Dashboard requirements: one home in systems42-dashboard. Origin: `raw/captured/dashboard-requirements-one-home.md`.
-- [SRC-037](raw/sources/SRC-037-recover-loop-definition.md) — Recover (archeology): derive requirements and architecture from existing code. Origin: `raw/captured/derive-requirements-from-existing-implementations.md`.
-- [SRC-038](raw/sources/SRC-038-arc42-template-v9-en-with-help.md) — arc42 template 9.1, EN, with help; sections 4, 6, 7, 8 only. Origin: `raw/captured/arc42-template-EN-withhelp-markdown/arc42-template-EN.md`.
-- [SRC-039](raw/sources/SRC-039-verify-delivery-of-already-built-stories.md) — Verify the delivery of stories that are already built. Origin: `raw/captured/verify-delivery-of-already-built-stories.md`.
-- [SRC-040](raw/sources/SRC-040-systems42-logo.md) — The systems42 logo, its files and rules. Origin: `raw/captured/systems42-logo/`.
-- [SRC-041](raw/sources/SRC-041-systems42-site-product-users.md) — systems42.org PRODUCT.md, section "Users". Origin: `raw/captured/systems42-site-product-users.md`.
-- [SRC-042](raw/sources/SRC-042-requirements-for-types-and-templates.md) — Requirements for the method's types and templates (inspired by meta#77). Origin: `raw/captured/issue-77-types-and-templates.md`.
-- [SRC-043](raw/sources/SRC-043-meta-directory-definitions.md) — Meta repository directory definitions (Peter Hruschka, meta#179). Origin: `raw/captured/meta-directories-reworked.md`.
-- [SRC-044](raw/sources/SRC-044-resources-teams-in-systems42.md) — Resources & Teams in Systems42. Origin: `raw/captured/resources-and-teams.md`.
-- [SRC-045](raw/sources/SRC-045-requirements-documentation-req42.md) — Requirements documentation (req42). Origin: `raw/captured/req42-requirements-documentation.md`.
-- [SRC-046](raw/sources/SRC-046-project-conventions-and-meta-retrospectives.md) — Project conventions and Meta retrospectives. Origin: `raw/captured/meta-skill-retrospectives.md`.
-- [SRC-047](raw/sources/SRC-047-record-roadmap-entries.md) — Record roadmap entries. Origin: `raw/captured/record-roadmap-entries.md`.
-- [SRC-048](raw/sources/SRC-048-a-loop-s-procedure-belongs-in-its-skill.md) — A loop's procedure belongs in its skill (meta#191). Origin: `raw/captured/workflows-into-skills.md`.
-- [SRC-049](raw/sources/SRC-049-how-systems42-is-delivered-installed-into-a-repository.md) — How Systems42 is delivered: installed into a repository. Origin: `raw/captured/delivery-install-into-repository.md`.
-- [SRC-051](raw/sources/SRC-051-check-skill-names-and-descriptions-against-the-agent-skills.md) — Check skill names and descriptions against the Agent Skills spec (meta#202). Origin: `raw/captured/check-skill-names-and-descriptions.md`.
-- [SRC-052](raw/sources/SRC-052-chained-runs-and-sources-from-outside-the-inbox.md) — Chained runs and sources from outside the inbox. Origin: `raw/captured/chained-runs-and-sources-from-outside-the-inbox.md`.
-- [SRC-053](raw/sources/SRC-053-start-implement-from-a-roadmap-entry-or-building-block.md) — Start Implement from a roadmap entry or building block. Origin: `raw/captured/start-implement-from-roadmap-or-building-block.md`.
-- [SRC-054](raw/sources/SRC-054-recovery-report-capture-at-1315203.md) — Recovery report for Capture at 1315203. Origin: `raw/captured/recovery-systems42-1315203.md`.
-- [SRC-055](raw/sources/SRC-055-starter-kit-releases-installation-and-platform-support.md) — Starter Kit releases, installation, and platform support. Origin: `raw/captured/delivery-releases-with-a-manifest.md`.
-- [SRC-056](raw/sources/SRC-056-frozen-migration-steps-per-metamodel-version.md) — Frozen migration steps per metamodel version. Origin: `raw/captured/migrations-per-version.md`.
-- [SRC-057](raw/sources/SRC-057-cohesion-issue-with-two-directories-captured-and-sources.md) — Cohesion issue with two directories (captured and sources), GitHub issue #213 with comments. Origin: `raw/captured/cohesion-issue-with-two-directories-captured-and-sources.md`.
+- [SRC-001](archive/sources/SRC-001-stakeholder-initial-version.md) — Stakeholder Roles — Initial Version. Origin: `archive/captured/stakeholder - initial version.md`.
+- [SRC-002](archive/sources/SRC-002-visions-and-goals.md) — Visions and Goals. Origin: `archive/captured/Visions and Goals.md`.
+- [SRC-003](archive/sources/SRC-003-assets-and-team.md) — Assets & Team. Origin: `archive/captured/Assets & Team.md`.
+- [SRC-004](archive/sources/SRC-004-additional-requirements.md) — Additional Requirements. Origin: `archive/captured/Additional Requirements.md`.
+- [SRC-005](archive/sources/SRC-005-capture-loop-definition.md) — Capture loop definition, dictated 2026-10-06. Origin: `archive/captured/capture - the new name for the former ingest loop.md`.
+- [SRC-006](archive/sources/SRC-006-inspect-loop-definition.md) — Inspect loop definition, dictated 2026-10-06. Origin: `archive/captured/inspect - the new name for the former audit loop.md`.
+- [SRC-007](archive/sources/SRC-007-team-meeting-2026-10-12.md) — Team meeting decisions, 2026-10-12. Origin: `archive/captured/entscheidungen-meeting-12-10-2026.md`.
+- [SRC-008](archive/sources/SRC-008-backlog-structuring-requirements.md) — Backlog structuring requirements. Origin: `archive/captured/backlog-requirements.md`.
+- [SRC-009](archive/sources/SRC-009-additional-requirement-types.md) — Additional requirement types. Origin: `archive/captured/requirement-types.md`.
+- [SRC-010](archive/sources/SRC-010-clarify-loop-definition.md) — Clarify, the third loop. Origin: `archive/captured/Clarify - the third loop.md`.
+- [SRC-011](archive/sources/SRC-011-dashboard-firefox-shutdown.md) — Dashboard shut down in Firefox although the page was open. Origin: `archive/captured/dashboard-firefox-shutdown.md`.
+- [SRC-012](archive/sources/SRC-012-functional-requirement-level-and-notation.md) — Functional requirements: separate level and notation. Origin: `archive/captured/functional-requirement-level-and-notation.md`.
+- [SRC-013](archive/sources/SRC-013-implement-loop-definition.md) — Implement — the fourth loop (v1). Origin: `archive/captured/Implement - the fourth loop.md`.
+- [SRC-014](archive/sources/SRC-014-dashboard-building-block.md) — Dashboard building block. Origin: `archive/captured/dashboard-building-block.md`.
+- [SRC-015](archive/sources/SRC-015-dashboard-scope-and-traceability-review.md) — Human-approved Dashboard scope and traceability review. Origin: `archive/captured/dashboard-scope-and-traceability-review.md`.
+- [SRC-036](archive/sources/SRC-036-dashboard-requirements-one-home.md) — Dashboard requirements: one home in systems42-dashboard. Origin: `archive/captured/dashboard-requirements-one-home.md`.
+- [SRC-037](archive/sources/SRC-037-recover-loop-definition.md) — Recover (archeology): derive requirements and architecture from existing code. Origin: `archive/captured/derive-requirements-from-existing-implementations.md`.
+- [SRC-038](archive/sources/SRC-038-arc42-template-v9-en-with-help.md) — arc42 template 9.1, EN, with help; sections 4, 6, 7, 8 only. Origin: `archive/captured/arc42-template-EN-withhelp-markdown/arc42-template-EN.md`.
+- [SRC-039](archive/sources/SRC-039-verify-delivery-of-already-built-stories.md) — Verify the delivery of stories that are already built. Origin: `archive/captured/verify-delivery-of-already-built-stories.md`.
+- [SRC-040](archive/sources/SRC-040-systems42-logo.md) — The systems42 logo, its files and rules. Origin: `archive/captured/systems42-logo/`.
+- [SRC-041](archive/sources/SRC-041-systems42-site-product-users.md) — systems42.org PRODUCT.md, section "Users". Origin: `archive/captured/systems42-site-product-users.md`.
+- [SRC-042](archive/sources/SRC-042-requirements-for-types-and-templates.md) — Requirements for the method's types and templates (inspired by meta#77). Origin: `archive/captured/issue-77-types-and-templates.md`.
+- [SRC-043](archive/sources/SRC-043-meta-directory-definitions.md) — Meta repository directory definitions (Peter Hruschka, meta#179). Origin: `archive/captured/meta-directories-reworked.md`.
+- [SRC-044](archive/sources/SRC-044-resources-teams-in-systems42.md) — Resources & Teams in Systems42. Origin: `archive/captured/resources-and-teams.md`.
+- [SRC-045](archive/sources/SRC-045-requirements-documentation-req42.md) — Requirements documentation (req42). Origin: `archive/captured/req42-requirements-documentation.md`.
+- [SRC-046](archive/sources/SRC-046-project-conventions-and-meta-retrospectives.md) — Project conventions and Meta retrospectives. Origin: `archive/captured/meta-skill-retrospectives.md`.
+- [SRC-047](archive/sources/SRC-047-record-roadmap-entries.md) — Record roadmap entries. Origin: `archive/captured/record-roadmap-entries.md`.
+- [SRC-048](archive/sources/SRC-048-a-loop-s-procedure-belongs-in-its-skill.md) — A loop's procedure belongs in its skill (meta#191). Origin: `archive/captured/workflows-into-skills.md`.
+- [SRC-049](archive/sources/SRC-049-how-systems42-is-delivered-installed-into-a-repository.md) — How Systems42 is delivered: installed into a repository. Origin: `archive/captured/delivery-install-into-repository.md`.
+- [SRC-051](archive/sources/SRC-051-check-skill-names-and-descriptions-against-the-agent-skills.md) — Check skill names and descriptions against the Agent Skills spec (meta#202). Origin: `archive/captured/check-skill-names-and-descriptions.md`.
+- [SRC-052](archive/sources/SRC-052-chained-runs-and-sources-from-outside-the-inbox.md) — Chained runs and sources from outside the inbox. Origin: `archive/captured/chained-runs-and-sources-from-outside-the-inbox.md`.
+- [SRC-053](archive/sources/SRC-053-start-implement-from-a-roadmap-entry-or-building-block.md) — Start Implement from a roadmap entry or building block. Origin: `archive/captured/start-implement-from-roadmap-or-building-block.md`.
+- [SRC-054](archive/sources/SRC-054-recovery-report-capture-at-1315203.md) — Recovery report for Capture at 1315203. Origin: `archive/captured/recovery-systems42-1315203.md`.
+- [SRC-055](archive/sources/SRC-055-starter-kit-releases-installation-and-platform-support.md) — Starter Kit releases, installation, and platform support. Origin: `archive/captured/delivery-releases-with-a-manifest.md`.
+- [SRC-056](archive/sources/SRC-056-frozen-migration-steps-per-metamodel-version.md) — Frozen migration steps per metamodel version. Origin: `archive/captured/migrations-per-version.md`.
+- [SRC-057](archive/sources/SRC-057-cohesion-issue-with-two-directories-captured-and-sources.md) — Cohesion issue with two directories (captured and sources), GitHub issue #213 with comments. Origin: `archive/captured/cohesion-issue-with-two-directories-captured-and-sources.md`.

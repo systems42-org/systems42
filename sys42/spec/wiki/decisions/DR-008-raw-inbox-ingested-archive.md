@@ -4,7 +4,7 @@ type: decision-record
 title: "raw/ as inbox, ingested originals move to raw/ingested/"
 status: accepted
 created: 2026-05-24
-updated: 2026-12-11
+updated: 2026-12-19
 sources: []
 related: []
 tags: [decision-record]
@@ -21,6 +21,10 @@ superseded-by: []
 # `raw/` as inbox, ingested originals move to `raw/ingested/`
 
 > follows [[MADR]] · migrated from `_system/adr/0008-raw-inbox-ingested-archive.md` (ADR-0008) on 2026-10-17
+
+> Amended by [[DR-054-the-inbox-holds-pending-sources-the-archive-holds-captured-o|DR-054]]
+> (2026-12-19): the inbox is a folder of its
+> own, `sys42/spec/inbox/`, and captured originals move to `sys42/spec/archive/captured/`.
 
 ## Context and Problem Statement
 After [[DR-006-provenance-records-location|DR-006]], human source files sat flat in `raw/`, mixed with sources

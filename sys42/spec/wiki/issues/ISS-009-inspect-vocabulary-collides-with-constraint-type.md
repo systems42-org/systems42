@@ -5,7 +5,7 @@ title: Inspect's "rules/guardrails/constraints" collides with the Constraint con
 status: resolved
 created: 2026-10-06
 updated: 2026-12-02
-sources: ["[[raw/sources/SRC-006-inspect-loop-definition]]"]
+sources: ["[[SRC-006-inspect-loop-definition]]"]
 related: ["[[DT-004-inspect]]", "[[ACT-002-inspect]]", "[[DT-028-rule]]"]
 tags: [issue]
 severity: minor
@@ -20,7 +20,7 @@ resolved: 2026-12-02
 
 **Affects.** [[DT-004-inspect]] (the definition currently says "rules (guardrails)"), [[ACT-002-inspect]] (step 1), the Constraint content type in `CLAUDE.md`, and the wiki's own instance `_system/workflows/inspect.md`, whose checks are those rules.
 
-**Context / evidence.** [[raw/sources/SRC-006-inspect-loop-definition]]: "The content of the spec is checked against predefined rules/guardrails/constraints". `CLAUDE.md`, content types: "Constraint — Technical/organizational/legal limit on the solution space." The not-yet-captured Clarify source (inbox) also says humans may provide "new rules/guardrails".
+**Context / evidence.** [[SRC-006-inspect-loop-definition]]: "The content of the spec is checked against predefined rules/guardrails/constraints". `CLAUDE.md`, content types: "Constraint — Technical/organizational/legal limit on the solution space." The not-yet-captured Clarify source (inbox) also says humans may provide "new rules/guardrails".
 
 **Options.**
 1. Canonical term **guardrail** — a predefined rule the spec is checked against; *constraint* stays the content type. Glossary entry `GLO-` for guardrail; Inspect pages already lean this way.

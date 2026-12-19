@@ -4,7 +4,7 @@ type: functional-requirement
 title: Capture a meeting transcript
 status: draft
 created: 2026-10-13
-updated: 2026-12-17
+updated: 2026-12-19
 sources: ["[[SRC-007-team-meeting-2026-10-12]]"]
 related: ["[[DT-003-capture]]", "[[ACT-001-capture]]", "[[STK-001-business-analysts]]"]
 tags: [functional-requirement]
@@ -16,7 +16,7 @@ lane: backbone
 order:
 goal: ["[[GOAL-003-current-spec-at-near-zero-maintenance]]"]
 delivery: implemented
-delivery-checked: 2026-12-17T16:24:37+01:00
+delivery-checked: 2026-12-19T18:33:46+01:00
 ---
 
 # Capture a meeting transcript
@@ -30,7 +30,7 @@ transcript or meeting minutes**, so that **decisions, requirements and open
 points from the meeting reach the spec without me rewriting them**.
 
 **Acceptance criteria.** > follows [[acceptance-criteria]]
-- Given a meeting transcript in the `raw/` inbox, when I capture it, then
+- Given a meeting transcript in the inbox, when I capture it, then
   decisions, new requirements and open points are each filed as such.
 - Given the meeting only floated an idea, then it is recorded as an idea (e.g.
   on an Issue), not as an agreed requirement.

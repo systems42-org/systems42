@@ -4,7 +4,7 @@ type: decision-record
 title: "Slim provenance records in raw/sources/"
 status: accepted
 created: 2026-05-24
-updated: 2026-12-01
+updated: 2026-12-19
 sources: []
 related: ["[[DR-041-no-operations-log]]"]
 tags: [decision-record]
@@ -21,6 +21,10 @@ superseded-by: []
 # Slim provenance records in `raw/sources/`
 
 > follows [[MADR]] · migrated from `_system/adr/0006-provenance-records-location.md` (ADR-0006) on 2026-10-17
+
+> Amended by [[DR-054-the-inbox-holds-pending-sources-the-archive-holds-captured-o|DR-054]]
+> (2026-12-19): source records live in
+> `sys42/spec/archive/sources/`.
 
 ## Context and Problem Statement
 Source/provenance records (`SRC-NNN`) were created flat in `raw/` — as siblings

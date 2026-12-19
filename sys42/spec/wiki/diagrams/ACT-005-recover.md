@@ -4,7 +4,7 @@ type: diagram
 title: Recover a specification from existing code
 status: draft
 created: 2026-11-21
-updated: 2026-12-02
+updated: 2026-12-19
 sources: ["[[SRC-037-recover-loop-definition]]"]
 related: ["[[DT-025-recover-loop]]", "[[DT-026-abstraction]]", "[[ACT-001-capture]]", "[[ACT-002-inspect]]", "[[ACT-004-implement]]", "[[FR-035-recover-requirements-and-architecture-from-existing-code]]", "[[CON-001-human-decides-agent-proposes]]", "[[FR-038-answer-recovery-gaps-in-a-closing-round]]", "[[FR-036-recover-a-scope-into-a-recovery-report]]"]
 tags: [diagram]
@@ -37,7 +37,7 @@ note right
   the agent never picks a side. Missing delivery
   evidence is reported, the check belongs to Implement.
 end note
-:Write the report to the raw/ inbox, ask the gaps one at a time, top-down;
+:Write the report to the inbox, ask the gaps one at a time, top-down;
 |Human|
 :Answer, defer or reject each gap;
 |Agent|
@@ -52,6 +52,6 @@ stop
 @enduml
 ```
 
-**Outcome.** A fixed-revision report in the `raw/` inbox, with abstractions, evidence, answered gaps and open gaps, ready for a grill-gated Capture.
+**Outcome.** A fixed-revision report in the inbox, with abstractions, evidence, answered gaps and open gaps, ready for a grill-gated Capture.
 
 **Related.** [[DT-025-recover-loop]], [[FR-035-recover-requirements-and-architecture-from-existing-code]].

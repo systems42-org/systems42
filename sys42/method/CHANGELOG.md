@@ -13,6 +13,11 @@ Unreleased changes sit at the top until the next Starter Kit release.
 ## [Unreleased]
 
 ### Added
+- **`install.py migrate` moves a project without an installed kit to the
+  current layout.** It runs the migration step from the Systems42 checkout it
+  is started from, with the same commits and rollback as `update`, and leaves
+  the Systems42 files to `make sync`. `sync` refuses a project that still has
+  `sys42/spec/raw/` and names this command.
 - **`update` runs migration steps when the metamodel version rises** (FR-066).
   A release ships one frozen step per version step in
   `sys42/method/migrations/`; `update` runs them in order before it updates
@@ -28,6 +33,15 @@ Unreleased changes sit at the top until the next Starter Kit release.
   failed update.
 
 ### Changed
+- **The inbox and the archive replace `raw/`** (metamodel 0.9, DR-054).
+  Sources that await Capture go into `sys42/spec/inbox/`. Captured originals
+  sit in `sys42/spec/archive/captured/`, source records in
+  `sys42/spec/archive/sources/`. `raw/assets/` is gone: a logo or other file
+  is captured like any source. Links to a source record name the file alone.
+  The step `0.8-to-0.9` moves an existing project and lists what it leaves to
+  you, such as `raw/` in running text and in `sys42/custom/`. It needs a
+  dashboard release that reads the new layout. The capture skill still
+  understands "raw" as the inbox until the second Starter Kit release.
 - **The method is under CC BY 4.0 instead of CC BY-SA 4.0.** You may publish a
   changed version under a licence of your choice, as long as you give credit.
   Material adapted from req42 and arc42 stays CC BY-SA 4.0; `LICENSE` and
@@ -49,9 +63,10 @@ Unreleased changes sit at the top until the next Starter Kit release.
   shows the reverse side under "Linked from". Back-links already in a
   wiki can stay
   ([#217](https://github.com/systems42-org/systems42/issues/217)).
-- **New projects start on dashboard 0.28.0.** This wiki, and so every project
-  created or synced from it, names `dashboard_version: "0.28.0"` instead of
-  0.26.0. The dashboard now starts with Docker or Podman, without any setting.
+- **New projects start on dashboard 0.29.0.** This wiki, and so every project
+  created or synced from it, names `dashboard_version: "0.29.0"` instead of
+  0.26.0. The dashboard now starts with Docker or Podman, without any setting,
+  and reads a wiki in the `raw/` layout as well as in `inbox/` and `archive/`.
   The newer releases also make every link readable in dark mode and leave no
   dead link on the About page. In an existing project, run
   `./sys42/dashboard.sh update` and commit, then sync: the sync brings the

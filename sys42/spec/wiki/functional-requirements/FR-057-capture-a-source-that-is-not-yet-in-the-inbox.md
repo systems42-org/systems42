@@ -20,7 +20,7 @@ lane: backbone
 order:
 goal: ["[[GOAL-002-reliable-specifications-faster]]"]
 delivery: implemented
-delivery-checked: 2026-12-17T16:50:06+01:00
+delivery-checked: 2026-12-19T18:33:46+01:00
 ---
 
 # File a source for capture

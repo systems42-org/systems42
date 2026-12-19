@@ -5,7 +5,7 @@ title: The Clarify loop is referenced by Capture and Inspect but nowhere defined
 status: resolved
 created: 2026-10-06
 updated: 2026-12-01
-sources: ["[[raw/sources/SRC-005-capture-loop-definition]]", "[[raw/sources/SRC-006-inspect-loop-definition]]", "[[SRC-010-clarify-loop-definition]]"]
+sources: ["[[SRC-005-capture-loop-definition]]", "[[SRC-006-inspect-loop-definition]]", "[[SRC-010-clarify-loop-definition]]"]
 related: ["[[DT-003-capture]]", "[[ACT-001-capture]]", "[[DT-004-inspect]]", "[[ACT-002-inspect]]", "[[DT-020-resolve]]", "[[ACT-003-resolve]]", "[[FR-028-resolve-open-issues-with-the-ai]]"]
 tags: [issue]
 severity: major
@@ -20,7 +20,7 @@ resolved: 2026-10-16
 
 **Affects.** [[DT-003-capture]] and [[DT-004-inspect]] (their "Distinguish from" entries), [[ACT-001-capture]] (step 4's hand-off), [[ACT-002-inspect]] (step 2's hand-off), and the wiki's own procedure in `_system/workflows/capture.md`, whose step 6 ("ask first, then flag") is probably the wiki's instance of Clarify but cannot say so yet.
 
-**Context / evidence.** [[raw/sources/SRC-005-capture-loop-definition]]: "2b: If not, AI creates questions or issued to be answered by a human (cf. clarify)". [[raw/sources/SRC-006-inspect-loop-definition]]: "Any findings are added to the list of issues (backlog?) to be clarified by humans (cf. clarify)".
+**Context / evidence.** [[SRC-005-capture-loop-definition]]: "2b: If not, AI creates questions or issued to be answered by a human (cf. clarify)". [[SRC-006-inspect-loop-definition]]: "Any findings are added to the list of issues (backlog?) to be clarified by humans (cf. clarify)".
 
 **Options.**
 1. Clarify is a third loop: humans answer the open questions/Issues and the answers flow back into the spec — the wiki's grilling round would be its instance. Implies a third source and a third workflow rename (`grilling` → clarify?).

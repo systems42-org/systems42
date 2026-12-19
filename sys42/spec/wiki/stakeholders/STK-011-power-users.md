@@ -4,7 +4,7 @@ type: stakeholder
 title: Power users
 status: draft
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-19
 sources: ["[[SRC-001-stakeholder-initial-version]]", "[[SRC-041-systems42-site-product-users]]"]
 related: ["[[STK-007-subject-matter-experts]]", "[[STK-005-development-teams]]", "[[STK-010-people-new-to-code]]", "[[GOAL-001-systems42-vision]]"]
 tags: [stakeholder]
@@ -38,7 +38,7 @@ agent yet are [[STK-010-people-new-to-code|STK-010]].
 - Move from ad hoc, unstructured ("vibe coded") AI use to a disciplined,
   repeatable method — without losing the speed AI assistance gives them.
 - Be able to start working with the method quickly (compare the "5 minutes to
-  start working" claim in `raw/Visions and Goals.md`, not yet formally ingested).
+  start working" claim in `archive/captured/Visions and Goals.md`).
 
 **Concerns / pains.**
 - Learning-curve cost of a structured method eating the speed advantage that

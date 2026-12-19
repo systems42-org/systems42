@@ -4,7 +4,7 @@ type: decision-record
 title: "Graphical / brand requirements as Constraints + Quality scenarios; assets in raw/; project identity via wiki.yaml"
 status: accepted
 created: 2026-06-24
-updated: 2026-11-19
+updated: 2026-12-19
 sources: []
 related: []
 tags: [decision-record]
@@ -21,6 +21,11 @@ superseded-by: []
 # Graphical / brand requirements as Constraints + Quality scenarios; assets in `raw/`; project identity via `wiki.yaml`
 
 > follows [[MADR]] · migrated from `_system/adr/0024-graphical-brand-requirements.md` (ADR-0024) on 2026-10-17
+
+> Amended by [[DR-054-the-inbox-holds-pending-sources-the-archive-holds-captured-o|DR-054]]
+> (2026-12-19): assets have no folder of their
+> own. A brand file is a source like any other: it waits in the inbox and is
+> archived in `sys42/spec/archive/captured/`.
 >
 > Code paths on this page refer to the dashboard app in [systems42-dashboard](https://github.com/systems42-org/systems42-dashboard); meta no longer holds the dashboard code ([#38](https://github.com/systems42-org/systems42/issues/38)).
 

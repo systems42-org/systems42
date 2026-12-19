@@ -4,7 +4,7 @@ type: constraint
 title: Systems42 carries the helix logo
 status: draft
 created: 2026-11-26
-updated: 2026-12-11
+updated: 2026-12-19
 sources: ["[[SRC-040-systems42-logo]]"]
 related: ["[[DR-024-graphical-brand-requirements]]", "[[QR-005-the-brand-is-legible]]", "[[ISS-021-final-wordmark]]", "[[STK-008-founders-and-maintainers]]", "[[CON-002-open-source]]"]
 tags: [constraint, brand]
@@ -14,7 +14,7 @@ category: organizational
 
 # Systems42 carries the helix logo
 
-> follows [[DR-024-graphical-brand-requirements|DR-024]]: the brand mandate as a Constraint, its measurable quality as [[QR-005-the-brand-is-legible|QR-005]], the files as a source in `raw/`.
+> follows [[DR-024-graphical-brand-requirements|DR-024]]: the brand mandate as a Constraint, its measurable quality as [[QR-005-the-brand-is-legible|QR-005]], the files as a captured source in the archive.
 
 **Constraint.** Every appearance of Systems42 carries the helix logo: the
 website systems42.org (masthead, footer, favicon, flyers, link preview), this
@@ -34,7 +34,7 @@ is the helix since 2026-11-26. There is no exception.
 
   The dark version is for dark backgrounds, the light version for light ones.
 - **The canonical files** are those of [[SRC-040-systems42-logo|SRC-040]] in
-  `sys42/spec/raw/captured/systems42-logo/`: `mark-light.svg`, `mark-dark.svg`,
+  `sys42/spec/archive/captured/systems42-logo/`: `mark-light.svg`, `mark-dark.svg`,
   `favicon.svg`, `favicon-dark.svg` and their PNGs. Every other copy — this
   wiki's `sys42/method/brand/`, the dashboard's shipped brand `brands/systems42/`, the
   website's `assets/img/` — is byte-identical to them. A new logo arrives as a

@@ -4,7 +4,7 @@ type: stakeholder
 title: Business Analysts
 status: draft
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-12-19
 sources: ["[[SRC-001-stakeholder-initial-version]]"]
 related: ["[[GOAL-001-systems42-vision]]"]
 tags: [stakeholder]
@@ -12,7 +12,7 @@ aliases: []
 role: Business Analyst
 influence: medium
 interest: high
-provides: ["raw source material — interviews, specs, tickets — into raw/"]
+provides: ["raw source material — interviews, specs, tickets — into the inbox"]
 receives: ["structured wiki pages (goals, stakeholders, context) for review/validation"]
 nature: person
 context-role:

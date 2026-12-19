@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build a Starter Kit ZIP, install it into a Git repository, or update an installed kit (Python 3.12+)."""
+"""Build a Starter Kit ZIP, install it into a Git repository, update an installed kit,
+or migrate a project without an installed kit to the current layout (Python 3.12+)."""
 from __future__ import annotations
 
 import argparse
@@ -161,7 +162,7 @@ def checkout_payload(root, version):
                            b"sys42/.obsidian/workspace-mobile.json\n", 0o644)
     files[LAUNCHER] = (launcher, 0o755)
     sections = sorted({p.split("/")[3] for p in paths if p.startswith("sys42/spec/wiki/")})
-    for folder in ["raw", "raw/assets", "raw/captured", "raw/sources", *(f"wiki/{x}" for x in sections)]:
+    for folder in ["inbox", "archive/captured", "archive/sources", *(f"wiki/{x}" for x in sections)]:
         files[f"sys42/spec/{folder}/.gitkeep"] = (b"", 0o644)
     headings = [(line + "\n\n") for line in (root / "sys42/spec/index.md").read_text(
         encoding="utf-8").splitlines() if line.startswith("## ")]
@@ -687,6 +688,15 @@ def tree_changed(root):
     return bool(git(root, "status", "--porcelain", "--untracked-files=all").strip())
 
 
+def check_ignored_spec(root):
+    """A step rewrites files under sys42/spec/; Git cannot restore ignored ones after a failure."""
+    ignored = git(root, "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--", "sys42/spec")
+    names = [os.fsdecode(n) for n in ignored.split(b"\0") if n]
+    if names:
+        raise MigrationFailed("ignored files under sys42/spec/ (" + ", ".join(names[:5])
+                              + (", ..." if len(names) > 5 else "") + "); move or delete them first")
+
+
 def run_migrations(root, steps, files):
     """Run every step and commit its moves, then its rewrites. Return report lines."""
     report = []
@@ -741,10 +751,11 @@ def update(root, files, reset_dashboard=False):
     if not steps and not actions:
         return f"Systems42 {target['release']} is already installed; nothing to update.", notes
     if tree_changed(root):
-        raise UpdateStopped(["the working tree has uncommitted or untracked changes; commit or stash them first"])
+        raise UpdateStopped([DIRTY_TREE + (INBOX_ASIDE if steps else "")])
     report = []
     try:
         if steps:
+            check_ignored_spec(root)
             report = run_migrations(root, steps, files)
             actions, notes, base, target = plan_update(root, files, reset_dashboard)
         apply_update(root, actions)
@@ -763,6 +774,64 @@ def update(root, files, reset_dashboard=False):
         counts["removed" if kind == "delete" else "added" if before is None else "replaced"] += 1
     summary = ", ".join(f"{n} {k}" for k, n in counts.items())
     return f"Updated Systems42 from {base['release']} to {target['release']}: {summary}.", report + notes
+
+
+DIRTY_TREE = "the working tree has uncommitted or untracked changes; commit or stash them first"
+INBOX_ASIDE = (", or move uncommitted files in sys42/spec/raw/ to a folder outside the"
+               " project until the migration is done")
+LAYOUT_STEP = ("0.8", "0.9", MIGRATIONS + "0.8-to-0.9.py")
+
+
+def spec_layout(root):
+    """'0.8' (raw/), '0.9' (inbox/ and archive/), 'mixed', 'old' (before sys42/) or None."""
+    spec = root / "sys42/spec"
+    raw, moved = (spec / "raw").exists(), (spec / "inbox").exists() or (spec / "archive").exists()
+    if not spec.is_dir():
+        return "old" if (root / "_system").is_dir() or (root / "raw").is_dir() else None
+    if raw and moved:
+        return "mixed"
+    if raw:
+        return "0.8"
+    if (spec / "inbox").is_dir() and (spec / "archive").is_dir():
+        return "0.9"
+    return None
+
+
+def migrate(root, source):
+    """Move a project without an installed kit from the raw/ layout to inbox/ and archive/ (DR-054)."""
+    git_root(root)
+    layout = spec_layout(root)
+    if layout == "0.9":
+        return "This project already uses inbox/ and archive/; nothing to migrate. Run make sync next.", []
+    if layout == "old":
+        raise ValueError("This project has the layout from before sys42/ (metamodel 0.7). Run "
+                         "migrate-layout.py, then sync from a Systems42 checkout at metamodel 0.8, "
+                         "then run migrate again.")
+    if layout == "mixed":
+        raise ValueError("sys42/spec/ has raw/ and also inbox/ or archive/; merge them by hand into one layout first")
+    if layout is None:
+        raise ValueError("No sys42/spec/raw/ found: this is not a Systems42 project at metamodel 0.8")
+    step = source / LAYOUT_STEP[2]
+    if not step.is_file():
+        raise ValueError(f"{LAYOUT_STEP[2]} not found in {source}; run migrate from a Systems42 checkout")
+    try:
+        start = git(root, "rev-parse", "--verify", "-q", "HEAD").decode().strip()
+    except subprocess.CalledProcessError:
+        raise ValueError("the repository has no commit yet") from None
+    if tree_changed(root):
+        raise ValueError(DIRTY_TREE + INBOX_ASIDE)
+    try:
+        check_ignored_spec(root)
+        report = run_migrations(root, [LAYOUT_STEP], {LAYOUT_STEP[2]: (step.read_bytes(), 0o644)})
+    except BaseException as exc:  # also Ctrl-C: never leave half a migration behind
+        git(root, "reset", "-q", "--hard", start)
+        git(root, "clean", "-q", "-d", "-f")
+        if not isinstance(exc, (OSError, ValueError, subprocess.CalledProcessError)):
+            raise
+        reason = exc.stderr.decode("utf-8", "replace").strip() if isinstance(
+            exc, subprocess.CalledProcessError) and exc.stderr else str(exc)
+        raise MigrationFailed(f"Migration failed and was undone (reset to commit {start[:12]}): {reason}") from None
+    return "Moved sys42/spec/ to inbox/ and archive/. Next: make sync, from a Systems42 checkout.", report
 
 
 def assemble(root, output, tag):
@@ -808,8 +877,21 @@ def main():
     source.add_argument("--release", help="download a release tag (default: latest stable)")
     updater.add_argument("--reset-dashboard", action="store_true",
                          help="set dashboard_version to the release's tested version, replacing an override")
+    migrator = commands.add_parser("migrate", help="move a project without an installed kit to the current spec layout")
+    migrator.add_argument("--target", type=Path, default=Path.cwd())
+    migrator.add_argument("--source", type=Path,
+                          help="the Systems42 checkout that holds the migration step (default: this one)")
     args = parser.parse_args()
     try:
+        if args.command == "migrate":
+            # The default is resolved only here: a copy of this file outside a checkout
+            # (as the setup skill runs it) has no folder three levels up.
+            source = args.source or Path(__file__).resolve().parents[3]
+            message, notes = migrate(args.target.resolve(), source.resolve())
+            for note in notes:
+                print(note, file=sys.stderr)
+            print(message)
+            return
         if args.command == "install" and args.expect_release and not args.zip:
             raise ValueError("--expect-release requires --zip")
         if args.command == "build":

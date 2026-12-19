@@ -96,10 +96,10 @@ for d in $(cd "$SRC_ROOT/sys42/spec/wiki" && ls -d */); do
   d="${d%/}"
   [ -d "$TARGET/sys42/spec/wiki/$d" ] && only_gitkeep "$TARGET/sys42/spec/wiki/$d"; check $? "sys42/spec/wiki/$d exists and is empty"
 done
-[ -d "$TARGET/sys42/spec/raw/captured" ] && only_gitkeep "$TARGET/sys42/spec/raw/captured"; check $? "sys42/spec/raw/captured exists and is empty"
-[ -d "$TARGET/sys42/spec/raw/sources" ]  && only_gitkeep "$TARGET/sys42/spec/raw/sources";  check $? "sys42/spec/raw/sources exists and is empty"
-[ -d "$TARGET/sys42/spec/raw/assets" ]   && only_gitkeep "$TARGET/sys42/spec/raw/assets";   check $? "sys42/spec/raw/assets exists and is empty"
-[ -z "$(find "$TARGET/sys42/spec/raw" -maxdepth 1 -type f ! -name .gitkeep -print -quit)" ]; check $? "sys42/spec/raw/ inbox is empty"
+[ -d "$TARGET/sys42/spec/archive/captured" ] && only_gitkeep "$TARGET/sys42/spec/archive/captured"; check $? "sys42/spec/archive/captured exists and is empty"
+[ -d "$TARGET/sys42/spec/archive/sources" ]  && only_gitkeep "$TARGET/sys42/spec/archive/sources";  check $? "sys42/spec/archive/sources exists and is empty"
+[ -d "$TARGET/sys42/spec/inbox" ] && only_gitkeep "$TARGET/sys42/spec/inbox"; check $? "sys42/spec/inbox/ exists and is empty"
+[ ! -e "$TARGET/sys42/spec/raw" ]; check $? "a new project has no sys42/spec/raw/ (DR-054)"
 [ "$(ls -A "$TARGET/sys42/custom/stereotypes")" = "README.md" ] && [ "$(ls -A "$TARGET/sys42/custom/templates")" = "README.md" ]
 check $? "sys42/custom/stereotypes and sys42/custom/templates ship only their READMEs"
 [ ! -e "$TARGET/sys42/custom/conventions.md" ]; check $? "new ships no sys42/custom/conventions.md (meta#142)"
@@ -488,9 +488,36 @@ check $? "a third run changes nothing"
 mkdir -p "$OLD/.agents/skills/capture" "$OLD/.agents/skills/my-own" && echo x > "$OLD/.agents/skills/capture/SKILL.md" \
   && echo x > "$OLD/.agents/skills/my-own/SKILL.md" && ln -s ../../.agents/skills/capture "$OLD/.claude/skills/capture" \
   && oldq add -A && oldq commit -q -m "a retired skill and an own one"
-"$SCRIPT" sync "$OLD" --force >"$TMP/ml-sync.out" 2>&1 && oldq add -A && oldq commit -q -m synced \
+! "$SCRIPT" sync "$OLD" --force >"$TMP/ml-sync-raw.out" 2>&1 && grep -qF 'install.py migrate --target' "$TMP/ml-sync-raw.out"
+check $? "sync refuses a project that still has sys42/spec/raw/ and names install.py migrate"
+# The route from 0.7: migrate-layout, sync from a method at metamodel 0.8, migrate, sync (DR-054).
+M08="$TMP/method-0.8"
+mkdir -p "$M08" && git -C "$SRC_ROOT" archive v0.1.0-rc.3 | tar -x -C "$M08"
+"$M08/sys42/method/scripts/new-project.sh" sync "$OLD" --force >"$TMP/ml-sync.out" 2>&1 && oldq add -A && oldq commit -q -m "synced at 0.8" \
   && python3 "$OLD/sys42/method/scripts/metamodel-lint.py" >"$TMP/ml-lint.out" 2>&1
-check $? "the moved project syncs and passes the metamodel lint"
+check $? "the moved project syncs from a 0.8 method and passes its metamodel lint"
+# migrate commits as the project does: give it an identity, as a real project has.
+git -C "$OLD" config user.name test && git -C "$OLD" config user.email test@example.invalid
+python3 "$SRC_ROOT/sys42/method/scripts/install.py" migrate --target "$OLD" >"$TMP/ml-migrate.out" 2>&1 \
+  && [ -d "$OLD/sys42/spec/inbox" ] && [ -d "$OLD/sys42/spec/archive/captured" ] && [ ! -e "$OLD/sys42/spec/raw" ] \
+  && [ -z "$(git -C "$OLD" status --porcelain)" ] \
+  && git -C "$OLD" log -2 --format=%s | grep -qx 'Migrate: metamodel 0.8 to 0.9 (move)'
+check $? "install.py migrate moves the project to inbox/ and archive/ in commits of its own"
+ok_sums=1
+for f in "$OLD"/sys42/spec/archive/sources/SRC-*.md; do
+  o="$(sed -n 's/^origin: *//p' "$f")"; h="$(sed -n 's/^sha256: *//p' "$f")"
+  case "$o" in archive/captured/*) ;; *) ok_sums=0; continue ;; esac
+  [ -f "$OLD/sys42/spec/$o" ] || continue   # a folder source has no single checksum
+  [ -z "$h" ] || [ "$(shasum -a 256 "$OLD/sys42/spec/$o" | cut -d ' ' -f 1)" = "$h" ] || ok_sums=0
+done
+[ "$ok_sums" -eq 1 ]; check $? "after migrate every origin names archive/captured/ and still matches its checksum"
+python3 "$SRC_ROOT/sys42/method/scripts/install.py" migrate --target "$OLD" >"$TMP/ml-migrate-2.out" 2>&1 \
+  && grep -qF 'nothing to migrate' "$TMP/ml-migrate-2.out"
+check $? "a second migrate before sync changes nothing"
+"$SCRIPT" sync "$OLD" --force >"$TMP/ml-sync-09.out" 2>&1 && oldq add -A && oldq commit -q -m "synced at 0.9" \
+  && grep -q '^version: "0.9"' "$OLD/sys42/method/metamodel/metamodel-version.md" \
+  && python3 "$OLD/sys42/method/scripts/metamodel-lint.py" >"$TMP/ml-lint-09.out" 2>&1
+check $? "after migrate the project syncs to 0.9 and passes the metamodel lint"
 [ ! -e "$OLD/.agents/skills/capture" ] && [ ! -L "$OLD/.claude/skills/capture" ] && [ -f "$OLD/.agents/skills/my-own/SKILL.md" ] \
   && grep -qF 'removed .agents/skills/capture' "$TMP/ml-sync.out"
 check $? "sync removes a skill the product no longer ships and keeps the project's own"
