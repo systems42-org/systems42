@@ -295,6 +295,14 @@ undo it, then run `update` again. Commit your work before updating, so
 release was tested with. If you set another version yourself, `update` keeps
 it and says so; add `--reset-dashboard` to switch to the tested one.
 
+When the release raises the metamodel version and project files have to move
+or change, `update` first runs the release's migration steps. They need a
+clean working tree, and each step commits its moves and its rewrites on its
+own, so Git keeps every file's history. Anything a step cannot decide alone is
+listed in the output and in the commit message. If a step fails, `update`
+returns the project to where it started. The update of the Systems42 files
+afterwards stays uncommitted, as without migrations.
+
 Start Bootstrap in the installed repository. The installer preserves existing
 agent instructions. If your repository already has a `CLAUDE.md`, ensure it
 directs Claude Code to the Systems42 instructions in `AGENTS.md`.

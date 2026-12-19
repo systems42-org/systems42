@@ -647,19 +647,215 @@ def apply_update(root, actions):
                 break
 
 
+# --- migration steps (FR-066) -----------------------------------------------
+#
+# A release that changes the metamodel ships one frozen step per version step,
+# sys42/method/migrations/<from>-to-<to>.py (see the README there). update runs
+# the steps between the installed and the target metamodel version before it
+# updates the Systems42 files.
+
+MIGRATIONS = "sys42/method/migrations/"
+VERSION_FILE = "sys42/method/metamodel/metamodel-version.md"
+STEP_NAME = re.compile(r"([0-9]+(?:\.[0-9]+)*)-to-([0-9]+(?:\.[0-9]+)*)\.py")
+VERSION_FIELD = re.compile(rb'\A---\r?\n(?:.*\r?\n)*?version:[ \t]*"?([0-9]+(?:\.[0-9]+)*)"?[ \t]*\r?\n', re.M)
+
+
+class MigrationFailed(ValueError):
+    pass
+
+
+def metamodel_version(data):
+    match = VERSION_FIELD.match(data or b"")
+    return match[1].decode() if match else None
+
+
+def pending_steps(root, base, files):
+    """Return [(from, to, name)] from the installed to the target metamodel version."""
+    target = metamodel_version(files.get(VERSION_FILE, (None,))[0])
+    if VERSION_FILE not in base["files"] or target is None:
+        return []  # a kit without a metamodel version has no steps
+    problem = check_local_path(root, VERSION_FILE)
+    local = None if problem else read_state(root / VERSION_FILE)
+    installed = metamodel_version(local[0]) if local else None
+    if problem or installed is None or not matches(local, base["files"][VERSION_FILE]):
+        raise UpdateStopped([f"cannot tell the installed metamodel version: {VERSION_FILE} "
+                             "is missing or differs from the installed kit"])
+    steps = {}
+    for name in files:
+        match = STEP_NAME.fullmatch(name[len(MIGRATIONS):]) if name.startswith(MIGRATIONS) else None
+        if match:
+            steps[match[1]] = (match[1], match[2], name)
+    chain, current = [], installed
+    while current != target:
+        if current not in steps or len(chain) > len(steps):
+            raise UpdateStopped([f"no migration path from metamodel {installed} to {target}"])
+        chain.append(steps[current])
+        current = steps[current][1]
+    return chain
+
+
+def linked(root, name):
+    """True if a path or one of its parents inside the repository is a link."""
+    path = root / name
+    return any(is_link(p) for p in (path, *path.parents) if p != root and root in p.parents)
+
+
+def project_path(name):
+    """A path a step may move or rewrite: inside the repository, owned by the project."""
+    check_path(name)
+    if (name.split("/")[0] == ".git" or name == AGENTS or name in PRODUCT_FILES
+            or name.startswith(PRODUCT_FOLDERS)):
+        raise ValueError(f"a migration step may not touch {name}")
+    return name
+
+
+def within(name, paths):
+    return any(name == p or name.startswith(p.rstrip("/") + "/") for p in paths)
+
+
+def git_lines(root, *args):
+    return [os.fsdecode(n) for n in git(root, *args, "-z").split(b"\0") if n]
+
+
+def changed_paths(root, since):
+    """Every path changed since a commit: committed, staged, unstaged and untracked."""
+    paths = set(git_lines(root, "diff", "--name-only", "--no-renames", since))
+    status = git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames")
+    paths.update(os.fsdecode(entry[3:]) for entry in status.split(b"\0") if entry)
+    return paths
+
+
+def run_step(script, command, root, timeout=600):
+    try:
+        result = subprocess.run([sys.executable, "-I", str(script), command, str(root)],
+                                capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise MigrationFailed(f"{script.name} {command} timed out") from None
+    if result.returncode:
+        detail = (result.stderr or result.stdout).decode("utf-8", "replace").strip()[-500:]
+        raise MigrationFailed(f"{script.name} {command} failed: {detail}")
+    return result.stdout
+
+
+def read_plan(output):
+    try:
+        plan = json.loads(output)
+        moves = [(project_path(a), project_path(b)) for a, b in plan.get("moves", [])]
+        rewrites = [project_path(n) for n in plan.get("rewrites", [])]
+        decide = [str(d) for d in plan.get("decide", [])]
+        blocked = [str(b) for b in plan.get("blocked", [])]
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise MigrationFailed(f"invalid plan: {exc}") from None
+    return moves, rewrites, decide, blocked
+
+
+def commit(root, message, allow_empty=False):
+    git(root, "commit", "-q", "-m", message, *(["--allow-empty"] if allow_empty else []))
+
+
+def run_migrations(root, steps, files, declared):
+    """Run every step; record the paths they may change in declared. Return report lines."""
+    report = []
+    with tempfile.TemporaryDirectory() as folder:
+        for start, end, name in steps:
+            script = Path(folder) / PurePosixPath(name).name
+            script.write_bytes(files[name][0])
+            label = f"Migrate: metamodel {start} to {end}"
+            moves, rewrites, decide, blocked = read_plan(run_step(script, "plan", root))
+            declared.update(p for move in moves for p in move)
+            declared.update(rewrites)
+            if blocked:
+                raise MigrationFailed(f"step {start} to {end} cannot run: " + "; ".join(blocked))
+            body = "".join(f"\n- {d}" for d in decide)
+            body = f"\n\nLeft for a human to decide:{body}" if decide else ""
+            committed = False
+            for source, destination in moves:
+                if linked(root, source) or linked(root, destination):
+                    raise MigrationFailed(f"step {start} to {end}: linked path in {source} -> {destination}")
+                if not (root / source).exists():
+                    raise MigrationFailed(f"step {start} to {end}: cannot move missing {source}")
+                if (root / destination).exists():
+                    raise MigrationFailed(f"step {start} to {end}: {destination} already exists")
+                (root / destination).parent.mkdir(parents=True, exist_ok=True)
+                git(root, "mv", "--", source, destination)
+            if moves:
+                commit(root, f"{label} (move){body}")
+                committed = True
+            run_step(script, "rewrite", root)
+            changed = changed_paths(root, "HEAD")
+            stray = sorted(p for p in changed if not within(p, rewrites))
+            if stray:
+                raise MigrationFailed(f"step {start} to {end} changed undeclared files: " + ", ".join(stray[:5]))
+            if changed:
+                git(root, "add", "--", *sorted(changed))
+                commit(root, f"{label} (rewrite){body}")
+                committed = True
+            if decide and not committed:
+                commit(root, f"{label} (decisions){body}", allow_empty=True)
+            report.append(f"Migrated metamodel {start} to {end}.")
+            report.extend(f"  To decide: {d}" for d in decide)
+    return report
+
+
+def reset_migrations(root, start, declared, reason):
+    """Undo the migration steps if only their own paths changed; else stop and explain."""
+    changed = changed_paths(root, start)
+    unexpected = sorted(p for p in changed if not within(p, declared))
+    if unexpected:
+        raise RollbackIncomplete(
+            f"Update failed ({reason}). Nothing was reset, because files outside the migration changed "
+            f"meanwhile: {', '.join(unexpected[:5])}. Your project was at commit {start} before the "
+            "update; recover from there by hand.") from None
+    untracked = [os.fsdecode(e[3:]) for e in git(root, "status", "--porcelain=v1", "-z",
+                                                  "--untracked-files=all").split(b"\0")
+                 if e.startswith(b"??")]
+    git(root, "reset", "-q", "--hard", start)
+    for name in untracked:
+        (root / name).unlink(missing_ok=True)
+    for name in sorted(declared, key=len, reverse=True):
+        for folder in [root / name, *(root / name).parents]:
+            if folder == root or not folder.is_dir() or any(folder.iterdir()):
+                break
+            folder.rmdir()
+
+
 def update(root, files, reset_dashboard=False):
     git_root(root)
     actions, notes, base, target = plan_update(root, files, reset_dashboard)
-    if not actions:
+    steps = pending_steps(root, base, files)
+    report = []
+    if steps:
+        if git(root, "status", "--porcelain").strip():
+            raise UpdateStopped(["the working tree has uncommitted or untracked changes; "
+                                 "commit or stash them before an update that migrates the project"])
+        try:
+            start = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
+        except subprocess.CalledProcessError:
+            raise UpdateStopped(["the repository has no commit yet; commit the installed kit first"]) from None
+        declared = set()
+        try:
+            report = run_migrations(root, steps, files, declared)
+            actions, notes, base, target = plan_update(root, files, reset_dashboard)
+            declared.update(name for _, name, _, _ in actions)
+            apply_update(root, actions)
+        except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+            if isinstance(exc, RollbackIncomplete):
+                raise
+            reason = exc.stderr.decode("utf-8", "replace").strip() if isinstance(
+                exc, subprocess.CalledProcessError) and exc.stderr else str(exc)
+            reset_migrations(root, start, declared, reason)
+            raise MigrationFailed(f"Update stopped and reset to commit {start[:12]}: {reason}") from None
+    elif not actions:
         return f"Systems42 {target['release']} is already installed; nothing to update.", notes
-    apply_update(root, actions)
+    else:
+        apply_update(root, actions)
     counts = {"replaced": 0, "added": 0, "removed": 0}
     for kind, name, before, _ in actions:
         if name == MANIFEST:
             continue
         counts["removed" if kind == "delete" else "added" if before is None else "replaced"] += 1
     summary = ", ".join(f"{n} {k}" for k, n in counts.items())
-    return f"Updated Systems42 from {base['release']} to {target['release']}: {summary}.", notes
+    return f"Updated Systems42 from {base['release']} to {target['release']}: {summary}.", report + notes
 
 
 def assemble(root, output, tag):

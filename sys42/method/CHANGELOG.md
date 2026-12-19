@@ -13,6 +13,11 @@ Unreleased changes sit at the top until the next Starter Kit release.
 ## [Unreleased]
 
 ### Added
+- **`update` runs migration steps when the metamodel version rises** (FR-066).
+  A release ships one frozen step per version step in
+  `sys42/method/migrations/`; `update` runs them in order before it updates
+  the Systems42 files, commits moves and rewrites separately, lists what needs
+  a human decision, and resets the project if a step fails.
 - **`install.py update` moves an installed kit to another release** (FR-064).
   It uses the installed manifest as its baseline, replaces Systems42 files you
   have not edited, adds new ones and removes retired ones, and never touches

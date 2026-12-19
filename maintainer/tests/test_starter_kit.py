@@ -258,8 +258,8 @@ CONFIG = "sys42/sys42.yaml"
 MANIFEST = "sys42/method/install-manifest.json"
 
 
-class UpdateTests(unittest.TestCase):
-    """Move an installed kit from an "old" to a "new" kit built from this checkout."""
+class UpdateBase(unittest.TestCase):
+    """Kits built from this checkout ("old" and "new") and projects installed from them."""
 
     @classmethod
     def setUpClass(cls):
@@ -323,6 +323,11 @@ class UpdateTests(unittest.TestCase):
             self.assertIn(text, result.stderr)
         self.assertEqual(self.snapshot(target), before)
         return result
+
+
+
+class UpdateTests(UpdateBase):
+    """Move an installed kit from the "old" to the "new" kit (FR-064)."""
 
     def test_update_replaces_adds_removes_and_keeps_project_work(self):
         target = self.project()
@@ -568,6 +573,172 @@ class UpdateTests(unittest.TestCase):
         run("git", "init", "-q", cwd=target)
         result = self.update(target, success=False)
         self.assertIn("No installed Starter Kit", result.stderr)
+
+
+STEP = r'''
+import json, pathlib, sys
+command, root = sys.argv[1], pathlib.Path(sys.argv[2])
+OLD, NEW = "sys42/spec/wiki/issues", "sys42/spec/wiki/archive/questions"
+MODE = "%s"
+if command == "plan":
+    if MODE == "blocked":
+        print(json.dumps({"blocked": ["needs a human"]}))
+    elif MODE in ("empty", "fail-later"):
+        print(json.dumps({}))
+    elif MODE == "decide-only":
+        print(json.dumps({"decide": ["Check the brand folder"]}))
+    else:
+        pages = sorted(p.name for p in (root / OLD).glob("*.md"))
+        print(json.dumps({"moves": [[OLD, NEW]], "rewrites": [f"{NEW}/{n}" for n in pages],
+                          "decide": ["Review sys42/custom/templates/README.md"]}))
+elif command == "rewrite":
+    if MODE in ("fail", "fail-later"):
+        sys.exit("rewrite broke")
+    if MODE == "stray":
+        (root / "README.md").write_text("changed meanwhile\n")
+        sys.exit("rewrite broke")
+    for page in (root / NEW).glob("*.md"):
+        page.write_text(page.read_text().replace("type: issue", "type: question"))
+'''
+PAGE = "sys42/spec/wiki/issues/ISS-001-example.md"
+MOVED = "sys42/spec/wiki/archive/questions/ISS-001-example.md"
+VERSION = "sys42/method/metamodel/metamodel-version.md"
+
+
+class MigrationTests(UpdateBase):
+    """update runs frozen migration steps between metamodel versions (FR-066)."""
+
+    @classmethod
+    def versioned(cls, release, version, steps=(), change=None):
+        def apply(files):
+            body, mode = files[VERSION]
+            files[VERSION] = (body.replace(b'version: "0.8"', f'version: "{version}"'.encode()), mode)
+            for name, step_mode in steps:
+                files[f"sys42/method/migrations/{name}"] = ((STEP % step_mode).encode(), 0o644)
+            if change:
+                change(files)
+        return cls.kit(release, apply)
+
+    def committed_project(self):
+        target = self.project()
+        for key, value in (("user.name", "Test"), ("user.email", "test@example.test")):
+            run("git", "config", key, value, cwd=target)
+        (target / PAGE).write_text("---\ntype: issue\n---\n# Example\n")
+        (target / "README.md").write_text("Our project\n")
+        run("git", "add", "-A", cwd=target)
+        run("git", "commit", "-q", "-m", "Install Systems42", cwd=target)
+        return target
+
+    def head(self, target):
+        return run("git", "rev-parse", "HEAD", cwd=target).stdout.strip()
+
+    def log(self, target):
+        return run("git", "log", "--format=%s", cwd=target).stdout.splitlines()
+
+    def assert_reset(self, target, kit, *expected):
+        start, before = self.head(target), self.snapshot(target)
+        result = self.update(target, kit, success=False)
+        self.assertNotEqual(result.returncode, 0)
+        for text in expected:
+            self.assertIn(text, result.stderr)
+        self.assertEqual(self.head(target), start)
+        self.assertEqual(self.snapshot(target), before)
+        self.assertEqual(run("git", "status", "--porcelain", cwd=target).stdout, "")
+
+    def test_steps_commit_moves_then_rewrites_and_keep_history(self):
+        target = self.committed_project()
+        result = self.update(target, self.versioned("m1", "0.9", [("0.8-to-0.9.py", "move")]))
+        self.assertIn("Migrated metamodel 0.8 to 0.9", result.stderr)
+        self.assertIn("To decide: Review sys42/custom/templates/README.md", result.stderr)
+        log = self.log(target)
+        self.assertEqual(log[:2], ["Migrate: metamodel 0.8 to 0.9 (rewrite)", "Migrate: metamodel 0.8 to 0.9 (move)"])
+        self.assertIn("type: question", (target / MOVED).read_text())
+        self.assertFalse((target / PAGE).exists())
+        follow = run("git", "log", "--follow", "--format=%s", "--", MOVED, cwd=target).stdout
+        self.assertIn("Install Systems42", follow)
+        message = run("git", "log", "-1", "--format=%B", cwd=target).stdout
+        self.assertIn("Review sys42/custom/templates/README.md", message)
+        status = run("git", "status", "--porcelain", cwd=target).stdout
+        self.assertIn(VERSION, status)  # the file update stays uncommitted
+        self.assertIn(b'version: "0.9"', (target / VERSION).read_bytes())
+
+    def test_empty_step_commits_nothing_and_decision_only_step_commits_its_list(self):
+        target = self.committed_project()
+        start = self.head(target)
+        self.update(target, self.versioned("m2", "0.9", [("0.8-to-0.9.py", "empty")]))
+        self.assertEqual(self.head(target), start)
+        self.assertIn(b'version: "0.9"', (target / VERSION).read_bytes())
+
+        target = self.committed_project()
+        self.update(target, self.versioned("m3", "0.9", [("0.8-to-0.9.py", "decide-only")]))
+        self.assertEqual(self.log(target)[0], "Migrate: metamodel 0.8 to 0.9 (decisions)")
+        self.assertIn("Check the brand folder", run("git", "log", "-1", "--format=%B", cwd=target).stdout)
+
+    def test_dirty_or_untracked_tree_or_conflict_stops_before_any_step(self):
+        kit = self.versioned("m4", "0.9", [("0.8-to-0.9.py", "move")], self.changes)
+        target = self.committed_project()
+        (target / "README.md").write_text("edited\n")
+        self.assert_stopped(target, "uncommitted or untracked", kit=kit)
+        target = self.committed_project()
+        (target / "notes.txt").write_text("new\n")
+        self.assert_stopped(target, "uncommitted or untracked", kit=kit)
+        target = self.committed_project()
+        (target / SKILL).write_bytes(b"our edit\n")
+        run("git", "commit", "-q", "-am", "Edit a skill", cwd=target)
+        start = self.head(target)
+        self.assert_stopped(target, f"conflict: {SKILL}", kit=kit)
+        self.assertEqual(self.head(target), start)
+
+    def test_failing_blocked_or_colliding_step_resets_to_the_start(self):
+        for name, mode, expected in (("m5", "fail", "rewrite broke"), ("m6", "blocked", "needs a human"),
+                                     ("m7", "move", "already exists")):
+            with self.subTest(mode=name):
+                target = self.committed_project()
+                if name == "m7":
+                    (target / MOVED).parent.mkdir(parents=True)
+                    (target / MOVED).write_text("in the way\n")
+                    run("git", "add", "-A", cwd=target)
+                    run("git", "commit", "-q", "-m", "Block the move", cwd=target)
+                kit = self.versioned(name, "0.9", [("0.8-to-0.9.py", mode)])
+                self.assert_reset(target, kit, expected, "reset to commit")
+
+    def test_second_step_failing_resets_the_whole_chain(self):
+        target = self.committed_project()
+        kit = self.versioned("m8", "0.10", [("0.8-to-0.9.py", "move"), ("0.9-to-0.10.py", "fail-later")])
+        self.assert_reset(target, kit, "rewrite broke")
+        self.assertTrue((target / PAGE).exists())
+
+    def test_unexpected_change_during_a_failing_run_is_kept_and_reported(self):
+        target = self.committed_project()
+        start = self.head(target)
+        result = self.update(target, self.versioned("m9", "0.9", [("0.8-to-0.9.py", "stray")]), success=False)
+        self.assertIn("Nothing was reset", result.stderr)
+        self.assertIn("README.md", result.stderr)
+        self.assertIn(start, result.stderr)
+        self.assertEqual((target / "README.md").read_text(), "changed meanwhile\n")
+
+    def test_missing_chain_or_edited_version_file_stops(self):
+        target = self.committed_project()
+        self.assert_stopped(target, "no migration path from metamodel 0.8 to 0.9", kit=self.versioned("m10", "0.9"))
+        target = self.committed_project()
+        (target / VERSION).write_bytes((target / VERSION).read_bytes() + b"\nlocal note\n")
+        run("git", "commit", "-q", "-am", "Edit the version file", cwd=target)
+        kit = self.versioned("m11", "0.9", [("0.8-to-0.9.py", "move")])
+        self.assert_stopped(target, f"conflict: {VERSION}", kit=kit)
+
+    def test_shipped_steps_form_a_chain_from_0_8_to_the_current_version(self):
+        k = self.installer
+        current = k.metamodel_version((ROOT / VERSION).read_bytes())
+        steps = {}
+        for path in (ROOT / "sys42/method/migrations").glob("*.py"):
+            match = k.STEP_NAME.fullmatch(path.name)
+            self.assertTrue(match, path.name)
+            steps[match[1]] = match[2]
+        version = "0.8"
+        while version != current:
+            self.assertIn(version, steps, f"no step from metamodel {version}")
+            version = steps.pop(version)
+        self.assertEqual(steps, {}, "steps outside the chain")
 
 
 if __name__ == "__main__":

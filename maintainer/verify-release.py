@@ -209,6 +209,21 @@ def stage_update(previous, tag, work, assets):
             return None
         return t
 
+    def commit_all(t, message):
+        """Commit the test project, as a migrating update needs a clean working tree."""
+        for key, value in (("user.name", "Release check"), ("user.email", "release-check@example.test")):
+            run(["git", "config", key, value], cwd=t)
+        run(["git", "add", "-A"], cwd=t)
+        r = run(["git", "commit", "-q", "-m", message], cwd=t)
+        check(f"test project committed: {message}", r.returncode == 0, out(r)[-200:])
+
+    def metamodel(text):
+        match = re.search(r'^version:\s*"?([0-9.]+)"?', text, re.M)
+        return match[1] if match else None
+
+    with zipfile.ZipFile(kit) as archive:
+        target_version = metamodel(archive.read("sys42/method/metamodel/metamodel-version.md").decode("utf-8"))
+
     def update(t, zip_path, *extra):
         return run([sys.executable, assets / "install.py", "update", "--zip", zip_path, "--target", t, *extra])
 
@@ -228,8 +243,16 @@ def stage_update(previous, tag, work, assets):
         for name, body in work_files.items():
             (t / name).parent.mkdir(parents=True, exist_ok=True)
             (t / name).write_text(body, encoding="utf-8", newline="\n")
+        commit_all(t, "Project work")
+        installed_version = metamodel((t / "sys42/method/metamodel/metamodel-version.md").read_text(encoding="utf-8"))
         r = update(t, kit)
         check("update to the candidate succeeds", r.returncode == 0, out(r)[-300:])
+        if installed_version != target_version:
+            version_now = metamodel((t / "sys42/method/metamodel/metamodel-version.md").read_text(encoding="utf-8"))
+            check(f"metamodel moved from {installed_version} to {target_version}",
+                  version_now == target_version, str(version_now))
+            check("update reports the migration steps it ran",
+                  f"to {target_version}." in out(r) and "Migrated metamodel" in out(r), out(r)[-300:])
         check("project files are unchanged",
               config.read_text(encoding="utf-8") == text
               and all((t / n).read_text(encoding="utf-8") == b for n, b in work_files.items()))
@@ -269,6 +292,7 @@ def stage_update(previous, tag, work, assets):
             changed = [name]
         edited = t / changed[0]
         edited.write_bytes(edited.read_bytes() + b"\nA local edit.\n")
+        commit_all(t, "A local edit")
         before = tree(t)
         r = update(t, target_kit)
         check(f"update reports the conflict in {changed[0]}",
