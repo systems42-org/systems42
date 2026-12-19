@@ -304,25 +304,40 @@ class UpdateBase(unittest.TestCase):
     def project(self, kit=None):
         target = Path(tempfile.mkdtemp(prefix="update project ", dir=self.work))
         run("git", "init", "-q", cwd=target)
+        for key, value in (("user.name", "Test"), ("user.email", "test@example.test")):
+            run("git", "config", key, value, cwd=target)
         run(sys.executable, str(INSTALLER), "install", "--zip", str(kit or self.old), "--target", str(target))
+        self.commit(target, "Install Systems42")
         return target
 
-    def update(self, target, kit=None, *extra, success=True):
+    def commit(self, target, message="Project work"):
+        run("git", "add", "-A", cwd=target)
+        run("git", "commit", "-q", "--allow-empty", "-m", message, cwd=target)
+
+    def update(self, target, kit=None, *extra, success=True, commit=True):
+        """Run update; by default commit local edits first, as update needs a clean tree."""
+        if commit:
+            self.commit(target)
         return run(sys.executable, str(INSTALLER), "update", "--zip", str(kit or self.new),
                    "--target", str(target), *extra, success=success)
+
+    def head(self, target):
+        return run("git", "rev-parse", "HEAD", cwd=target).stdout.strip()
 
     def snapshot(self, target):
         return {p.relative_to(target).as_posix(): (p.read_bytes(), p.stat().st_mode)
                 for p in target.rglob("*") if p.is_file() and ".git" not in p.relative_to(target).parts}
 
     def assert_stopped(self, target, *expected, kit=None):
-        before = self.snapshot(target)
-        result = self.update(target, kit, success=False)
+        self.commit(target)
+        start, before = self.head(target), self.snapshot(target)
+        result = self.update(target, kit, success=False, commit=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("nothing was changed", result.stderr)
         for text in expected:
             self.assertIn(text, result.stderr)
         self.assertEqual(self.snapshot(target), before)
+        self.assertEqual(self.head(target), start)
         return result
 
 
@@ -354,7 +369,7 @@ class UpdateTests(UpdateBase):
         with zipfile.ZipFile(self.new) as archive:
             self.assertEqual((target / MANIFEST).read_bytes(), archive.read(MANIFEST))
         before = self.snapshot(target)
-        self.assertIn("nothing to update", self.update(target).stdout)
+        self.assertIn("nothing to update", self.update(target, commit=False).stdout)  # also uncommitted
         self.assertEqual(self.snapshot(target), before)
 
     def test_conflicts_are_all_listed_and_nothing_is_written(self):
@@ -466,39 +481,6 @@ class UpdateTests(UpdateBase):
         folder.symlink_to(outside, target_is_directory=True)
         self.assert_stopped(target, "linked or blocked path: .agents/skills/sys42-capture")
 
-    def test_failure_rolls_back_and_reports_files_changed_meanwhile(self):
-        k = self.installer
-        files = k.read_kit(self.new.read_bytes())
-        target = self.project()
-        before = self.snapshot(target)
-        real = Path.replace
-        calls = []
-
-        def flaky(path, destination):
-            calls.append(destination)
-            if len(calls) == 3:
-                raise OSError("disk full")
-            return real(path, destination)
-
-        with patch.object(Path, "replace", flaky), self.assertRaisesRegex(OSError, "disk full"):
-            k.update(target.resolve(), files)
-        self.assertEqual(self.snapshot(target), before)
-
-        calls.clear()
-        def edit_then_fail(path, destination):
-            calls.append(destination)
-            if len(calls) == 3:
-                Path(calls[0]).write_bytes(b"saved by an editor meanwhile\n")
-                raise OSError("disk full")
-            return real(path, destination)
-
-        with patch.object(Path, "replace", edit_then_fail), \
-                self.assertRaisesRegex(ValueError, "Rollback incomplete") as raised:
-            k.update(target.resolve(), files)
-        changed = Path(calls[0]).relative_to(target.resolve()).as_posix()
-        self.assertIn(changed, str(raised.exception))
-        self.assertEqual(Path(calls[0]).read_bytes(), b"saved by an editor meanwhile\n")
-
     def test_retiring_a_whole_folder_removes_it(self):
         folder = "sys42-capture"  # several files in one folder
         def retire(files):
@@ -509,57 +491,6 @@ class UpdateTests(UpdateBase):
         self.assertIn("removed", result.stdout)
         self.assertFalse((target / ".agents/skills" / folder).exists())
         self.assertFalse((target / ".claude/skills" / folder).exists())
-
-    def test_failure_while_creating_a_file_removes_it(self):
-        k = self.installer
-        files = k.read_kit(self.new.read_bytes())
-        target = self.project()
-        before = self.snapshot(target)
-        real = Path.chmod
-
-        def failing(path, mode, **kwargs):
-            if path.name == Path(ADDED).name:
-                raise OSError("permission denied")
-            return real(path, mode, **kwargs)
-
-        with patch.object(Path, "chmod", failing), self.assertRaisesRegex(OSError, "permission denied"):
-            k.update(target.resolve(), files)
-        self.assertEqual(self.snapshot(target), before)
-
-    @unittest.skipIf(os.name == "nt", "symlinks need privileges on Windows")
-    def test_rollback_does_not_follow_a_link_placed_at_a_deleted_path(self):
-        k = self.installer
-        files = k.read_kit(self.new.read_bytes())
-        target = self.project().resolve()
-        outside = self.work / "outside target.md"
-        outside.write_bytes(b"not ours\n")
-        real = Path.replace
-        calls = []
-
-        def link_then_fail(path, destination):
-            calls.append(destination)
-            if len(calls) == 3:
-                self.assertFalse((target / RETIRED).exists())
-                (target / RETIRED).symlink_to(outside)
-                raise OSError("disk full")
-            return real(path, destination)
-
-        with patch.object(Path, "replace", link_then_fail), \
-                self.assertRaisesRegex(ValueError, "Rollback incomplete") as raised:
-            k.update(target, files)
-        self.assertIn(RETIRED, str(raised.exception))
-        self.assertEqual(outside.read_bytes(), b"not ours\n")
-
-    def test_file_changed_between_planning_and_applying_stops(self):
-        k = self.installer
-        files = k.read_kit(self.new.read_bytes())
-        target = self.project().resolve()
-        actions, _, _, _ = k.plan_update(target, files)
-        (target / SKILL).write_bytes(b"edited after planning\n")
-        before = self.snapshot(target)
-        with self.assertRaisesRegex(ValueError, "changed during the update"):
-            k.apply_update(target, actions)
-        self.assertEqual(self.snapshot(target), before)
 
     def test_same_release_name_with_other_content_still_updates(self):
         def change(files):
@@ -572,20 +503,53 @@ class UpdateTests(UpdateBase):
     def test_update_needs_an_installed_kit(self):
         target = Path(tempfile.mkdtemp(dir=self.work))
         run("git", "init", "-q", cwd=target)
+        result = self.update(target, success=False, commit=False)
+        self.assertIn("no commit yet", result.stderr)
+        for key, value in (("user.name", "Test"), ("user.email", "test@example.test")):
+            run("git", "config", key, value, cwd=target)
         result = self.update(target, success=False)
         self.assertIn("No installed Starter Kit", result.stderr)
 
+    def test_uncommitted_or_untracked_work_stops(self):
+        target = self.project()
+        run("git", "config", "status.showUntrackedFiles", "no", cwd=target)
+        (target / "notes.txt").write_text("not committed\n")
+        before = self.snapshot(target)
+        result = self.update(target, success=False, commit=False)
+        self.assertIn("uncommitted or untracked", result.stderr)
+        self.assertEqual(self.snapshot(target), before)
+        self.commit(target)
+        (target / "README.md").write_text("edited\n")
+        self.assertIn("uncommitted or untracked", self.update(target, success=False, commit=False).stderr)
+
+    def test_failure_is_undone_by_git(self):
+        k = self.installer
+        files = k.read_kit(self.new.read_bytes())
+        target = self.project().resolve()
+        start, before = self.head(target), self.snapshot(target)
+        real = Path.write_bytes
+        calls = []
+
+        def flaky(path, data):
+            calls.append(path)
+            if len(calls) == 3:
+                raise OSError("disk full")
+            return real(path, data)
+
+        with patch.object(Path, "write_bytes", flaky), self.assertRaisesRegex(ValueError, "disk full"):
+            k.update(target, files)
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(self.head(target), start)
+        self.assertEqual(self.snapshot(target), before)
+        self.assertEqual(run("git", "status", "--porcelain", "--untracked-files=all", cwd=target).stdout, "")
+
 
 STEP = r'''
-import json, pathlib, subprocess, sys
+import json, pathlib, sys
 command, root = sys.argv[1], pathlib.Path(sys.argv[2])
 MODE = "%s"
-OLD = "sys42/spec/wiki/issues"
-NEW = "outside/sub/questions" if MODE == "link" else "sys42/spec/wiki/archive/questions"
+OLD, NEW = "sys42/spec/wiki/issues", "sys42/spec/wiki/archive/questions"
 if command == "plan":
-    if MODE == "stage":
-        (root / "README.md").write_text("staged meanwhile\n")
-        subprocess.run(["git", "add", "README.md"], cwd=root, check=True)
     if MODE == "blocked":
         print(json.dumps({"blocked": ["needs a human"]}))
     elif MODE in ("empty", "fail-later"):
@@ -593,15 +557,9 @@ if command == "plan":
     elif MODE == "decide-only":
         print(json.dumps({"decide": ["Check the brand folder"]}))
     else:
-        pages = sorted(p.name for p in (root / OLD).glob("*.md"))
-        extra = [f"{NEW}/notes.tmp"] if MODE == "new-ignored" else []
-        print(json.dumps({"moves": [[OLD, NEW]], "rewrites": [f"{NEW}/{n}" for n in pages] + extra,
-                          "decide": ["Review sys42/custom/templates/README.md"]}))
+        print(json.dumps({"moves": [[OLD, NEW]], "decide": ["Review sys42/custom/templates/README.md"]}))
 elif command == "rewrite":
     if MODE in ("fail", "fail-later"):
-        sys.exit("rewrite broke")
-    if MODE == "stray":
-        (root / "README.md").write_text("changed meanwhile\n")
         sys.exit("rewrite broke")
     for page in (root / NEW).glob("*.md"):
         page.write_text(page.read_text().replace("type: issue", "type: question"))
@@ -636,23 +594,18 @@ class MigrationTests(UpdateBase):
 
     def committed_project(self):
         target = self.project(self.base)
-        for key, value in (("user.name", "Test"), ("user.email", "test@example.test")):
-            run("git", "config", key, value, cwd=target)
         (target / PAGE).write_text("---\ntype: issue\n---\n# Example\n")
         (target / "README.md").write_text("Our project\n")
-        run("git", "add", "-A", cwd=target)
-        run("git", "commit", "-q", "-m", "Install Systems42", cwd=target)
+        self.commit(target, "Add a page")
         return target
-
-    def head(self, target):
-        return run("git", "rev-parse", "HEAD", cwd=target).stdout.strip()
 
     def log(self, target):
         return run("git", "log", "--format=%s", cwd=target).stdout.splitlines()
 
     def assert_reset(self, target, kit, *expected):
+        self.commit(target)
         start, before = self.head(target), self.snapshot(target)
-        result = self.update(target, kit, success=False)
+        result = self.update(target, kit, success=False, commit=False)
         self.assertNotEqual(result.returncode, 0)
         for text in expected:
             self.assertIn(text, result.stderr)
@@ -670,7 +623,7 @@ class MigrationTests(UpdateBase):
         self.assertIn("type: question", (target / MOVED).read_text())
         self.assertFalse((target / PAGE).exists())
         follow = run("git", "log", "--follow", "--format=%s", "--", MOVED, cwd=target).stdout
-        self.assertIn("Install Systems42", follow)
+        self.assertIn("Add a page", follow)
         message = run("git", "log", "-1", "--format=%B", cwd=target).stdout
         self.assertIn("Review sys42/custom/templates/README.md", message)
         status = run("git", "status", "--porcelain", cwd=target).stdout
@@ -680,29 +633,21 @@ class MigrationTests(UpdateBase):
     def test_empty_step_commits_nothing_and_decision_only_step_commits_its_list(self):
         target = self.committed_project()
         start = self.head(target)
-        self.update(target, self.versioned("m2", "0.9", [("0.8-to-0.9.py", "empty")]))
+        self.update(target, self.versioned("m2", "0.9", [("0.8-to-0.9.py", "empty")]), commit=False)
         self.assertEqual(self.head(target), start)
         self.assertIn(b'version: "0.9"', (target / VERSION).read_bytes())
 
         target = self.committed_project()
-        self.update(target, self.versioned("m3", "0.9", [("0.8-to-0.9.py", "decide-only")]))
+        self.update(target, self.versioned("m3", "0.9", [("0.8-to-0.9.py", "decide-only")]), commit=False)
         self.assertEqual(self.log(target)[0], "Migrate: metamodel 0.8 to 0.9 (decisions)")
         self.assertIn("Check the brand folder", run("git", "log", "-1", "--format=%B", cwd=target).stdout)
 
-    def test_dirty_or_untracked_tree_or_conflict_stops_before_any_step(self):
+    def test_conflict_stops_before_any_step(self):
         kit = self.versioned("m4", "0.9", [("0.8-to-0.9.py", "move")], self.changes)
         target = self.committed_project()
-        (target / "README.md").write_text("edited\n")
-        self.assert_stopped(target, "uncommitted or untracked", kit=kit)
-        target = self.committed_project()
-        (target / "notes.txt").write_text("new\n")
-        self.assert_stopped(target, "uncommitted or untracked", kit=kit)
-        target = self.committed_project()
         (target / SKILL).write_bytes(b"our edit\n")
-        run("git", "commit", "-q", "-am", "Edit a skill", cwd=target)
-        start = self.head(target)
         self.assert_stopped(target, f"conflict: {SKILL}", kit=kit)
-        self.assertEqual(self.head(target), start)
+        self.assertTrue((target / PAGE).exists())
 
     def test_failing_blocked_or_colliding_step_resets_to_the_start(self):
         for name, mode, expected in (("m5", "fail", "rewrite broke"), ("m6", "blocked", "needs a human"),
@@ -723,15 +668,6 @@ class MigrationTests(UpdateBase):
         self.assert_reset(target, kit, "rewrite broke")
         self.assertTrue((target / PAGE).exists())
 
-    def test_unexpected_change_during_a_failing_run_is_kept_and_reported(self):
-        target = self.committed_project()
-        start = self.head(target)
-        result = self.update(target, self.versioned("m9", "0.9", [("0.8-to-0.9.py", "stray")]), success=False)
-        self.assertIn("Nothing was reset", result.stderr)
-        self.assertIn("README.md", result.stderr)
-        self.assertIn(start, result.stderr)
-        self.assertEqual((target / "README.md").read_text(), "changed meanwhile\n")
-
     def test_missing_chain_or_edited_version_file_stops(self):
         target = self.committed_project()
         self.assert_stopped(target, "no migration path from metamodel 0.8 to 0.9", kit=self.versioned("m10", "0.9"))
@@ -741,55 +677,12 @@ class MigrationTests(UpdateBase):
         kit = self.versioned("m11", "0.9", [("0.8-to-0.9.py", "move")])
         self.assert_stopped(target, f"conflict: {VERSION}", kit=kit)
 
-    def test_untracked_file_hidden_by_git_config_still_stops(self):
-        target = self.committed_project()
-        run("git", "config", "status.showUntrackedFiles", "no", cwd=target)
-        (target / "sys42/spec/wiki/issues/draft.md").write_text("not committed\n")
-        self.assert_stopped(target, "uncommitted or untracked",
-                            kit=self.versioned("m12", "0.9", [("0.8-to-0.9.py", "move")]))
-        self.assertTrue((target / "sys42/spec/wiki/issues/draft.md").exists())
-
     def test_ignored_files_in_a_moved_folder_stop_and_reset(self):
         target = self.committed_project()
         (target / ".git/info/exclude").write_text("*.tmp\n")
         (target / "sys42/spec/wiki/issues/scratch.tmp").write_text("ignored work\n")
         self.assert_reset(target, self.versioned("m13", "0.9", [("0.8-to-0.9.py", "move")]), "ignored files")
         self.assertTrue((target / "sys42/spec/wiki/issues/scratch.tmp").exists())
-
-    def test_change_staged_by_someone_else_is_not_committed(self):
-        target = self.committed_project()
-        start = self.head(target)
-        result = self.update(target, self.versioned("m14", "0.9", [("0.8-to-0.9.py", "stage")]), success=False)
-        self.assertIn("Nothing was reset", result.stderr)
-        self.assertEqual(self.head(target), start)
-        self.assertEqual((target / "README.md").read_text(), "staged meanwhile\n")
-
-    def test_rollback_never_removes_a_folder_behind_a_link(self):
-        target = self.committed_project()
-        outside = Path(tempfile.mkdtemp(dir=self.work))
-        (outside / "sub").mkdir()
-        (target / "outside").symlink_to(outside, target_is_directory=True)
-        run("git", "add", "outside", cwd=target)
-        run("git", "commit", "-q", "-m", "Link", cwd=target)
-        self.assert_reset(target, self.versioned("m15", "0.9", [("0.8-to-0.9.py", "link")]), "linked path")
-        self.assertTrue((outside / "sub").is_dir())
-
-    def test_rewrite_never_follows_a_link(self):
-        outside = Path(tempfile.mkdtemp(dir=self.work)) / "external.md"
-        outside.write_text("type: issue\n")
-        target = self.committed_project()
-        (target / "sys42/spec/wiki/issues/ISS-002-other.md").symlink_to(outside)
-        run("git", "add", "-A", cwd=target)
-        run("git", "commit", "-q", "-m", "Link a page", cwd=target)
-        kit = self.versioned("m17", "0.9", [("0.8-to-0.9.py", "move")])
-        self.assert_reset(target, kit, "cannot rewrite a linked or ignored file")
-        self.assertEqual(outside.read_text(), "type: issue\n")
-
-    def test_rewrite_may_not_create_an_ignored_file(self):
-        target = self.committed_project()
-        (target / ".git/info/exclude").write_text("*.tmp\n")
-        kit = self.versioned("m18", "0.9", [("0.8-to-0.9.py", "new-ignored")])
-        self.assert_reset(target, kit, "cannot rewrite a linked or ignored file")
 
     def test_steps_may_not_name_method_folders_or_start_twice(self):
         k = self.installer

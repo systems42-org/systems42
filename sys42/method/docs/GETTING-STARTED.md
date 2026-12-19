@@ -288,22 +288,22 @@ Systems42 file you edited stays as it is when the release leaves it alone.
 
 If you edited a file that the release also changes, `update` lists every such
 conflict, changes nothing and stops. Move your change to `sys42/custom/` or
-undo it, then run `update` again. Commit your work before updating, so
-`git diff` shows exactly what the update changed.
+undo it, then run `update` again.
+
+`update` needs a clean working tree: commit or stash your work first. Then
+`git diff` shows exactly what the update changed, and if the update fails,
+Git returns the project to the commit it started from.
 
 `dashboard_version` in `sys42/sys42.yaml` moves to the dashboard the new
 release was tested with. If you set another version yourself, `update` keeps
 it and says so; add `--reset-dashboard` to switch to the tested one.
 
 When the release raises the metamodel version and project files have to move
-or change, `update` first runs the release's migration steps. They need a
-clean working tree, and each step commits its moves and its rewrites on its
-own, so Git keeps every file's history. Anything a step cannot decide alone is
-listed in the output and in the commit message. If a step fails, `update`
-returns the project to where it started. Only if other files changed during
-the run does it leave everything as it is and name the commit to return to by
-hand. The update of the Systems42 files
-afterwards stays uncommitted, as without migrations.
+or change, `update` first runs the release's migration steps. Each step
+commits its moves and its rewrites on its own, so Git keeps every file's
+history. Anything a step cannot decide alone is listed in the output and in
+the commit message. The update of the Systems42 files afterwards stays
+uncommitted, as without migrations.
 
 Start Bootstrap in the installed repository. The installer preserves existing
 agent instructions. If your repository already has a `CLAUDE.md`, ensure it

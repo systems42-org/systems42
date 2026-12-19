@@ -24,7 +24,8 @@ Unreleased changes sit at the top until the next Starter Kit release.
   your spec, `sys42/custom/` or project settings. If an edited file is also
   changed by the release, it lists every conflict and writes nothing. A
   dashboard version you set yourself is kept unless you add
-  `--reset-dashboard`.
+  `--reset-dashboard`. It needs a clean working tree, so Git undoes a
+  failed update.
 
 ### Changed
 - **`SHA256SUMS` lists the setup skill too.** A release's checksum file now

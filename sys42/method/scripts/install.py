@@ -346,6 +346,8 @@ def install(root, files, initialize):
 # A three-way comparison per path: base (the installed manifest), local (the
 # working tree) and target (the selected kit). Absence is a state of its own.
 # The update plans everything first and writes nothing if anything conflicts.
+# It needs a clean working tree: on a failure Git resets the project to the
+# commit it started from.
 
 OWNERS = ("systems42", "project", "shared")
 VERSION_LINE = re.compile(rb'^dashboard_version:[ \t]*"?([0-9][0-9A-Za-z.+-]*)"?', re.M)
@@ -566,85 +568,20 @@ def plan_update(root, files, reset_dashboard=False):
     return actions, notes, base, target
 
 
-class RollbackIncomplete(ValueError):
-    pass
-
-
-def replace_file(path, data, mode):
-    """Replace or create path through a temporary file; a link at path is replaced, not followed."""
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
-        temp = Path(out.name)
-    try:
-        temp.write_bytes(data)
-        temp.chmod(mode)
-        temp.replace(path)
-    finally:
-        temp.unlink(missing_ok=True)
-
-
-UNFINISHED = object()
-
-
 def apply_update(root, actions):
-    """Apply planned actions as one transaction; undo them on failure."""
-    done, folders = [], []
-    try:
-        for kind, name, before, after in actions:
-            path = root / name
-            if check_local_path(root, name) or read_state(path) != before:
-                raise ValueError(f"{name} changed during the update")
-            if kind == "delete":
-                path.unlink()
-                done.append([name, before, None])
-                continue
-            if before is None:
-                for folder in reversed([f for f in path.parents if root in f.parents and not f.exists()]):
-                    folder.mkdir()
-                    folders.append(folder)
-                with path.open("xb") as out:
-                    done.append([name, None, UNFINISHED])
-                    out.write(after[0])
-                path.chmod(after[1])
-            else:
-                replace_file(path, *after)
-                done.append([name, before, UNFINISHED])
-            done[-1][2] = read_state(path)
-    except (OSError, ValueError) as exc:
-        left = []
-        for name, before, written in reversed(done):
-            path = root / name
-            try:
-                current = read_state(path)
-                if check_local_path(root, name) or (written is not UNFINISHED and current != written):
-                    left.append(name)
-                elif before is None:
-                    path.unlink(missing_ok=True)
-                else:
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    replace_file(path, *before)
-            except OSError:
-                left.append(name)
-        for folder in reversed(folders):
-            try:
-                folder.rmdir()
-            except OSError:
-                pass
-        if left:
-            raise RollbackIncomplete(
-                f"Update failed ({exc}). Rollback incomplete: these files changed during the update "
-                "and were left as they are: " + ", ".join(left)) from exc
-        raise
-    # Remove folders that retired files left empty; a failure here changes nothing.
-    for kind, name, _, _ in actions:
-        if kind != "delete":
-            continue
-        for folder in (root / name).parents:
-            try:
+    """Write the planned files. update has checked that Git can undo all of it."""
+    for kind, name, _, after in actions:
+        path = root / name
+        if kind == "delete":
+            path.unlink()
+            for folder in path.parents:  # remove folders the retired files leave empty
                 if folder == root or any(folder.iterdir()):
                     break
                 folder.rmdir()
-            except OSError:
-                break
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(after[0])
+        path.chmod(after[1])
 
 
 # --- migration steps (FR-066) -----------------------------------------------
@@ -658,10 +595,6 @@ MIGRATIONS = "sys42/method/migrations/"
 VERSION_FILE = "sys42/method/metamodel/metamodel-version.md"
 STEP_NAME = re.compile(r"([0-9]+(?:\.[0-9]+)*)-to-([0-9]+(?:\.[0-9]+)*)\.py")
 VERSION_FIELD = re.compile(rb'\A---\r?\n(?:.*\r?\n)*?version:[ \t]*"?([0-9]+(?:\.[0-9]+)*)"?[ \t]*\r?\n', re.M)
-
-
-class MigrationFailed(ValueError):
-    pass
 
 
 def metamodel_version(data):
@@ -699,11 +632,15 @@ def pending_steps(root, base, files):
 def linked(root, name):
     """True if a path or one of its parents inside the repository is a link."""
     path = root / name
-    return any(is_link(p) for p in (path, *path.parents) if p != root and root in p.parents)
+    return any(is_link(p) for p in (path, *path.parents) if root in p.parents)
+
+
+def within(name, paths):
+    return any(name == p.rstrip("/") or name.startswith(p.rstrip("/") + "/") for p in paths)
 
 
 def project_path(name):
-    """A path a step may move or rewrite: inside the repository, owned by the project."""
+    """A path a step may move: inside the repository, owned by the project."""
     check_path(name)
     if (name.split("/")[0] == ".git" or name == AGENTS or name in PRODUCT_FILES
             or within(name, PRODUCT_FOLDERS)):
@@ -711,31 +648,14 @@ def project_path(name):
     return name
 
 
-def within(name, paths):
-    return any(name == p.rstrip("/") or name.startswith(p.rstrip("/") + "/") for p in paths)
-
-
-def git_lines(root, *args):
-    return [os.fsdecode(n) for n in git(root, *args, "-z").split(b"\0") if n]
-
-
-def untracked(root):
-    status = git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all")
-    return [os.fsdecode(e[3:]) for e in status.split(b"\0") if e.startswith(b"??")]
-
-
-def changed_paths(root, since):
-    """Every path changed since a commit: committed, staged, unstaged and untracked."""
-    paths = set(git_lines(root, "diff", "--name-only", "--no-renames", since))
-    status = git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames")
-    paths.update(os.fsdecode(entry[3:]) for entry in status.split(b"\0") if entry)
-    return paths
+class MigrationFailed(ValueError):
+    pass
 
 
 def run_step(script, command, root, timeout=600):
     try:
         result = subprocess.run([sys.executable, "-I", str(script), command, str(root)],
-                                capture_output=True, timeout=timeout)
+                                stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         raise MigrationFailed(f"{script.name} {command} timed out") from None
     if result.returncode:
@@ -748,34 +668,31 @@ def read_plan(output):
     try:
         plan = json.loads(output)
         moves = [(project_path(a), project_path(b)) for a, b in plan.get("moves", [])]
-        rewrites = [project_path(n) for n in plan.get("rewrites", [])]
         decide = [str(d) for d in plan.get("decide", [])]
         blocked = [str(b) for b in plan.get("blocked", [])]
     except (ValueError, TypeError, AttributeError) as exc:
         raise MigrationFailed(f"invalid plan: {exc}") from None
-    return moves, rewrites, decide, blocked
+    return moves, decide, blocked
 
 
-def commit(root, message, allow_empty=False):
-    git(root, "commit", "-q", "-m", message, *(["--allow-empty"] if allow_empty else []))
+def tree_changed(root):
+    return bool(git(root, "status", "--porcelain", "--untracked-files=all").strip())
 
 
-def run_migrations(root, steps, files, declared, created):
-    """Run every step; record the paths they may change in declared. Return report lines."""
+def run_migrations(root, steps, files):
+    """Run every step and commit its moves, then its rewrites. Return report lines."""
     report = []
     with tempfile.TemporaryDirectory() as folder:
         for start, end, name in steps:
             script = Path(folder) / PurePosixPath(name).name
             script.write_bytes(files[name][0])
-            label = f"Migrate: metamodel {start} to {end}"
-            moves, rewrites, decide, blocked = read_plan(run_step(script, "plan", root))
-            declared.update(p for move in moves for p in move)
-            declared.update(rewrites)
+            moves, decide, blocked = read_plan(run_step(script, "plan", root))
             if blocked:
                 raise MigrationFailed(f"step {start} to {end} cannot run: " + "; ".join(blocked))
+            label = f"Migrate: metamodel {start} to {end}"
             body = "".join(f"\n- {d}" for d in decide)
             body = f"\n\nLeft for a human to decide:{body}" if decide else ""
-            committed = False
+            commits = 0
             for source, destination in moves:
                 if linked(root, source) or linked(root, destination):
                     raise MigrationFailed(f"step {start} to {end}: linked path in {source} -> {destination}")
@@ -784,94 +701,51 @@ def run_migrations(root, steps, files, declared, created):
                 if (root / destination).exists():
                     raise MigrationFailed(f"step {start} to {end}: {destination} already exists")
                 if git(root, "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--", source):
+                    # git mv would carry them along, and a reset would leave them behind
                     raise MigrationFailed(f"step {start} to {end}: {source} holds ignored files; "
                                           "move or delete them first")
-                parent = (root / destination).parent
-                missing = [p for p in (parent, *parent.parents) if root in p.parents and not p.exists()]
-                parent.mkdir(parents=True, exist_ok=True)
-                created.extend(missing)
+                (root / destination).parent.mkdir(parents=True, exist_ok=True)
                 git(root, "mv", "--", source, destination)
             if moves:
-                staged = set(git_lines(root, "diff", "--cached", "--name-only", "--no-renames"))
-                stray = sorted(p for p in staged if not within(p, [p for move in moves for p in move]))
-                if stray:
-                    raise MigrationFailed(f"step {start} to {end}: other staged changes: " + ", ".join(stray[:5]))
-                commit(root, f"{label} (move){body}")
-                committed = True
-            unsafe = sorted(n for n in rewrites if linked(root, n))
-            if rewrites:  # also new files: check-ignore matches paths that do not exist yet
-                ignored = subprocess.run(["git", "-C", str(root), "check-ignore", "--no-index", "-z", "--stdin"],
-                                         input="".join(n + "\0" for n in rewrites).encode(), capture_output=True)
-                if ignored.returncode not in (0, 1):
-                    raise MigrationFailed(ignored.stderr.decode("utf-8", "replace").strip())
-                unsafe += [os.fsdecode(n) for n in ignored.stdout.split(b"\0") if n]
-            if unsafe:
-                raise MigrationFailed(f"step {start} to {end}: cannot rewrite a linked or ignored file: "
-                                      + ", ".join(unsafe[:5]))
+                git(root, "commit", "-q", "-m", f"{label} (move){body}")
+                commits += 1
             run_step(script, "rewrite", root)
-            changed = changed_paths(root, "HEAD")
-            stray = sorted(p for p in changed if not within(p, rewrites))
-            if stray:
-                raise MigrationFailed(f"step {start} to {end} changed undeclared files: " + ", ".join(stray[:5]))
-            if changed:
-                git(root, "add", "--", *sorted(changed))
-                commit(root, f"{label} (rewrite){body}")
-                committed = True
-            if decide and not committed:
-                commit(root, f"{label} (decisions){body}", allow_empty=True)
+            if tree_changed(root):
+                git(root, "add", "-A")
+                git(root, "commit", "-q", "-m", f"{label} (rewrite){body}")
+                commits += 1
+            if decide and not commits:
+                git(root, "commit", "-q", "--allow-empty", "-m", f"{label} (decisions){body}")
             report.append(f"Migrated metamodel {start} to {end}.")
             report.extend(f"  To decide: {d}" for d in decide)
     return report
 
 
-def reset_migrations(root, start, declared, created, reason):
-    """Undo the migration steps if only their own paths changed; else stop and explain."""
-    changed = changed_paths(root, start)
-    unexpected = sorted(p for p in changed if not within(p, declared))
-    if unexpected:
-        raise RollbackIncomplete(
-            f"Update failed ({reason}). Nothing was reset, because files outside the migration changed "
-            f"meanwhile: {', '.join(unexpected[:5])}. Your project was at commit {start} before the "
-            "update; recover from there by hand.") from None
-    leftovers = [n for n in untracked(root) if n in changed and not linked(root, n)]
-    git(root, "reset", "-q", "--hard", start)
-    for name in leftovers:
-        (root / name).unlink(missing_ok=True)
-    for folder in sorted(created, key=lambda p: len(p.parts), reverse=True):
-        if folder.is_dir() and not is_link(folder) and not any(folder.iterdir()):
-            folder.rmdir()
-
-
 def update(root, files, reset_dashboard=False):
+    """Update the installed kit. The working tree must be clean, so Git can undo a failure."""
     git_root(root)
+    try:
+        start = git(root, "rev-parse", "--verify", "-q", "HEAD").decode().strip()
+    except subprocess.CalledProcessError:
+        raise UpdateStopped(["the repository has no commit yet; commit the installed kit first"]) from None
     actions, notes, base, target = plan_update(root, files, reset_dashboard)
     steps = pending_steps(root, base, files)
-    report = []
-    if steps:
-        if git(root, "status", "--porcelain", "--untracked-files=all").strip():
-            raise UpdateStopped(["the working tree has uncommitted or untracked changes; "
-                                 "commit or stash them before an update that migrates the project"])
-        try:
-            start = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
-        except subprocess.CalledProcessError:
-            raise UpdateStopped(["the repository has no commit yet; commit the installed kit first"]) from None
-        declared, created = set(), []
-        try:
-            report = run_migrations(root, steps, files, declared, created)
-            actions, notes, base, target = plan_update(root, files, reset_dashboard)
-            declared.update(name for _, name, _, _ in actions)
-            apply_update(root, actions)
-        except (OSError, ValueError, subprocess.CalledProcessError) as exc:
-            if isinstance(exc, RollbackIncomplete):
-                raise
-            reason = exc.stderr.decode("utf-8", "replace").strip() if isinstance(
-                exc, subprocess.CalledProcessError) and exc.stderr else str(exc)
-            reset_migrations(root, start, declared, created, reason)
-            raise MigrationFailed(f"Update stopped and reset to commit {start[:12]}: {reason}") from None
-    elif not actions:
+    if not steps and not actions:
         return f"Systems42 {target['release']} is already installed; nothing to update.", notes
-    else:
+    if tree_changed(root):
+        raise UpdateStopped(["the working tree has uncommitted or untracked changes; commit or stash them first"])
+    report = []
+    try:
+        if steps:
+            report = run_migrations(root, steps, files)
+            actions, notes, base, target = plan_update(root, files, reset_dashboard)
         apply_update(root, actions)
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        reason = exc.stderr.decode("utf-8", "replace").strip() if isinstance(
+            exc, subprocess.CalledProcessError) and exc.stderr else str(exc)
+        git(root, "reset", "-q", "--hard", start)
+        git(root, "clean", "-q", "-d", "-f")
+        raise MigrationFailed(f"Update failed and was undone (reset to commit {start[:12]}): {reason}") from None
     counts = {"replaced": 0, "added": 0, "removed": 0}
     for kind, name, before, _ in actions:
         if name == MANIFEST:
