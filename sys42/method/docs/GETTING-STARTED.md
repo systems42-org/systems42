@@ -300,7 +300,9 @@ or change, `update` first runs the release's migration steps. They need a
 clean working tree, and each step commits its moves and its rewrites on its
 own, so Git keeps every file's history. Anything a step cannot decide alone is
 listed in the output and in the commit message. If a step fails, `update`
-returns the project to where it started. The update of the Systems42 files
+returns the project to where it started. Only if other files changed during
+the run does it leave everything as it is and name the commit to return to by
+hand. The update of the Systems42 files
 afterwards stays uncommitted, as without migrations.
 
 Start Bootstrap in the installed repository. The installer preserves existing

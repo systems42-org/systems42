@@ -684,6 +684,8 @@ def pending_steps(root, base, files):
     for name in files:
         match = STEP_NAME.fullmatch(name[len(MIGRATIONS):]) if name.startswith(MIGRATIONS) else None
         if match:
+            if match[1] in steps:
+                raise UpdateStopped([f"two migration steps start at metamodel {match[1]}"])
             steps[match[1]] = (match[1], match[2], name)
     chain, current = [], installed
     while current != target:
@@ -704,17 +706,22 @@ def project_path(name):
     """A path a step may move or rewrite: inside the repository, owned by the project."""
     check_path(name)
     if (name.split("/")[0] == ".git" or name == AGENTS or name in PRODUCT_FILES
-            or name.startswith(PRODUCT_FOLDERS)):
+            or within(name, PRODUCT_FOLDERS)):
         raise ValueError(f"a migration step may not touch {name}")
     return name
 
 
 def within(name, paths):
-    return any(name == p or name.startswith(p.rstrip("/") + "/") for p in paths)
+    return any(name == p.rstrip("/") or name.startswith(p.rstrip("/") + "/") for p in paths)
 
 
 def git_lines(root, *args):
     return [os.fsdecode(n) for n in git(root, *args, "-z").split(b"\0") if n]
+
+
+def untracked(root):
+    status = git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all")
+    return [os.fsdecode(e[3:]) for e in status.split(b"\0") if e.startswith(b"??")]
 
 
 def changed_paths(root, since):
@@ -753,7 +760,7 @@ def commit(root, message, allow_empty=False):
     git(root, "commit", "-q", "-m", message, *(["--allow-empty"] if allow_empty else []))
 
 
-def run_migrations(root, steps, files, declared):
+def run_migrations(root, steps, files, declared, created):
     """Run every step; record the paths they may change in declared. Return report lines."""
     report = []
     with tempfile.TemporaryDirectory() as folder:
@@ -776,11 +783,31 @@ def run_migrations(root, steps, files, declared):
                     raise MigrationFailed(f"step {start} to {end}: cannot move missing {source}")
                 if (root / destination).exists():
                     raise MigrationFailed(f"step {start} to {end}: {destination} already exists")
-                (root / destination).parent.mkdir(parents=True, exist_ok=True)
+                if git(root, "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--", source):
+                    raise MigrationFailed(f"step {start} to {end}: {source} holds ignored files; "
+                                          "move or delete them first")
+                parent = (root / destination).parent
+                missing = [p for p in (parent, *parent.parents) if root in p.parents and not p.exists()]
+                parent.mkdir(parents=True, exist_ok=True)
+                created.extend(missing)
                 git(root, "mv", "--", source, destination)
             if moves:
+                staged = set(git_lines(root, "diff", "--cached", "--name-only", "--no-renames"))
+                stray = sorted(p for p in staged if not within(p, [p for move in moves for p in move]))
+                if stray:
+                    raise MigrationFailed(f"step {start} to {end}: other staged changes: " + ", ".join(stray[:5]))
                 commit(root, f"{label} (move){body}")
                 committed = True
+            unsafe = sorted(n for n in rewrites if linked(root, n))
+            if rewrites:  # also new files: check-ignore matches paths that do not exist yet
+                ignored = subprocess.run(["git", "-C", str(root), "check-ignore", "--no-index", "-z", "--stdin"],
+                                         input="".join(n + "\0" for n in rewrites).encode(), capture_output=True)
+                if ignored.returncode not in (0, 1):
+                    raise MigrationFailed(ignored.stderr.decode("utf-8", "replace").strip())
+                unsafe += [os.fsdecode(n) for n in ignored.stdout.split(b"\0") if n]
+            if unsafe:
+                raise MigrationFailed(f"step {start} to {end}: cannot rewrite a linked or ignored file: "
+                                      + ", ".join(unsafe[:5]))
             run_step(script, "rewrite", root)
             changed = changed_paths(root, "HEAD")
             stray = sorted(p for p in changed if not within(p, rewrites))
@@ -797,7 +824,7 @@ def run_migrations(root, steps, files, declared):
     return report
 
 
-def reset_migrations(root, start, declared, reason):
+def reset_migrations(root, start, declared, created, reason):
     """Undo the migration steps if only their own paths changed; else stop and explain."""
     changed = changed_paths(root, start)
     unexpected = sorted(p for p in changed if not within(p, declared))
@@ -806,16 +833,12 @@ def reset_migrations(root, start, declared, reason):
             f"Update failed ({reason}). Nothing was reset, because files outside the migration changed "
             f"meanwhile: {', '.join(unexpected[:5])}. Your project was at commit {start} before the "
             "update; recover from there by hand.") from None
-    untracked = [os.fsdecode(e[3:]) for e in git(root, "status", "--porcelain=v1", "-z",
-                                                  "--untracked-files=all").split(b"\0")
-                 if e.startswith(b"??")]
+    leftovers = [n for n in untracked(root) if n in changed and not linked(root, n)]
     git(root, "reset", "-q", "--hard", start)
-    for name in untracked:
+    for name in leftovers:
         (root / name).unlink(missing_ok=True)
-    for name in sorted(declared, key=len, reverse=True):
-        for folder in [root / name, *(root / name).parents]:
-            if folder == root or not folder.is_dir() or any(folder.iterdir()):
-                break
+    for folder in sorted(created, key=lambda p: len(p.parts), reverse=True):
+        if folder.is_dir() and not is_link(folder) and not any(folder.iterdir()):
             folder.rmdir()
 
 
@@ -825,16 +848,16 @@ def update(root, files, reset_dashboard=False):
     steps = pending_steps(root, base, files)
     report = []
     if steps:
-        if git(root, "status", "--porcelain").strip():
+        if git(root, "status", "--porcelain", "--untracked-files=all").strip():
             raise UpdateStopped(["the working tree has uncommitted or untracked changes; "
                                  "commit or stash them before an update that migrates the project"])
         try:
             start = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
         except subprocess.CalledProcessError:
             raise UpdateStopped(["the repository has no commit yet; commit the installed kit first"]) from None
-        declared = set()
+        declared, created = set(), []
         try:
-            report = run_migrations(root, steps, files, declared)
+            report = run_migrations(root, steps, files, declared, created)
             actions, notes, base, target = plan_update(root, files, reset_dashboard)
             declared.update(name for _, name, _, _ in actions)
             apply_update(root, actions)
@@ -843,7 +866,7 @@ def update(root, files, reset_dashboard=False):
                 raise
             reason = exc.stderr.decode("utf-8", "replace").strip() if isinstance(
                 exc, subprocess.CalledProcessError) and exc.stderr else str(exc)
-            reset_migrations(root, start, declared, reason)
+            reset_migrations(root, start, declared, created, reason)
             raise MigrationFailed(f"Update stopped and reset to commit {start[:12]}: {reason}") from None
     elif not actions:
         return f"Systems42 {target['release']} is already installed; nothing to update.", notes

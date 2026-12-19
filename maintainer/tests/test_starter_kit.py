@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import json
+import re
 import os
 from contextlib import redirect_stderr
 from io import StringIO
@@ -576,11 +577,15 @@ class UpdateTests(UpdateBase):
 
 
 STEP = r'''
-import json, pathlib, sys
+import json, pathlib, subprocess, sys
 command, root = sys.argv[1], pathlib.Path(sys.argv[2])
-OLD, NEW = "sys42/spec/wiki/issues", "sys42/spec/wiki/archive/questions"
 MODE = "%s"
+OLD = "sys42/spec/wiki/issues"
+NEW = "outside/sub/questions" if MODE == "link" else "sys42/spec/wiki/archive/questions"
 if command == "plan":
+    if MODE == "stage":
+        (root / "README.md").write_text("staged meanwhile\n")
+        subprocess.run(["git", "add", "README.md"], cwd=root, check=True)
     if MODE == "blocked":
         print(json.dumps({"blocked": ["needs a human"]}))
     elif MODE in ("empty", "fail-later"):
@@ -589,7 +594,8 @@ if command == "plan":
         print(json.dumps({"decide": ["Check the brand folder"]}))
     else:
         pages = sorted(p.name for p in (root / OLD).glob("*.md"))
-        print(json.dumps({"moves": [[OLD, NEW]], "rewrites": [f"{NEW}/{n}" for n in pages],
+        extra = [f"{NEW}/notes.tmp"] if MODE == "new-ignored" else []
+        print(json.dumps({"moves": [[OLD, NEW]], "rewrites": [f"{NEW}/{n}" for n in pages] + extra,
                           "decide": ["Review sys42/custom/templates/README.md"]}))
 elif command == "rewrite":
     if MODE in ("fail", "fail-later"):
@@ -610,17 +616,26 @@ class MigrationTests(UpdateBase):
 
     @classmethod
     def versioned(cls, release, version, steps=(), change=None):
+        """A kit at an explicit metamodel version with only the given fixture steps."""
         def apply(files):
             body, mode = files[VERSION]
-            files[VERSION] = (body.replace(b'version: "0.8"', f'version: "{version}"'.encode()), mode)
+            body = re.sub(rb'(?m)^version:.*$', f'version: "{version}"'.encode(), body, count=1)
+            files[VERSION] = (body, mode)
+            for name in [n for n in files if n.startswith("sys42/method/migrations/") and n.endswith(".py")]:
+                del files[name]
             for name, step_mode in steps:
                 files[f"sys42/method/migrations/{name}"] = ((STEP % step_mode).encode(), 0o644)
             if change:
                 change(files)
         return cls.kit(release, apply)
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.base = cls.versioned("m0", "0.8")
+
     def committed_project(self):
-        target = self.project()
+        target = self.project(self.base)
         for key, value in (("user.name", "Test"), ("user.email", "test@example.test")):
             run("git", "config", key, value, cwd=target)
         (target / PAGE).write_text("---\ntype: issue\n---\n# Example\n")
@@ -726,6 +741,65 @@ class MigrationTests(UpdateBase):
         kit = self.versioned("m11", "0.9", [("0.8-to-0.9.py", "move")])
         self.assert_stopped(target, f"conflict: {VERSION}", kit=kit)
 
+    def test_untracked_file_hidden_by_git_config_still_stops(self):
+        target = self.committed_project()
+        run("git", "config", "status.showUntrackedFiles", "no", cwd=target)
+        (target / "sys42/spec/wiki/issues/draft.md").write_text("not committed\n")
+        self.assert_stopped(target, "uncommitted or untracked",
+                            kit=self.versioned("m12", "0.9", [("0.8-to-0.9.py", "move")]))
+        self.assertTrue((target / "sys42/spec/wiki/issues/draft.md").exists())
+
+    def test_ignored_files_in_a_moved_folder_stop_and_reset(self):
+        target = self.committed_project()
+        (target / ".git/info/exclude").write_text("*.tmp\n")
+        (target / "sys42/spec/wiki/issues/scratch.tmp").write_text("ignored work\n")
+        self.assert_reset(target, self.versioned("m13", "0.9", [("0.8-to-0.9.py", "move")]), "ignored files")
+        self.assertTrue((target / "sys42/spec/wiki/issues/scratch.tmp").exists())
+
+    def test_change_staged_by_someone_else_is_not_committed(self):
+        target = self.committed_project()
+        start = self.head(target)
+        result = self.update(target, self.versioned("m14", "0.9", [("0.8-to-0.9.py", "stage")]), success=False)
+        self.assertIn("Nothing was reset", result.stderr)
+        self.assertEqual(self.head(target), start)
+        self.assertEqual((target / "README.md").read_text(), "staged meanwhile\n")
+
+    def test_rollback_never_removes_a_folder_behind_a_link(self):
+        target = self.committed_project()
+        outside = Path(tempfile.mkdtemp(dir=self.work))
+        (outside / "sub").mkdir()
+        (target / "outside").symlink_to(outside, target_is_directory=True)
+        run("git", "add", "outside", cwd=target)
+        run("git", "commit", "-q", "-m", "Link", cwd=target)
+        self.assert_reset(target, self.versioned("m15", "0.9", [("0.8-to-0.9.py", "link")]), "linked path")
+        self.assertTrue((outside / "sub").is_dir())
+
+    def test_rewrite_never_follows_a_link(self):
+        outside = Path(tempfile.mkdtemp(dir=self.work)) / "external.md"
+        outside.write_text("type: issue\n")
+        target = self.committed_project()
+        (target / "sys42/spec/wiki/issues/ISS-002-other.md").symlink_to(outside)
+        run("git", "add", "-A", cwd=target)
+        run("git", "commit", "-q", "-m", "Link a page", cwd=target)
+        kit = self.versioned("m17", "0.9", [("0.8-to-0.9.py", "move")])
+        self.assert_reset(target, kit, "cannot rewrite a linked or ignored file")
+        self.assertEqual(outside.read_text(), "type: issue\n")
+
+    def test_rewrite_may_not_create_an_ignored_file(self):
+        target = self.committed_project()
+        (target / ".git/info/exclude").write_text("*.tmp\n")
+        kit = self.versioned("m18", "0.9", [("0.8-to-0.9.py", "new-ignored")])
+        self.assert_reset(target, kit, "cannot rewrite a linked or ignored file")
+
+    def test_steps_may_not_name_method_folders_or_start_twice(self):
+        k = self.installer
+        for name in ("sys42/method", ".agents/skills", ".claude/skills/x", "AGENTS.md", ".git/config"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                k.project_path(name)
+        target = self.committed_project()
+        kit = self.versioned("m16", "0.9", [("0.8-to-0.9.py", "move"), ("0.8-to-0.10.py", "move")])
+        self.assert_stopped(target, "two migration steps start at metamodel 0.8", kit=kit)
+
     def test_shipped_steps_form_a_chain_from_0_8_to_the_current_version(self):
         k = self.installer
         current = k.metamodel_version((ROOT / VERSION).read_bytes())
@@ -733,6 +807,7 @@ class MigrationTests(UpdateBase):
         for path in (ROOT / "sys42/method/migrations").glob("*.py"):
             match = k.STEP_NAME.fullmatch(path.name)
             self.assertTrue(match, path.name)
+            self.assertNotIn(match[1], steps, f"two steps start at metamodel {match[1]}")
             steps[match[1]] = match[2]
         version = "0.8"
         while version != current:
