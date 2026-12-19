@@ -16,8 +16,8 @@ priority: Must
 lane: backbone
 order:
 goal: []
-delivery:
-delivery-checked:
+delivery: implemented
+delivery-checked: 2026-12-19T10:56:11+01:00
 ---
 
 # Start Systems42 from a release ZIP

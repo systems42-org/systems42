@@ -198,6 +198,13 @@ class StarterKitTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "format or release"):
             installer.read_kit(body, "v9.9.9")
 
+    def test_checksums_list_every_download_including_the_setup_skill(self):
+        listed = dict(line.split("  ")[::-1] for line in
+                      (self.release / "SHA256SUMS").read_text(encoding="ascii").splitlines())
+        self.assertEqual(set(listed), {"install.py", "systems42-starter-kit.zip", "sys42-install.zip"})
+        for name, digest in listed.items():
+            self.assertEqual(hashlib.sha256((self.release / name).read_bytes()).hexdigest(), digest, name)
+
     def test_setup_checks_both_downloads_before_invoking_installer(self):
         setup = load_script(SETUP)
         target = self.repo()

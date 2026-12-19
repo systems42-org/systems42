@@ -13,6 +13,9 @@ Unreleased changes sit at the top until the next Starter Kit release.
 ## [Unreleased]
 
 ### Changed
+- **`SHA256SUMS` lists the setup skill too.** A release's checksum file now
+  covers `sys42-install.zip` next to `install.py` and the Starter Kit ZIP, so
+  all three downloads can be checked.
 - **The installer explains a bad target.** A truncated path is now refused for
   every route (`--zip` and `--release` too, not only `--source`), and a target
   that is not a Git repository says to run `git init` or add `--init` instead

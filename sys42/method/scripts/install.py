@@ -20,6 +20,7 @@ import zipfile
 REPO = "systems42-org/systems42"
 DASHBOARD = "systems42-org/systems42-dashboard"
 ZIP_NAME = "systems42-starter-kit.zip"
+SKILL_ZIP_NAME = "sys42-install.zip"
 INSTALLER_NAME = "install.py"
 CHECKSUMS = "SHA256SUMS"
 MANIFEST = "sys42/method/install-manifest.json"
@@ -337,16 +338,17 @@ def assemble(root, output, tag):
     files = checkout_payload(root, tag)
     (output / ZIP_NAME).write_bytes(make_zip(files))
     (output / INSTALLER_NAME).write_bytes(Path(__file__).read_bytes())
-    (output / CHECKSUMS).write_text("".join(
-        f"{sha((output / name).read_bytes())}  {name}\n" for name in (INSTALLER_NAME, ZIP_NAME)
-    ), encoding="ascii", newline="\n")
     # The setup skill is a separate download. A project may already have it
     # installed locally when the user requests a different kit release.
     skill = root / ".agents/skills/sys42-install"
-    (output / "sys42-install.zip").write_bytes(make_zip({
+    (output / SKILL_ZIP_NAME).write_bytes(make_zip({
         f"sys42-install/{name}": ((skill / name).read_bytes(), 0o644)
         for name in ("SKILL.md", "install_release.py")
     }))
+    (output / CHECKSUMS).write_text("".join(
+        f"{sha((output / name).read_bytes())}  {name}\n"
+        for name in (INSTALLER_NAME, ZIP_NAME, SKILL_ZIP_NAME)
+    ), encoding="ascii", newline="\n")
 
 
 def main():
