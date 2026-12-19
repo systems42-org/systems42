@@ -6,7 +6,9 @@ checks them, and runs every installation route in throwaway folders. It
 calls no AI agent and costs nothing.
 
 Agent sessions cost money (tokens). They run only on an explicit request:
---claude and/or --codex, after a warning you confirm by typing yes.
+--claude, --codex, --agy, --vibe and/or --opencode, after a warning you confirm by typing yes.
+OpenCode uses its default model unless you pass --opencode-model provider/model.
+Headless agy auto-denies shell commands, so its Bootstrap run is usually INCONCLUSIVE.
 
     python maintainer/verify-release.py --release v0.1.0-rc.2
     python maintainer/verify-release.py --release v0.1.0-rc.2 --claude
@@ -357,7 +359,7 @@ def agent_warning(names):
     print("WARNING: the following agent sessions cost money (tokens) and take minutes:")
     for name in names:
         print(f"  - {name}")
-    print("They run headless in throwaway folders. Claude Code may run Python and Git")
+    print("They run headless in throwaway folders. The agents may run Python and Git")
     print("commands; that is not a sandbox. Use a release and a machine you trust.")
     print("!" * 72)
 
@@ -411,6 +413,51 @@ def stage_codex(tag, work, assets, args):
     check_bootstrap("codex bootstrap", t, r)
 
 
+def stage_bootstrap_only(key, title, args, build):
+    """Run Bootstrap with an agent CLI in a kit installed from the release ZIP."""
+    exe = shutil.which(key)
+    stage(f"Agent session: {title} runs Bootstrap (kit installed from the release ZIP)")
+    if not exe:
+        record("INCONCLUSIVE", f"{key} not found on PATH")
+        return
+    t = args.work / f"agent {key}"
+    git_init(t)
+    r = installer(args.assets, "--zip", args.assets / "systems42-starter-kit.zip", "--target", t)
+    if not check(f"kit installed for {title}", r.returncode == 0, out(r)[-200:]):
+        return
+    r = run(build(exe, t), cwd=t, timeout=args.agent_timeout)
+    print("    agent said: " + out(r).strip().replace("\n", " ")[-300:])
+    check_bootstrap(f"{key} bootstrap", t, r)
+
+
+def stage_agy(args):
+    def build(exe, t):
+        cmd = [exe, "--mode", "accept-edits", "--print-timeout", f"{args.agent_timeout}s"]
+        if args.agy_model:
+            cmd += ["--model", args.agy_model]
+        return [*cmd, "--print", BOOTSTRAP_PROMPT]
+    stage_bootstrap_only("agy", "agy", args, build)
+
+
+def stage_vibe(args):
+    def build(exe, t):
+        cmd = [exe, "--workdir", t, "--approval-policy", "accept-edits",
+               "--time-limit", str(args.agent_timeout)]
+        if args.vibe_model:
+            cmd += ["--model", args.vibe_model]
+        return [*cmd, "-p", BOOTSTRAP_PROMPT]
+    stage_bootstrap_only("vibe", "Mistral Vibe", args, build)
+
+
+def stage_opencode(args):
+    def build(exe, t):
+        cmd = [exe, "run", "--dir", t]
+        if args.opencode_model:
+            cmd += ["-m", args.opencode_model]
+        return [*cmd, BOOTSTRAP_PROMPT]
+    stage_bootstrap_only("opencode", "OpenCode", args, build)
+
+
 def check_bootstrap(label, target, result):
     yaml = (target / "sys42/sys42.yaml").read_text(encoding="utf-8")
     goals = [g for g in (target / "sys42/spec/wiki/goals").glob("GOAL-001-*.md")
@@ -440,8 +487,14 @@ def main():
     parser.add_argument("--release", required=True, help="release tag, for example v0.1.0-rc.2")
     parser.add_argument("--claude", action="store_true", help="also run Claude Code sessions (costs money)")
     parser.add_argument("--codex", action="store_true", help="also run a Codex session (costs money)")
+    parser.add_argument("--agy", action="store_true", help="also run an agy session (costs money; headless agy cannot approve shell commands, so this usually ends INCONCLUSIVE, run it interactively instead)")
+    parser.add_argument("--vibe", action="store_true", help="also run a Mistral Vibe session (costs money)")
+    parser.add_argument("--opencode", action="store_true", help="also run an OpenCode session (costs money)")
     parser.add_argument("--claude-model")
     parser.add_argument("--codex-model")
+    parser.add_argument("--agy-model")
+    parser.add_argument("--vibe-model")
+    parser.add_argument("--opencode-model")
     parser.add_argument("--agent-timeout", type=int, default=900, help="seconds per agent session")
     parser.add_argument("--keep", action="store_true", help="keep the working folder")
     args = parser.parse_args()
@@ -455,6 +508,12 @@ def main():
         agents.append("Claude Code: install through the setup skill, then Bootstrap (2 sessions)")
     if args.codex:
         agents.append("Codex: Bootstrap (1 session)")
+    if args.agy:
+        agents.append("agy: Bootstrap (1 session)")
+    if args.vibe:
+        agents.append("Mistral Vibe: Bootstrap (1 session)")
+    if args.opencode:
+        agents.append("OpenCode: Bootstrap (1 session)")
     if agents:
         agent_warning(agents)
         try:
@@ -462,7 +521,7 @@ def main():
         except EOFError:
             answer = ""
         if answer != "yes":
-            sys.exit("Cancelled. Run again without --claude/--codex for the free checks only.")
+            sys.exit("Cancelled. Run again without --claude/--codex/--agy/--vibe/--opencode for the free checks only.")
 
     work = Path(tempfile.mkdtemp(prefix="sys42 verify "))
     print(f"Verifying {REPO} {args.release} on {platform.system()} {platform.release()}, "
@@ -479,6 +538,13 @@ def main():
                 stage_claude(args.release, work, assets, args)
             if args.codex:
                 stage_codex(args.release, work, assets, args)
+            args.work, args.assets = work, assets
+            if args.agy:
+                stage_agy(args)
+            if args.vibe:
+                stage_vibe(args)
+            if args.opencode:
+                stage_opencode(args)
     finally:
         failed = [r for r in RESULTS if r[0] == "FAIL"]
         unclear = [r for r in RESULTS if r[0] == "INCONCLUSIVE"]
