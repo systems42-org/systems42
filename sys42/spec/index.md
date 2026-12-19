@@ -138,7 +138,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [FR-063](wiki/functional-requirements/FR-063-install-systems42-from-the-terminal.md) — Install a release into a Git repository from the terminal (story, Must; parent FR-050).
 - [FR-064](wiki/functional-requirements/FR-064-update-an-installed-starter-kit.md) — Update an installed Starter Kit to another release, preserving project work and dashboard overrides (story, Must; parent FR-040).
 - [FR-066](wiki/functional-requirements/FR-066-migrate-project-files-when-the-metamodel-changes.md) — `update` runs the migration steps between the installed and the target metamodel version before it updates the Systems42 files (story, Must; parent FR-040).
-- [FR-067](wiki/functional-requirements/FR-067-checks-report-an-outdated-metamodel-and-nothing-else.md) — The checks know only the current metamodel version and report an older project as "run update first" (story, Should; parent FR-040).
+- [FR-067](wiki/functional-requirements/FR-067-lint-sends-an-outdated-project-to-update.md) — Lint sends an outdated project to `update` instead of explaining each renamed field, folder or setting (story, Should; parent FR-040).
 - [FR-065](wiki/functional-requirements/FR-065-start-the-dashboard-tested-with-the-starter-kit.md) — Start the configured dashboard and update it independently to the newest compatible release (story, Must; parent FR-010).
 
 ## Quality requirements

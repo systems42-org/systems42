@@ -10,7 +10,7 @@ source-type: document
 origin: raw/captured/migrations-per-version.md
 captured: 2026-12-19
 sha256: 3791627bb48bc28921666b3d8e8b7650f4a60bfda8c8bbacd7deaf7fecb92e0d
-captured-pages: ["[[FR-066-migrate-project-files-when-the-metamodel-changes]]", "[[DR-053-ship-project-changing-metamodel-changes-as-frozen-migration]]", "[[FR-040-evolve-the-method]]", "[[RDM-002-starter-kit-update]]", "[[BB-008-starter-kit-release-builder-and-installer]]", "[[FR-067-checks-report-an-outdated-metamodel-and-nothing-else]]"]
+captured-pages: ["[[FR-066-migrate-project-files-when-the-metamodel-changes]]", "[[DR-053-ship-project-changing-metamodel-changes-as-frozen-migration]]", "[[FR-040-evolve-the-method]]", "[[RDM-002-starter-kit-update]]", "[[BB-008-starter-kit-release-builder-and-installer]]", "[[FR-067-lint-sends-an-outdated-project-to-update]]"]
 ---
 
 # Frozen migration steps per metamodel version

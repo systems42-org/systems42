@@ -35,7 +35,7 @@ Maintainers change the method's types, templates, frameworks, stereotypes and wo
 ## Hierarchy
 
 - **Parent:** none.
-- **Children:** [[FR-041-check-the-metamodel-for-consistency|FR-041]], [[FR-042-carry-method-changes-into-derived-projects|FR-042]], [[FR-064-update-an-installed-starter-kit|FR-064]], [[FR-066-migrate-project-files-when-the-metamodel-changes|FR-066]], [[FR-067-checks-report-an-outdated-metamodel-and-nothing-else|FR-067]], [[FR-046-apply-project-specific-conventions|FR-046]], [[FR-047-offer-a-shared-skill-retrospective-in-meta|FR-047]], [[FR-049-keep-each-loop-s-procedure-in-one-skill|FR-049]], [[FR-056-keep-every-skill-loadable-by-its-harness|FR-056]].
+- **Children:** [[FR-041-check-the-metamodel-for-consistency|FR-041]], [[FR-042-carry-method-changes-into-derived-projects|FR-042]], [[FR-064-update-an-installed-starter-kit|FR-064]], [[FR-066-migrate-project-files-when-the-metamodel-changes|FR-066]], [[FR-067-lint-sends-an-outdated-project-to-update|FR-067]], [[FR-046-apply-project-specific-conventions|FR-046]], [[FR-047-offer-a-shared-skill-retrospective-in-meta|FR-047]], [[FR-049-keep-each-loop-s-procedure-in-one-skill|FR-049]], [[FR-056-keep-every-skill-loadable-by-its-harness|FR-056]].
 
 > [!note] Open points
 > - No goal is linked. This epic is an enabler and needs no goal of its own

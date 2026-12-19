@@ -1,7 +1,7 @@
 ---
 id: FR-067
 type: functional-requirement
-title: Checks report an outdated metamodel and nothing else
+title: Lint sends an outdated project to update
 status: draft
 created: 2026-12-19
 updated: 2026-12-19
@@ -20,7 +20,7 @@ delivery:
 delivery-checked:
 ---
 
-# Checks report an outdated metamodel and nothing else
+# Lint sends an outdated project to `update`
 
 ## Story
 
