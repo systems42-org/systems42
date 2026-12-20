@@ -24,7 +24,7 @@ Accept a path, a bare filename, or a distinctive fragment of the filename; match
 it against the files in the inbox, `sys42/spec/inbox/`, not against the
 archive (`sys42/spec/archive/captured/`, `sys42/spec/archive/sources/`). A human
 who says "raw" or `raw/` means the inbox: that was its name before metamodel
-0.9, and the word stays understood until the second Starter Kit release
+9, and the word stays understood until the second Starter Kit release
 ([systems42#231](https://github.com/systems42-org/systems42/issues/231)).
 
 | Argument | Do |

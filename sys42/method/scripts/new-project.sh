@@ -583,7 +583,7 @@ cmd_sync() {  # sync <target-dir> [--force]
   if [ -e "$target/$MANIFEST" ] || [ -L "$target/$MANIFEST" ]; then
     die "sync: $target is managed by a Starter Kit manifest ($MANIFEST). Legacy sync cannot update Starter Kit projects."
   fi
-  # Metamodel 0.9 replaced raw/ with inbox/ and archive/ (DR-054). The layout
+  # Metamodel 9 replaced raw/ with inbox/ and archive/ (DR-054). The layout
   # tells whether a project has moved: its version file stays 0.8 until this sync.
   if [ -d "$target/$SPEC/raw" ]; then
     if [ -e "$target/$SPEC/inbox" ] || [ -e "$target/$SPEC/archive" ]; then

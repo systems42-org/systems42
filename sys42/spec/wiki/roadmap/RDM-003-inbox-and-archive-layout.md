@@ -4,7 +4,7 @@ type: roadmap-entry
 title: Inbox and archive layout
 status: draft
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-20
 sources: ["[[SRC-057-cohesion-issue-with-two-directories-captured-and-sources]]"]
 related: ["[[RDM-001-first-starter-kit-release]]", "[[DR-054-the-inbox-holds-pending-sources-the-archive-holds-captured-o]]", "[[RDM-002-starter-kit-update]]", "[[DR-053-ship-project-changing-metamodel-changes-as-frozen-migration]]"]
 tags: [roadmap-entry]
@@ -22,7 +22,7 @@ uses: []
 
 # Inbox and archive layout
 
-**Deliverable.** Every specification wiki uses the layout of [[DR-054-the-inbox-holds-pending-sources-the-archive-holds-captured-o|DR-054]]: `inbox/` for pending sources, `archive/` for captured originals and source records. The method ships it as metamodel 0.9, with one migration step that moves an existing project from 0.8. The [[RDM-001-first-starter-kit-release|first Starter Kit release]] ships this layout, so this entry comes before it.
+**Deliverable.** Every specification wiki uses the layout of [[DR-054-the-inbox-holds-pending-sources-the-archive-holds-captured-o|DR-054]]: `inbox/` for pending sources, `archive/` for captured originals and source records. The method ships it as metamodel 9, with one migration step that moves an existing project from 0.8. The [[RDM-001-first-starter-kit-release|first Starter Kit release]] ships this layout, so this entry comes before it.
 
 **Order.**
 

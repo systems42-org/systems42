@@ -212,7 +212,7 @@ metamodel 0.8, such as the tag `v0.1.0-rc.3`: the sync installs the launcher of
 that release. Then continue with the next paragraph.
 
 A project at metamodel 0.8 still has `sys42/spec/raw/`, so sync refuses it.
-Metamodel 0.9 replaced it with the inbox `sys42/spec/inbox/` and the archive
+Metamodel 9 replaced it with the inbox `sys42/spec/inbox/` and the archive
 `sys42/spec/archive/`. Move the project from this checkout:
 
 ```
