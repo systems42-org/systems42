@@ -12,6 +12,36 @@ Unreleased changes sit at the top until the next Starter Kit release.
 
 ## [Unreleased]
 
+### Changed
+- **Bootstrap asks and waits.** It addresses the user rather than a workshop
+  group, reads no source from the inbox, marks its own additions and asks for
+  the requirements notation.
+- **Capture checks more before it commits.** It walks each use case's main
+  flow for extensions, marks its own additions, stays in the user's language
+  and runs `metamodel-lint.py` until its pages are clean.
+- **The lint reports a `sources:` entry that is no wikilink,** such as a bare
+  `SRC-001`.
+- **The lint reports a template placeholder left on a wiki page:** a
+  placeholder link such as `[[FR-...]]` or `[[STK-…]]`, and a `{…}` text in
+  the body. The Bootstrap quality bar names placeholder links too. Code spans
+  and fenced blocks stay literal text, and the templates keep theirs.
+- **Template citations stand on their own line** in the quality requirement
+  and agile story templates.
+- **Installed scripts stay executable.** The Starter Kit keeps the
+  executable bit Git records, so `metamodel-lint.py` and `new-page.py` are
+  executable after an install or update, as in a synced project.
+- **After installing, start a new agent session.** The installer, the
+  `sys42-install` and `sys42-new-project` skills and Getting Started say so,
+  so that the agent finds the new skills.
+
+### Fixed
+- **A migration no longer stops on `.DS_Store` or `Thumbs.db`** under
+  `sys42/spec/`. `update` and `migrate` delete these files first when Git
+  ignores them. Finder and Explorer create them again; a folder's view
+  settings may reset.
+
+## [0.8.0] - 2026-12-20
+
 ### Added
 - **`install.py migrate` moves a project without an installed kit to the
   current layout.** It runs the migration step from the Systems42 checkout it
@@ -33,12 +63,6 @@ Unreleased changes sit at the top until the next Starter Kit release.
   failed update.
 
 ### Changed
-- **Installed scripts stay executable.** The Starter Kit keeps the
-  executable bit Git records, so `metamodel-lint.py` and `new-page.py` are
-  executable after an install or update, as in a synced project.
-- **After installing, start a new agent session.** The installer, the
-  `sys42-install` and `sys42-new-project` skills and Getting Started say so,
-  so that the agent finds the new skills.
 - **Getting Started says that the dashboard is not yet supported on
   Windows.** `uv` cannot start it there, and Docker Desktop is untested.
   Installing and updating Systems42 work on Windows.
@@ -154,20 +178,6 @@ Unreleased changes sit at the top until the next Starter Kit release.
   stereotype `slice-format` identifies supported use-case slices.
 
 ### Changed
-- **Bootstrap asks and waits.** It addresses the user rather than a workshop
-  group, reads no source from the inbox, marks its own additions and asks for
-  the requirements notation.
-- **Capture checks more before it commits.** It walks each use case's main
-  flow for extensions, marks its own additions, stays in the user's language
-  and runs `metamodel-lint.py` until its pages are clean.
-- **The lint reports a `sources:` entry that is no wikilink,** such as a bare
-  `SRC-001`.
-- **The lint reports a template placeholder left on a wiki page:** a
-  placeholder link such as `[[FR-...]]` or `[[STK-…]]`, and a `{…}` text in
-  the body. The Bootstrap quality bar names placeholder links too. Code spans
-  and fenced blocks stay literal text, and the templates keep theirs.
-- **Template citations stand on their own line** in the quality requirement
-  and agile story templates.
 - **Everything Systems42 adds to a repository sits in `sys42/` (DR-049).**
   `sys42/method/` holds the method and is replaced as a whole on every sync:
   the schema (`sys42/method/AGENTS.md`), metamodel, templates, anchors,
