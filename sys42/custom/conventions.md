@@ -26,6 +26,13 @@ suggest a headless trial with a weaker model before the pull request, for
 example Claude Haiku, Codex Luna or Mistral Large. It is a suggestion, not a
 gate: the human may decline.
 
+For Bootstrap and Capture, suggest `make trial CANDIDATE=<branch> REPS=5`
+([maintainer/model-trials](../../maintainer/model-trials/README.md)). It
+compares the branch with `main` on Mistral Vibe and Codex and reports a pass
+rate per check. Put its table in the pull request. Its prompts name the skill,
+so it checks what the skill does, not whether a request in the user's words
+starts it. For that, and for other skills, run the trial by hand:
+
 - Run it in a separate clone without a remote.
 - Ask as a user would, in more than one wording, without naming the skill.
 - One pass proves little: repeat the request about five times.
