@@ -237,7 +237,7 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [DR-050](wiki/decisions/DR-050-build-one-manifest-backed-starter-kit-per-release.md) — One manifest-backed Starter Kit per release, including the tested dashboard pin. Draft.
 - [DR-053](wiki/decisions/DR-053-ship-project-changing-metamodel-changes-as-frozen-migration.md) — Project-changing metamodel changes ship as frozen migration steps per metamodel version, run in order by `update`. Draft.
 - [DR-054](wiki/decisions/DR-054-the-inbox-holds-pending-sources-the-archive-holds-captured-o.md) — `inbox/` replaces `raw/`; captured originals and source records move to `archive/`; amends DR-006, DR-008, DR-049 and DR-024. Accepted.
-- [DR-055](wiki/decisions/DR-055-systems42-uses-semantic-versioning-the-metamodel-counts-revi.md) — Systems42 uses semantic versioning, and the metamodel version is a whole number that counts revisions (0.8, then 9). First stable release `v0.8.0`, 1.0 planned for early January 2027. Review.
+- [DR-055](wiki/decisions/DR-055-systems42-uses-semantic-versioning-the-metamodel-counts-revi.md) — Systems42 uses semantic versioning, and the metamodel version is a whole number that counts revisions (0.8, then 9). First stable release `v0.8.0`, 1.0 planned for early January 2027. Accepted.
 
 ## Issues
 

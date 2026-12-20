@@ -2,7 +2,7 @@
 id: DR-055
 type: decision-record
 title: Systems42 uses semantic versioning, the metamodel counts revisions
-status: review
+status: accepted
 created: 2026-12-20
 updated: 2026-12-20
 sources: ["[[SRC-058-the-starter-kit-version-follows-the-metamodel-version]]"]
@@ -11,7 +11,7 @@ tags: [decision-record]
 aliases: []
 kind: architecture
 decided: 2026-12-20
-decision-makers: [Peter Gerstbach]
+decision-makers: [Gernot Starke, Peter Gerstbach]
 consulted: []
 informed: []
 drivers: ["[[FR-064-update-an-installed-starter-kit]]", "[[FR-065-start-the-dashboard-tested-with-the-starter-kit]]", "[[FR-066-migrate-project-files-when-the-metamodel-changes]]"]
