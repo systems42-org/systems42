@@ -743,6 +743,15 @@ class MigrationTests(UpdateBase):
         self.assert_reset(target, self.versioned("m13", "9", [("0.8-to-9.py", "move")]), "ignored files")
         self.assertTrue((target / "sys42/spec/wiki/issues/scratch.tmp").exists())
 
+    def test_os_metadata_files_do_not_stop_a_step(self):
+        target = self.committed_project()
+        self.assertIn(".DS_Store", (target / ".gitignore").read_text())
+        for folder in ("sys42/spec", "sys42/spec/wiki/issues"):
+            (target / folder / ".DS_Store").write_bytes(b"\0\0\0\1Bud1")
+        self.update(target, self.versioned("m17", "9", [("0.8-to-9.py", "move")]))
+        self.assertIn("type: question", (target / MOVED).read_text())
+        self.assertEqual(self.log(target)[0], "Migrate: metamodel 0.8 to 9 (rewrite)")
+
     def test_steps_may_not_name_method_folders_or_start_twice(self):
         k = self.installer
         for name in ("sys42/method", ".agents/skills", ".claude/skills/x", "AGENTS.md", ".git/config"):
@@ -882,6 +891,20 @@ class LayoutMigrationTests(unittest.TestCase):
         result = self.migrate(target)
         self.assertEqual((target / "sys42/spec/archive/assets/logo.svg").read_bytes(), b"<svg/>\n")
         self.assertIn("moved to sys42/spec/archive/assets/", result.stderr)
+
+    def test_os_metadata_files_do_not_stop_the_migration(self):
+        target = self.project()
+        self.write(target, ".gitignore", ".DS_Store\nThumbs.db\n")
+        self.git(target, "add", "-A")
+        self.git(target, "commit", "-q", "-m", "Ignore OS files")
+        for name in ("sys42/spec/.DS_Store", "sys42/spec/raw/.DS_Store", "sys42/spec/raw/captured/.DS_Store",
+                     "sys42/spec/raw/sources/Thumbs.db", "sys42/spec/raw/topic/Thumbs.db"):
+            self.write(target, name, b"\0\0\0\1Bud1")
+        self.migrate(target)
+        self.assertFalse((target / "sys42/spec/raw").exists())
+        self.assertFalse((target / "sys42/spec/.DS_Store").exists())
+        self.assertTrue((target / "sys42/spec/inbox/pending.md").is_file())
+        self.assertEqual(self.git(target, "status", "--porcelain"), "")
 
     def test_uncommitted_ignored_or_mixed_stop_without_a_change(self):
         cases = {

@@ -695,10 +695,21 @@ def tree_changed(root):
     return bool(git(root, "status", "--porcelain", "--untracked-files=all").strip())
 
 
+OS_FILES = {".DS_Store", "Thumbs.db"}  # folder files Finder and Explorer create again
+
+
 def check_ignored_spec(root):
-    """A step rewrites files under sys42/spec/; Git cannot restore ignored ones after a failure."""
+    """A step rewrites files under sys42/spec/; Git cannot restore ignored ones after a failure.
+
+    The folder files of Finder and Explorer are deleted first; they create them again,
+    with a folder's view settings reset."""
     ignored = git(root, "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--", "sys42/spec")
-    names = [os.fsdecode(n) for n in ignored.split(b"\0") if n]
+    names = []
+    for name in (os.fsdecode(n) for n in ignored.split(b"\0") if n):
+        if PurePosixPath(name).name in OS_FILES and not linked(root, name):
+            (root / name).unlink()
+        else:
+            names.append(name)
     if names:
         raise MigrationFailed("ignored files under sys42/spec/ (" + ", ".join(names[:5])
                               + (", ..." if len(names) > 5 else "") + "); move or delete them first")
