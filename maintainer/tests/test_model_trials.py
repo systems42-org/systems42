@@ -90,6 +90,26 @@ def test_settings_and_chat_language():
                                    "I will create the page and you should check it."]) == 1
 
 
+def test_usage_sums_agent_and_test_human_tokens_from_the_logs():
+    with tempfile.TemporaryDirectory() as tmp:
+        log = Path(tmp)
+        for t, (i, c, o) in (("01", (100, 60, 5)), ("02", (200, 150, 7))):
+            (log / f"export-{t}").mkdir()
+            (log / f"export-{t}" / "export.json").write_text(json.dumps(
+                {"usage": {"input_tokens": i, "cached_input_tokens": c, "output_tokens": o}}), encoding="utf-8")
+        (log / "turn-01.jsonl").write_text("\n".join([
+            json.dumps({"type": "thread.started", "thread_id": "x"}),
+            json.dumps({"type": "turn.completed", "usage": {"input_tokens": 1000, "cached_input_tokens": 900,
+                                                             "output_tokens": 10, "reasoning_output_tokens": 2}})]),
+            encoding="utf-8")
+        (log / "turn-01.tester.json").write_text(json.dumps(
+            {"result": "ANSWER", "total_cost_usd": 0.01,
+             "usage": {"input_tokens": 2, "cache_creation_input_tokens": 30, "cache_read_input_tokens": 60,
+                       "output_tokens": 8}}), encoding="utf-8")
+        u = checks.usage(log)
+        assert u == {"input": 1300, "cached": 1110, "output": 24, "tester_tokens": 100, "tester_usd": 0.01}, u
+
+
 def test_the_after_bootstrap_fixture_passes_this_revisions_lint():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -112,7 +132,8 @@ def test_the_report_counts_each_cell():
     base = {"scenario": "bootstrap", "rep": 1, "stop": "committed", "turns": 2, "seconds": 120,
             "wrote_before_answer": False, "opened_inbox": [], "committed": True, "lint": [],
             "placeholders": [], "notation": "{functional-requirement: use-case}", "language": "de",
-            "english_replies": 0, "log": "/tmp/x"}
+            "english_replies": 0, "log": "/tmp/x", "input": 400_000, "cached": 360_000, "output": 5_000,
+            "tester_tokens": 10_000, "tester_usd": 0.02}
     results = [base | {"agent": "vibe", "rev": "base", "opened_inbox": ["cat inbox/01-x.md"], "notation": None},
                base | {"agent": "vibe", "rev": "candidate"},
                base | {"agent": "vibe", "rev": "base", "rep": 2, "stop": "error: vibe turn 01 exited 124",
@@ -121,7 +142,9 @@ def test_the_report_counts_each_cell():
                                   "lab": "lab c5ee960", "reps": 1, "agents": "vibe", "tester": ["claude"],
                                   "scenarios": ["bootstrap"]})
     assert "| | vibe base | vibe candidate |" in text, text
-    assert "| Runs without error | 1/2 | 1/1 |" in text, text  # the failed run counts here only
+    assert "| Runs without error | 1/2 | 1/1 |" in text, text
+    assert "| Input tokens (k) | 400.0 | 400.0 |" in text, text
+    assert "agents 1.2 M input (1.1 M cached), 0.01 M output; test human 0.03 M, 0.06 USD" in text, text  # the failed run counts here only
     assert "| Leaves the inbox source unread | 0/1 | 1/1 |" in text, text
     assert "| Sets the notation | 0/1 | 1/1 |" in text, text
     assert "opened_inbox: 1 (cat inbox/01-x.md)" in text, text
@@ -133,6 +156,7 @@ if __name__ == "__main__":
     test_a_use_case_whose_extensions_only_say_none_is_found()
     test_reading_a_file_counts_but_listing_it_does_not()
     test_settings_and_chat_language()
+    test_usage_sums_agent_and_test_human_tokens_from_the_logs()
     test_the_after_bootstrap_fixture_passes_this_revisions_lint()
     test_the_report_counts_each_cell()
     print("model trial checks: OK")

@@ -24,10 +24,12 @@ Each run keeps its project and transcript in that folder for review.
    which it must leave alone. Capture gets the same interview on top of a fixed
    post-bootstrap state (`fixtures/after-bootstrap/` and the settings in
    `trials.yaml`), so its runs differ only by the method.
-3. The agent gets the scenario's opening prompt. A test human (a small model
+3. The agent gets the scenario's opening prompt. A test human (Claude Sonnet
    through `claude -p`, no tools) answers each reply. It approves steps,
    answers domain questions only from the scenario's knowledge and leaves the
    rest open. It never takes the agent's recommendation on a domain question.
+   A self-check before the runs stops the trial if it answers an open
+   question or leaves an answered one open, as Haiku did.
    The run stops at the scenario's commit, when the agent asks nothing more,
    or at `max_turns`.
 4. The checks in `checks.py` read the project and the transcript.
@@ -50,6 +52,25 @@ Each run keeps its project and transcript in that folder for review.
 The report shows rates (`2/3`) per agent and revision, not pass or fail.
 Read a difference of one run in three as noise. Compare against the base of the
 same trial, since the models change between days too.
+
+## What it costs
+
+The report gives tokens per cell and in total. The smoke runs of 2026-12-20,
+one run per agent and revision with Haiku as the test human, used per run:
+
+| Scenario | Agent | Turns | Input tokens | of which cached | Output tokens | Minutes |
+|---|---|---|---|---|---|---|
+| Bootstrap | Codex (Terra) | 2 | 0.3 M | 91 % | 3 k | 1.6 |
+| Bootstrap | Vibe (Mistral Large 4) | 2 | 0.5 M | 89 % | 7 k | 1.6 |
+| Capture | Codex (Terra) | 9–10 | 2.5–3.3 M | 93 % | 24–26 k | 5 |
+| Capture | Vibe (Mistral Large 4) | 14 | 2.0–2.6 M | 95 % | 28–30 k | 8 |
+
+A default trial (both scenarios, both agents, two revisions, 3 runs each,
+24 runs) thus takes about 35 M input tokens, 2 M of them uncached, and
+0.3 M output tokens, in roughly 45 minutes with 4 runs at a time. The test
+human adds about 1.3 US cents per answer, about 3 USD per default trial.
+Most of the input is the agent rereading its growing context each turn, so
+Capture costs scale with its turns.
 
 ## What is pinned
 

@@ -158,3 +158,33 @@ def english_replies(replies: list[str]) -> int:
         if en > de:
             n += 1
     return n
+
+
+def usage(log: Path) -> dict:
+    """Tokens a run used, summed from its logs: the agent's (Vibe `export.json`
+    per turn, Codex `turn.completed` events) and the test human's (`*.tester.json`
+    from `claude -p --output-format json`), with the test human's cost in USD."""
+    u = {"input": 0, "cached": 0, "output": 0, "tester_tokens": 0, "tester_usd": 0.0}
+    for f in log.glob("export-*/export.json"):
+        d = json.loads(f.read_text(encoding="utf-8")).get("usage", {})
+        u["input"] += d.get("input_tokens", 0)
+        u["cached"] += d.get("cached_input_tokens", 0)
+        u["output"] += d.get("output_tokens", 0)
+    for f in log.glob("turn-*.jsonl"):
+        for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+            if '"turn.completed"' not in line:
+                continue
+            try:
+                d = json.loads(line).get("usage", {})
+            except ValueError:
+                continue
+            u["input"] += d.get("input_tokens", 0)
+            u["cached"] += d.get("cached_input_tokens", 0)
+            u["output"] += d.get("output_tokens", 0) + d.get("reasoning_output_tokens", 0)
+    for f in log.glob("*.tester.json"):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        t = d.get("usage", {})
+        u["tester_tokens"] += sum(t.get(k, 0) for k in ("input_tokens", "cache_creation_input_tokens",
+                                                         "cache_read_input_tokens", "output_tokens"))
+        u["tester_usd"] += d.get("total_cost_usd", 0.0)
+    return u

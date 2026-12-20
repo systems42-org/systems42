@@ -174,18 +174,33 @@ Ab Zeile 3: deine Antwort an den Agenten
 """
 
 
-def ask_tester(cfg: dict, know: str, reply: str, cwd: Path) -> tuple[bool, int, str]:
-    """(done, questions left open, answer) from the test human."""
+def ask_tester(cfg: dict, know: str, reply: str, log: Path, turn: int) -> tuple[bool, int, str]:
+    """(done, questions left open, answer) from the test human. With
+    `--output-format json` its usage goes to turn-NN.tester.json."""
     t = cfg["tester"]
     r = sh(*t["command"], input=TESTER_PROMPT.format(knowledge=know, reply=reply),
-           cwd=cwd, timeout=t.get("timeout", 180), check=False)
-    lines = r.stdout.strip().splitlines()
+           cwd=log, timeout=t.get("timeout", 180), check=False)
+    text = r.stdout
+    if text.lstrip().startswith("{"):
+        (log / f"turn-{turn:02d}.tester.json").write_text(text, encoding="utf-8")
+        text = json.loads(text).get("result", "")
+    lines = text.strip().splitlines()
     if r.returncode != 0 or not lines:
         raise RuntimeError(f"tester failed: {r.stderr.strip()[-300:]}")
     done = lines[0].strip().upper().startswith("DONE")
     m = re.match(r"\s*OFFEN:\s*(\d+)", lines[1]) if len(lines) > 1 else None
     answer = "\n".join(lines[2:] if m else lines[1:]).strip()
     return done, int(m.group(1)) if m else 0, answer
+
+
+def tester_selfcheck(cfg: dict, folder: Path) -> None:
+    """Stop before any run if the test human cannot tell an answered question from an open one."""
+    folder.mkdir(parents=True, exist_ok=True)
+    know = (HERE / "fixtures" / "bootstrap-answers.md").read_text(encoding="utf-8")
+    done, n_open, answer = ask_tester(cfg, know, "1. In welcher Sprache sollen die Seiten entstehen?\n"
+                                      "2. Welche Farbe hat das Logo?", folder, 1)
+    if done or n_open != 1 or "deutsch" not in answer.lower():
+        raise SystemExit(f"the test human failed its self-check (expected 'Deutsch' and one open question):\n{answer}")
 
 
 # --- one run ---------------------------------------------------------------
@@ -210,7 +225,7 @@ def run(job: dict, cfg: dict) -> dict:
                 break
             if agent.turn >= sc.get("max_turns", 20):
                 break
-            done, n_open, answer = ask_tester(cfg, job["knowledge"], reply, log)
+            done, n_open, answer = ask_tester(cfg, job["knowledge"], reply, log, agent.turn)
             (log / f"turn-{agent.turn:02d}.tester").write_text(f"done={done} open={n_open}\n{answer}\n", encoding="utf-8")
             if done:
                 stop = "tester done"
@@ -221,6 +236,7 @@ def run(job: dict, cfg: dict) -> dict:
         stop = f"error: {e}"
     res |= {"stop": stop, "turns": agent.turn, "seconds": round(time.time() - t0), "open_answers": open_answers}
     res |= evaluate(project, log, head0, sc, replies)
+    res |= checks.usage(log)
     (log / "result.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
     return res
 
@@ -268,6 +284,9 @@ ROWS = {
         ("Talks German", rate(lambda r: r["english_replies"] == 0)),
         ("Turns", mean("turns")),
         ("Minutes", mean("minutes")),
+        ("Input tokens (k)", mean("input_k")),
+        ("of which cached (k)", mean("cached_k")),
+        ("Output tokens (k)", mean("output_k")),
     ],
     "capture": [
         ("Runs without error", None),
@@ -283,6 +302,9 @@ ROWS = {
         ("Assumption blocks", mean("assumptions")),
         ("Turns", mean("turns")),
         ("Minutes", mean("minutes")),
+        ("Input tokens (k)", mean("input_k")),
+        ("of which cached (k)", mean("cached_k")),
+        ("Output tokens (k)", mean("output_k")),
     ],
 }
 
@@ -290,10 +312,16 @@ ROWS = {
 def report(results: list[dict], meta: dict) -> str:
     for r in results:
         r["minutes"] = r["seconds"] / 60
+        for k in ("input", "cached", "output"):
+            r[f"{k}_k"] = r.get(k, 0) / 1000
+    tot = lambda k: sum(r.get(k, 0) for r in results)
     out = [f"# Model trial {meta['date']}", "",
            f"- Base `{meta['base']}`, candidate `{meta['candidate']}`",
            f"- Lab `{meta['lab']}`, {meta['reps']} run(s) per cell",
-           f"- Agents: {meta['agents']}; test human: `{' '.join(a if a else repr(a) for a in meta['tester'])}`", ""]
+           f"- Agents: {meta['agents']}; test human: `{' '.join(a if a else repr(a) for a in meta['tester'])}`",
+           f"- Tokens, all runs: agents {tot('input') / 1e6:.1f} M input ({tot('cached') / 1e6:.1f} M cached), "
+           f"{tot('output') / 1e6:.2f} M output; test human {tot('tester_tokens') / 1e6:.2f} M, {tot('tester_usd'):.2f} USD",
+           f"- Wall time: {meta.get('minutes', 0):.0f} min", ""]
     cells = sorted({(r["agent"], r["rev"]) for r in results}, key=lambda c: (c[0], c[1] != "base"))
     for scen in meta["scenarios"]:
         rs = [r for r in results if r["scenario"] == scen]
@@ -358,6 +386,7 @@ def main() -> int:
     out = Path(a.out or tempfile.mkdtemp(prefix="sys42-trial-")).resolve()
     out.mkdir(parents=True, exist_ok=True)
     print(f"trial folder: {out}", flush=True)
+    started = time.time()
 
     revs, worktrees = {}, []
     try:
@@ -381,6 +410,7 @@ def main() -> int:
                         jobs.append({"scenario": s, "rev": label, "agent": ag, "rep": rep, "sc": sc,
                                      "knowledge": know, "start": start,
                                      "project": out / "runs" / name, "log": out / "logs" / name})
+        tester_selfcheck(cfg, out / "logs" / "tester-selfcheck")
         print(f"{len(jobs)} runs, {a.jobs} at a time", flush=True)
         results = []
         with cf.ThreadPoolExecutor(max_workers=a.jobs) as pool:
@@ -395,7 +425,8 @@ def main() -> int:
     meta = {"date": dt.date.today().isoformat(), "base": f"{a.base} {revs['base']}",
             "candidate": f"{a.candidate} {revs['candidate']}", "lab": f"{lab.path.name} {lab.commit}",
             "reps": a.reps, "agents": ", ".join(f"{k} ({cfg['agents'][k]['model']})" for k in agents),
-            "tester": cfg["tester"]["command"], "scenarios": scenarios}
+            "tester": cfg["tester"]["command"], "scenarios": scenarios,
+            "minutes": (time.time() - started) / 60}
     text = report(results, meta)
     (out / "report.md").write_text(text, encoding="utf-8")
     (out / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False, default=str), encoding="utf-8")

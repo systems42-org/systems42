@@ -19,8 +19,10 @@ agents:
     turn_timeout: 1500
 
 # The test human: answers the agent only from the scenario's knowledge.
+# Haiku left questions open that its knowledge answers; Sonnet passed the
+# self-check that trial.py runs before the runs.
 tester:
-  command: [claude, -p, --model, claude-haiku-5-5, --tools, ""]
+  command: [claude, -p, --model, claude-sonnet-5-5, --tools, "", --output-format, json]  # json: usage and cost
   timeout: 180
 
 scenarios:
