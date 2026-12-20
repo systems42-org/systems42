@@ -84,6 +84,17 @@ class StarterKitTests(unittest.TestCase):
         release = json.loads((extracted / path).read_text())["files"]
         self.assertEqual(disk, release)
 
+    def test_kit_keeps_the_executable_bit_git_records(self):
+        with zipfile.ZipFile(self.release / "systems42-starter-kit.zip") as archive:
+            files = json.loads(archive.read("sys42/method/install-manifest.json"))["files"]
+        listing = subprocess.check_output(["git", "-C", str(ROOT), "ls-files", "-s"], text=True)
+        executable = {line.split("\t", 1)[1] for line in listing.splitlines() if line.startswith("100755 ")}
+        for name in ("sys42/method/scripts/metamodel-lint.py", "sys42/method/scripts/new-page.py"):
+            self.assertIn(name, executable)
+        for name, entry in files.items():
+            if name in executable:
+                self.assertEqual(entry["mode"], 0o755, name)
+
     def test_install_preserves_existing_repository(self):
         target = self.repo()
         files = {

@@ -33,6 +33,9 @@ Unreleased changes sit at the top until the next Starter Kit release.
   failed update.
 
 ### Changed
+- **Installed scripts stay executable.** The Starter Kit keeps the
+  executable bit Git records, so `metamodel-lint.py` and `new-page.py` are
+  executable after an install or update, as in a synced project.
 - **After installing, start a new agent session.** The installer, the
   `sys42-install` and `sys42-new-project` skills and Getting Started say so,
   so that the agent finds the new skills.

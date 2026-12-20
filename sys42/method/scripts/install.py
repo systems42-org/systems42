@@ -118,6 +118,12 @@ def tracked(root):
     return [os.fsdecode(n) for n in git(root, "ls-files", "-z").split(b"\0") if n]
 
 
+def executables(root):
+    """The tracked files Git records as executable (mode 100755)."""
+    entries = git(root, "ls-files", "-s", "-z").split(b"\0")
+    return {os.fsdecode(e.split(b"\t", 1)[1]) for e in entries if e.startswith(b"100755 ")}
+
+
 def managed_block(data):
     lines = data.splitlines(keepends=True)
     starts = [i for i, line in enumerate(lines) if line.startswith(b"<!-- sys42:begin")]
@@ -138,6 +144,7 @@ def checkout_payload(root, version):
     if not match or match[1] != pin["version"] or sha(launcher) != pin["launcher_sha256"]:
         raise ValueError("The checked-in dashboard launcher does not match the recorded release pin")
     files = {}
+    executable_files = executables(root)
     for name in paths:
         path = root / name
         if (name.startswith((".claude/skills/", ".agents/skills/sys42-install/"))
@@ -150,7 +157,7 @@ def checkout_payload(root, version):
         check_name(name)
         if is_link(path) or any(is_link(p) for p in path.parents if root in p.parents):
             raise ValueError(f"Linked product file: {name}")
-        files[name] = (path.read_bytes(), 0o755 if name.endswith(".sh") else 0o644)
+        files[name] = (path.read_bytes(), 0o755 if name in executable_files or name.endswith(".sh") else 0o644)
         if name.startswith(".agents/skills/"):
             files[".claude/skills/" + name.removeprefix(".agents/skills/")] = files[name]
     block = managed_block((root / AGENTS).read_bytes())
