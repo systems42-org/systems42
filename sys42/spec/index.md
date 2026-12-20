@@ -171,8 +171,8 @@ every capture (the `sys42-capture` skill, step 7).
 
 ## Roadmap
 
-- [RDM-001](wiki/roadmap/RDM-001-first-starter-kit-release.md) — First Starter Kit release: four installation routes and tested dashboard startup.
-- [RDM-002](wiki/roadmap/RDM-002-starter-kit-update.md) — Starter Kit update: follow-on deliverable with no release assignment yet.
+- [RDM-001](wiki/roadmap/RDM-001-first-starter-kit-release.md) — First Starter Kit release, Systems42 `v0.8.0` with metamodel 9 (DR-055): four installation routes and tested dashboard startup, after the release candidate `v0.8.0-rc.1`.
+- [RDM-002](wiki/roadmap/RDM-002-starter-kit-update.md) — Starter Kit update: `update` and migration steps, shipped with the first release `v0.8.0`.
 - [RDM-003](wiki/roadmap/RDM-003-inbox-and-archive-layout.md) — Inbox and archive layout: metamodel 0.9 with one migration step; comes before RDM-001.
 
 ## Building blocks
@@ -237,6 +237,7 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [DR-050](wiki/decisions/DR-050-build-one-manifest-backed-starter-kit-per-release.md) — One manifest-backed Starter Kit per release, including the tested dashboard pin. Draft.
 - [DR-053](wiki/decisions/DR-053-ship-project-changing-metamodel-changes-as-frozen-migration.md) — Project-changing metamodel changes ship as frozen migration steps per metamodel version, run in order by `update`. Draft.
 - [DR-054](wiki/decisions/DR-054-the-inbox-holds-pending-sources-the-archive-holds-captured-o.md) — `inbox/` replaces `raw/`; captured originals and source records move to `archive/`; amends DR-006, DR-008, DR-049 and DR-024. Accepted.
+- [DR-055](wiki/decisions/DR-055-systems42-uses-semantic-versioning-the-metamodel-counts-revi.md) — Systems42 uses semantic versioning, and the metamodel version is a whole number that counts revisions (0.8, then 9). First stable release `v0.8.0`, 1.0 planned for early January 2027. Accepted.
 
 ## Issues
 
@@ -297,3 +298,4 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [SRC-055](archive/sources/SRC-055-starter-kit-releases-installation-and-platform-support.md) — Starter Kit releases, installation, and platform support. Origin: `archive/captured/delivery-releases-with-a-manifest.md`.
 - [SRC-056](archive/sources/SRC-056-frozen-migration-steps-per-metamodel-version.md) — Frozen migration steps per metamodel version. Origin: `archive/captured/migrations-per-version.md`.
 - [SRC-057](archive/sources/SRC-057-cohesion-issue-with-two-directories-captured-and-sources.md) — Cohesion issue with two directories (captured and sources), GitHub issue #213 with comments. Origin: `archive/captured/cohesion-issue-with-two-directories-captured-and-sources.md`.
+- [SRC-058](archive/sources/SRC-058-the-starter-kit-version-follows-the-metamodel-version.md) — The Starter Kit version follows the metamodel version, a note from a discussion before the first stable release. Origin: `archive/captured/starter-kit-version-follows-the-metamodel.md`.
