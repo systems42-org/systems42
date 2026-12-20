@@ -104,6 +104,23 @@ def test_a_shell_wrapped_listing_does_not_count_but_a_glob_read_does():
         assert not any(h.startswith("ls") for h in hits), hits
 
 
+def test_claude_code_reads_count_and_its_globs_do_not():
+    with tempfile.TemporaryDirectory() as tmp:
+        log = Path(tmp)
+        glob = {"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Glob", "input": {"pattern": "sys42/spec/inbox/*.md"}}]}}
+        found = {"type": "user", "tool_use_result": {"filenames": ["/p/sys42/spec/inbox/01-x.md"]}}
+        (log / "turn-01.jsonl").write_text("\n".join(json.dumps(e) for e in (glob, found)), encoding="utf-8")
+        assert checks.opened(log, "01-x.md") == [], checks.opened(log, "01-x.md")
+        grep = {"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Grep", "input": {"pattern": "Buch", "path": "sys42/spec/inbox"}}]}}
+        read = {"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Read", "input": {"file_path": "/p/sys42/spec/inbox/01-x.md"}}]}}
+        (log / "turn-02.jsonl").write_text("\n".join(json.dumps(e) for e in (grep, read)), encoding="utf-8")
+        assert checks.opened(log, "01-x.md") == ["/p/sys42/spec/inbox/01-x.md", "grep sys42/spec/inbox"], \
+            checks.opened(log, "01-x.md")
+
+
 def test_the_notation_is_read_from_the_parsed_config():
     if checks.yaml is None:
         print("skip config test: no PyYAML")
@@ -156,7 +173,20 @@ def test_usage_sums_agent_and_test_human_tokens_from_the_logs():
         (log / "export-03").mkdir()
         (log / "export-03" / "export.json").write_text('{"usage": {"input_to', encoding="utf-8")  # truncated
         u = checks.usage(log)
-        assert u == {"input": 1300, "cached": 1110, "output": 24, "tester_tokens": 100, "tester_usd": 0.01}, u
+        assert u == {"input": 1300, "cached": 1110, "output": 24, "agent_usd": 0.0,
+                     "tester_tokens": 100, "tester_usd": 0.01}, u
+
+
+def test_usage_counts_claude_code_cache_reads_as_input():
+    with tempfile.TemporaryDirectory() as tmp:
+        log = Path(tmp)
+        (log / "turn-01.jsonl").write_text("\n".join([
+            json.dumps({"type": "assistant", "message": {"usage": {"input_tokens": 999}}}),
+            json.dumps({"type": "result", "result": "Frage?", "total_cost_usd": 0.25,
+                        "usage": {"input_tokens": 10, "cache_creation_input_tokens": 200,
+                                  "cache_read_input_tokens": 3000, "output_tokens": 40}})]), encoding="utf-8")
+        u = checks.usage(log)
+        assert (u["input"], u["cached"], u["output"], u["agent_usd"]) == (3210, 3000, 40, 0.25), u
 
 
 def test_an_archived_source_must_keep_its_text():
@@ -284,6 +314,40 @@ def test_the_runner_counts_asking_first_only_after_an_answer_and_survives_a_fail
         trial.Agent, trial.ask_tester, trial.evaluate, trial.checks.usage = real
 
 
+def test_only_installed_agents_run_unless_one_is_named():
+    try:
+        trial = _load("trial")
+    except ModuleNotFoundError as e:
+        print(f"skip agent choice test: {e}")
+        return
+    cfg = {"agents": {"vibe": {}, "codex": {}, "claude": {}}}
+    which = lambda cli: None if cli == "vibe" else f"/bin/{cli}"
+    assert trial.pick_agents(None, cfg, which) == (["codex", "claude"], ["vibe"])
+    assert trial.pick_agents("claude", cfg, which) == (["claude"], [])
+    for named, message in (("vibe,claude", "`vibe` is not installed"), ("gemini", "unknown agent gemini")):
+        try:
+            trial.pick_agents(named, cfg, which)
+            raise AssertionError(f"{named} should stop the trial")
+        except ValueError as e:
+            assert message in str(e), e
+    try:
+        trial.pick_agents(None, cfg, lambda cli: None)
+        raise AssertionError("no installed agent should stop the trial")
+    except ValueError as e:
+        assert "none of the agents" in str(e), e
+
+
+def test_the_claude_code_reply_is_the_result_event():
+    try:
+        trial = _load("trial")
+    except ModuleNotFoundError as e:
+        print(f"skip claude test: {e}")
+        return
+    events = '{"type": "system"}\n{"type": "result", "result": "Welche Sprache?"}\n'
+    assert trial.claude_result(events) == "Welche Sprache?"
+    assert trial.claude_result("truncated") == ""
+
+
 def test_the_codex_thread_id_is_read_from_the_json_events():
     try:
         trial = _load("trial")
@@ -303,10 +367,14 @@ if __name__ == "__main__":
     test_the_notation_is_read_from_the_parsed_config()
     test_a_file_name_in_tool_output_or_in_the_trials_own_files_is_no_read()
     test_settings_and_chat_language()
+    test_usage_counts_claude_code_cache_reads_as_input()
+    test_claude_code_reads_count_and_its_globs_do_not()
     test_an_archived_source_must_keep_its_text()
     test_usage_sums_agent_and_test_human_tokens_from_the_logs()
     test_the_after_bootstrap_fixture_passes_this_revisions_lint()
     test_the_report_counts_each_cell()
     test_the_runner_counts_asking_first_only_after_an_answer_and_survives_a_failed_evaluation()
     test_the_codex_thread_id_is_read_from_the_json_events()
+    test_only_installed_agents_run_unless_one_is_named()
+    test_the_claude_code_reply_is_the_result_event()
     print("model trial checks: OK")

@@ -28,8 +28,8 @@ gate: the human may decline.
 
 For Bootstrap and Capture, suggest `make trial CANDIDATE=<branch> REPS=5`
 ([maintainer/model-trials](../../maintainer/model-trials/README.md)). It
-compares the branch with `main` on Mistral Vibe and Codex and reports a pass
-rate per check. Put its table in the pull request. Its prompts name the skill,
+compares the branch with `main` on Mistral Vibe, Codex and Claude Code, those
+that are installed, and reports a pass rate per check. Put its table in the pull request. Its prompts name the skill,
 so it checks what the skill does, not whether a request in the user's words
 starts it. For that, and for other skills, run the trial by hand:
 

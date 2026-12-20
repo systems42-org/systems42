@@ -17,6 +17,9 @@ agents:
     model: gpt-6.1-terra
     effort: medium
     turn_timeout: 1500
+  claude:                          # Claude Code
+    model: claude-sonnet-5-5
+    turn_timeout: 1500
 
 # The test human: answers the agent only from the scenario's knowledge.
 # Haiku left questions open that its knowledge answers; Sonnet passed the

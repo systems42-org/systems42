@@ -154,6 +154,9 @@ def _strings(obj, take: bool = False):
         if take:
             yield obj
     elif isinstance(obj, dict):
+        # Claude Code's Grep tool reads the folder in `path`, which alone would look like a listing
+        if obj.get("type") == "tool_use" and obj.get("name") == "Grep" and isinstance(obj.get("input"), dict):
+            yield f"grep {obj['input'].get('path', '.')}"
         for k, v in obj.items():
             key = k in _TOOL_KEYS
             if key and isinstance(v, str):
@@ -220,9 +223,10 @@ def english_replies(replies: list[str]) -> int:
 
 def usage(log: Path) -> dict:
     """Tokens a run used, summed from its logs: the agent's (Vibe `export.json`
-    per turn, Codex `turn.completed` events) and the test human's (`*.tester.json`
-    from `claude -p --output-format json`), with the test human's cost in USD."""
-    u = {"input": 0, "cached": 0, "output": 0, "tester_tokens": 0, "tester_usd": 0.0}
+    per turn, Codex `turn.completed` events, Claude Code `result` events, with
+    its cost in USD) and the test human's (`*.tester.json` from
+    `claude -p --output-format json`), with the test human's cost in USD."""
+    u = {"input": 0, "cached": 0, "output": 0, "agent_usd": 0.0, "tester_tokens": 0, "tester_usd": 0.0}
     def load(f):
         try:
             d = json.loads(f.read_text(encoding="utf-8", errors="replace"))
@@ -236,15 +240,25 @@ def usage(log: Path) -> dict:
         u["output"] += d.get("output_tokens", 0)
     for f in log.glob("turn-*.jsonl"):
         for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
-            if '"turn.completed"' not in line:
+            if '"turn.completed"' not in line and '"result"' not in line:
                 continue
             try:
-                d = json.loads(line).get("usage", {})
+                e = json.loads(line)
             except ValueError:
                 continue
-            u["input"] += d.get("input_tokens", 0)
-            u["cached"] += d.get("cached_input_tokens", 0)
-            u["output"] += d.get("output_tokens", 0) + d.get("reasoning_output_tokens", 0)
+            if not isinstance(e, dict):
+                continue
+            d = e.get("usage") or {}
+            if e.get("type") == "turn.completed":  # Codex
+                u["input"] += d.get("input_tokens", 0)
+                u["cached"] += d.get("cached_input_tokens", 0)
+                u["output"] += d.get("output_tokens", 0) + d.get("reasoning_output_tokens", 0)
+            elif e.get("type") == "result":  # Claude Code: input_tokens leaves the cache out
+                cached = d.get("cache_read_input_tokens", 0)
+                u["input"] += d.get("input_tokens", 0) + d.get("cache_creation_input_tokens", 0) + cached
+                u["cached"] += cached
+                u["output"] += d.get("output_tokens", 0)
+                u["agent_usd"] += e.get("total_cost_usd", 0.0)
     for f in log.glob("*.tester.json"):
         d = load(f)
         t = d.get("usage", {})

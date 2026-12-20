@@ -149,12 +149,37 @@ class Agent:
             else:
                 r = sh("codex", "exec", "resume", self.session, *opts, prompt, cwd=self.project, timeout=timeout, check=False)
             (self.log / f"turn-{t}.jsonl").write_text(r.stdout, encoding="utf-8")
+        elif self.kind == "claude":
+            # project settings only: the user's hooks, permissions, CLAUDE.md and MCP servers stay out
+            cmd = ["claude", "-p", "--model", self.cfg["model"], "--permission-mode", "bypassPermissions",
+                   "--setting-sources", "project,local", "--strict-mcp-config",
+                   "--output-format", "stream-json", "--verbose"]
+            if self.cfg.get("effort"):
+                cmd += ["--effort", self.cfg["effort"]]
+            first = self.session is None
+            self.session = self.session or str(uuid.uuid4())
+            cmd += ["--session-id", self.session] if first else ["--resume", self.session]
+            r = sh(*cmd, prompt, cwd=self.project, timeout=timeout, check=False)
+            (self.log / f"turn-{t}.jsonl").write_text(r.stdout, encoding="utf-8")
+            out.write_text(claude_result(r.stdout), encoding="utf-8")
         else:
             raise ValueError(f"unknown agent {self.kind}")
         (self.log / f"turn-{t}.err").write_text(r.stderr, encoding="utf-8")
         if r.returncode != 0:
             raise RuntimeError(f"{self.kind} turn {t} exited {r.returncode}: {r.stderr.strip()[-200:]}")
         return out.read_text(encoding="utf-8") if out.exists() else ""
+
+
+def claude_result(jsonl: str) -> str:
+    """The final reply from Claude Code `stream-json` events."""
+    for line in reversed(jsonl.splitlines()):
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(e, dict) and e.get("type") == "result":
+            return e.get("result") or ""
+    return ""
 
 
 def codex_thread(jsonl: str) -> str | None:
@@ -367,7 +392,9 @@ def report(results: list[dict], meta: dict) -> str:
            f"- Lab `{meta['lab']}`, {meta['reps']} run(s) per cell",
            f"- Agents: {meta['agents']}; test human: `{' '.join(a if a else repr(a) for a in meta['tester'])}`",
            f"- Tokens, all runs: agents {tot('input') / 1e6:.1f} M input ({tot('cached') / 1e6:.1f} M cached), "
-           f"{tot('output') / 1e6:.2f} M output; test human {tot('tester_tokens') / 1e6:.2f} M, {tot('tester_usd'):.2f} USD",
+           f"{tot('output') / 1e6:.2f} M output"
+           + (f", {tot('agent_usd'):.2f} USD as reported by Claude Code" if tot("agent_usd") else "")
+           + f"; test human {tot('tester_tokens') / 1e6:.2f} M, {tot('tester_usd'):.2f} USD",
            f"- Wall time: {meta.get('minutes', 0):.0f} min", ""]
     cells = sorted({(r["agent"], r["rev"]) for r in results}, key=lambda c: (c[0], c[1] != "base"))
     for scen in meta["scenarios"]:
@@ -411,11 +438,30 @@ def report(results: list[dict], meta: dict) -> str:
 
 # --- main ------------------------------------------------------------------
 
+AGENT_CLI = {"vibe": "vibe", "codex": "codex", "claude": "claude"}
+
+
+def pick_agents(requested: str | None, cfg: dict, which=shutil.which) -> tuple[list[str], list[str]]:
+    """(agents to run, agents skipped). Without `requested`, every agent in the
+    config whose CLI is installed; a named agent whose CLI is missing stops the trial."""
+    for name in (requested.split(",") if requested else []):
+        if name not in cfg["agents"]:
+            raise ValueError(f"unknown agent {name}")
+        if not which(AGENT_CLI.get(name, name)):
+            raise ValueError(f"agent {name}: `{AGENT_CLI.get(name, name)}` is not installed")
+    if requested:
+        return requested.split(","), []
+    agents = [n for n in cfg["agents"] if which(AGENT_CLI.get(n, n))]
+    skipped = [n for n in cfg["agents"] if n not in agents]
+    if not agents:
+        raise ValueError(f"none of the agents' CLIs is installed: {', '.join(AGENT_CLI.get(n, n) for n in skipped)}")
+    return agents, skipped
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--base", default="origin/main")
     ap.add_argument("--candidate", default="HEAD")
-    ap.add_argument("--agents", default="vibe,codex")
+    ap.add_argument("--agents", help="comma-separated; default: every agent in the config whose CLI is installed")
     ap.add_argument("--scenarios", default="bootstrap,capture")
     ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--jobs", type=int, default=4)
@@ -425,13 +471,18 @@ def main() -> int:
     a = ap.parse_args()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # so `finally` removes the worktrees
     cfg = yaml.safe_load(Path(a.config).read_text(encoding="utf-8"))
-    agents, scenarios = a.agents.split(","), a.scenarios.split(",")
+    scenarios = a.scenarios.split(",")
     for s in scenarios:
         if s not in cfg["scenarios"]:
             ap.error(f"unknown scenario {s}")
-    for ag in agents:
-        if ag not in cfg["agents"]:
-            ap.error(f"unknown agent {ag}")
+    try:
+        agents, skipped = pick_agents(a.agents, cfg)
+    except ValueError as e:
+        ap.error(str(e))
+    if not shutil.which(cfg["tester"]["command"][0]):
+        ap.error(f"the test human needs `{cfg['tester']['command'][0]}`, which is not installed")
+    if skipped:
+        print(f"skipping agents whose CLI is not installed: {', '.join(skipped)}", flush=True)
     if a.reps < 1 or a.jobs < 1:
         ap.error("--reps and --jobs must be at least 1")
     # the lab sits beside the main checkout, also when this runs from a worktree of it
@@ -485,7 +536,8 @@ def main() -> int:
 
     meta = {"date": dt.date.today().isoformat(), "base": f"{a.base} {revs['base']}",
             "candidate": f"{a.candidate} {revs['candidate']}", "lab": f"{lab.path.name} {lab.commit}",
-            "reps": a.reps, "agents": ", ".join(f"{k} ({cfg['agents'][k]['model']})" for k in agents),
+            "reps": a.reps, "agents": ", ".join(f"{k} ({cfg['agents'][k]['model']})" for k in agents)
+            + (f"; skipped, not installed: {', '.join(skipped)}" if skipped else ""),
             "tester": cfg["tester"]["command"], "scenarios": scenarios,
             "minutes": (time.time() - started) / 60}
     text = report(results, meta)

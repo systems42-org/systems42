@@ -8,7 +8,7 @@ template that a skill writes from. It never ships and is not part of
 CLIs.
 
 ```bash
-make trial                                   # origin/main against HEAD, both agents, 3 runs each
+make trial                                   # origin/main against HEAD, every installed agent, 3 runs each
 make trial AGENTS=vibe SCENARIOS=bootstrap REPS=2
 make trial BASE=origin/main CANDIDATE=method/my-branch OUT=../trial-out
 ```
@@ -59,20 +59,25 @@ same trial, since the models change between days too.
 
 ## What it costs
 
-The report gives tokens per cell and in total. The smoke runs of 2026-12-20,
-one run per agent and revision with Haiku as the test human, used per run:
+The report gives tokens per cell and in total, and for Claude Code the cost
+it reports. The smoke runs of 2026-12-20, one run per agent and revision
+(Codex and Vibe with Haiku as the test human, Claude Code with Sonnet), used
+per run:
 
-| Scenario | Agent | Turns | Input tokens | of which cached | Output tokens | Minutes |
-|---|---|---|---|---|---|---|
-| Bootstrap | Codex (Terra) | 2 | 0.3 M | 91 % | 3 k | 1.6 |
-| Bootstrap | Vibe (Mistral Large 4) | 2 | 0.5 M | 89 % | 7 k | 1.6 |
-| Capture | Codex (Terra) | 9–10 | 2.5–3.3 M | 93 % | 24–26 k | 5 |
-| Capture | Vibe (Mistral Large 4) | 14 | 2.0–2.6 M | 95 % | 28–30 k | 8 |
+| Scenario | Agent | Turns | Input tokens | of which cached | Output tokens | Minutes | USD |
+|---|---|---|---|---|---|---|---|
+| Bootstrap | Codex (Terra) | 2 | 0.3 M | 91 % | 3 k | 1.6 | |
+| Bootstrap | Vibe (Mistral Large 4) | 2 | 0.5 M | 89 % | 7 k | 1.6 | |
+| Bootstrap | Claude Code (Sonnet 5.5) | 2 | 0.35–0.38 M | 89 % | 4–5 k | 0.6 | 0.4 |
+| Capture | Codex (Terra) | 9–10 | 2.5–3.3 M | 93 % | 24–26 k | 5 | |
+| Capture | Vibe (Mistral Large 4) | 14 | 2.0–2.6 M | 95 % | 28–30 k | 8 | |
+| Capture | Claude Code (Sonnet 5.5) | 5–8 | 1.3 M | 94 % | 26–29 k | 3.6 | 2.1–2.7 |
 
-A default trial (both scenarios, both agents, two revisions, 3 runs each,
-24 runs) thus takes about 35 M input tokens, 2 M of them uncached, and
-0.3 M output tokens, in roughly 45 minutes with 4 runs at a time. The test
-human adds about 1.3 US cents per answer, about 3 USD per default trial.
+A default trial with all three agents (both scenarios, two revisions, 3 runs
+each, 36 runs) thus takes about 45 M input tokens, 3 M of them uncached, and
+0.5 M output tokens, in roughly an hour with 4 runs at a time. Claude Code
+as an agent costs about 17 USD of that. The test human adds about 1.3 US
+cents per answer, about 4 USD per default trial.
 Most of the input is the agent rereading its growing context each turn, so
 Capture costs scale with its turns.
 
@@ -90,11 +95,18 @@ Raise a pin on purpose and name it in the PR that uses the report.
 
 ## Setup
 
-- `vibe` (Mistral Vibe), `codex` (Codex CLI) and `claude` (Claude Code),
-  each signed in. Vibe runs with `--trust`, or it ignores the project's
-  `AGENTS.md` and skills.
+- The agents under test: `vibe` (Mistral Vibe), `codex` (Codex CLI) and
+  `claude` (Claude Code), each signed in. Without `AGENTS=`, the trial runs
+  every agent whose CLI is installed and names the others in the report; an
+  agent named in `AGENTS=` must be installed, or the trial stops before it
+  starts. Vibe runs with `--trust`, or it ignores the project's `AGENTS.md`
+  and skills. Claude Code runs with the project's settings only
+  (`--setting-sources project,local`, no MCP servers), so your own hooks,
+  permissions and `~/.claude/CLAUDE.md` stay out of the run.
+- `claude` (Claude Code) for the test human, also when it is not under test.
 - A checkout of `shop-example-lab` beside this repository, or `LAB=<path>`.
-- Agents run with approvals off, Codex also without its sandbox, so they can
+- Agents run with approvals off (Claude Code with `bypassPermissions`),
+  Codex also without its sandbox, so they can
   commit. They work in throwaway projects in the trial folder, but they can
   read and write anything your user account can, this checkout, the other
   runs and the test human's knowledge included. Run only revisions you trust,
