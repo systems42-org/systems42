@@ -663,11 +663,11 @@ class MigrationTests(UpdateBase):
 
     def test_steps_commit_moves_then_rewrites_and_keep_history(self):
         target = self.committed_project()
-        result = self.update(target, self.versioned("m1", "0.9", [("0.8-to-0.9.py", "move")]))
-        self.assertIn("Migrated metamodel 0.8 to 0.9", result.stderr)
+        result = self.update(target, self.versioned("m1", "9", [("0.8-to-9.py", "move")]))
+        self.assertIn("Migrated metamodel 0.8 to 9", result.stderr)
         self.assertIn("To decide: Review sys42/custom/templates/README.md", result.stderr)
         log = self.log(target)
-        self.assertEqual(log[:2], ["Migrate: metamodel 0.8 to 0.9 (rewrite)", "Migrate: metamodel 0.8 to 0.9 (move)"])
+        self.assertEqual(log[:2], ["Migrate: metamodel 0.8 to 9 (rewrite)", "Migrate: metamodel 0.8 to 9 (move)"])
         self.assertIn("type: question", (target / MOVED).read_text())
         self.assertFalse((target / PAGE).exists())
         follow = run("git", "log", "--follow", "--format=%s", "--", MOVED, cwd=target).stdout
@@ -676,22 +676,22 @@ class MigrationTests(UpdateBase):
         self.assertIn("Review sys42/custom/templates/README.md", message)
         status = run("git", "status", "--porcelain", cwd=target).stdout
         self.assertIn(VERSION, status)  # the file update stays uncommitted
-        self.assertIn(b'version: "0.9"', (target / VERSION).read_bytes())
+        self.assertIn(b'version: "9"', (target / VERSION).read_bytes())
 
     def test_empty_step_commits_nothing_and_decision_only_step_commits_its_list(self):
         target = self.committed_project()
         start = self.head(target)
-        self.update(target, self.versioned("m2", "0.9", [("0.8-to-0.9.py", "empty")]), commit=False)
+        self.update(target, self.versioned("m2", "9", [("0.8-to-9.py", "empty")]), commit=False)
         self.assertEqual(self.head(target), start)
-        self.assertIn(b'version: "0.9"', (target / VERSION).read_bytes())
+        self.assertIn(b'version: "9"', (target / VERSION).read_bytes())
 
         target = self.committed_project()
-        self.update(target, self.versioned("m3", "0.9", [("0.8-to-0.9.py", "decide-only")]), commit=False)
-        self.assertEqual(self.log(target)[0], "Migrate: metamodel 0.8 to 0.9 (decisions)")
+        self.update(target, self.versioned("m3", "9", [("0.8-to-9.py", "decide-only")]), commit=False)
+        self.assertEqual(self.log(target)[0], "Migrate: metamodel 0.8 to 9 (decisions)")
         self.assertIn("Check the brand folder", run("git", "log", "-1", "--format=%B", cwd=target).stdout)
 
     def test_conflict_stops_before_any_step(self):
-        kit = self.versioned("m4", "0.9", [("0.8-to-0.9.py", "move")], self.changes)
+        kit = self.versioned("m4", "9", [("0.8-to-9.py", "move")], self.changes)
         target = self.committed_project()
         (target / SKILL).write_bytes(b"our edit\n")
         self.assert_stopped(target, f"conflict: {SKILL}", kit=kit)
@@ -707,29 +707,29 @@ class MigrationTests(UpdateBase):
                     (target / MOVED).write_text("in the way\n")
                     run("git", "add", "-A", cwd=target)
                     run("git", "commit", "-q", "-m", "Block the move", cwd=target)
-                kit = self.versioned(name, "0.9", [("0.8-to-0.9.py", mode)])
+                kit = self.versioned(name, "9", [("0.8-to-9.py", mode)])
                 self.assert_reset(target, kit, expected, "reset to commit")
 
     def test_second_step_failing_resets_the_whole_chain(self):
         target = self.committed_project()
-        kit = self.versioned("m8", "0.10", [("0.8-to-0.9.py", "move"), ("0.9-to-0.10.py", "fail-later")])
+        kit = self.versioned("m8", "10", [("0.8-to-9.py", "move"), ("9-to-10.py", "fail-later")])
         self.assert_reset(target, kit, "rewrite broke")
         self.assertTrue((target / PAGE).exists())
 
     def test_missing_chain_or_edited_version_file_stops(self):
         target = self.committed_project()
-        self.assert_stopped(target, "no migration path from metamodel 0.8 to 0.9", kit=self.versioned("m10", "0.9"))
+        self.assert_stopped(target, "no migration path from metamodel 0.8 to 9", kit=self.versioned("m10", "9"))
         target = self.committed_project()
         (target / VERSION).write_bytes((target / VERSION).read_bytes() + b"\nlocal note\n")
         run("git", "commit", "-q", "-am", "Edit the version file", cwd=target)
-        kit = self.versioned("m11", "0.9", [("0.8-to-0.9.py", "move")])
+        kit = self.versioned("m11", "9", [("0.8-to-9.py", "move")])
         self.assert_stopped(target, f"conflict: {VERSION}", kit=kit)
 
     def test_ignored_files_in_a_moved_folder_stop_and_reset(self):
         target = self.committed_project()
         (target / ".git/info/exclude").write_text("*.tmp\n")
         (target / "sys42/spec/wiki/issues/scratch.tmp").write_text("ignored work\n")
-        self.assert_reset(target, self.versioned("m13", "0.9", [("0.8-to-0.9.py", "move")]), "ignored files")
+        self.assert_reset(target, self.versioned("m13", "9", [("0.8-to-9.py", "move")]), "ignored files")
         self.assertTrue((target / "sys42/spec/wiki/issues/scratch.tmp").exists())
 
     def test_steps_may_not_name_method_folders_or_start_twice(self):
@@ -738,7 +738,7 @@ class MigrationTests(UpdateBase):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 k.project_path(name)
         target = self.committed_project()
-        kit = self.versioned("m16", "0.9", [("0.8-to-0.9.py", "move"), ("0.8-to-0.10.py", "move")])
+        kit = self.versioned("m16", "9", [("0.8-to-9.py", "move"), ("0.8-to-10.py", "move")])
         self.assert_stopped(target, "two migration steps start at metamodel 0.8", kit=kit)
 
     def test_shipped_steps_form_a_chain_from_0_8_to_the_current_version(self):
@@ -757,12 +757,12 @@ class MigrationTests(UpdateBase):
         self.assertEqual(steps, {}, "steps outside the chain")
 
 
-LAYOUT_STEP = ROOT / "sys42/method/migrations/0.8-to-0.9.py"
+LAYOUT_STEP = ROOT / "sys42/method/migrations/0.8-to-9.py"
 ORIGINAL = b"# Meeting notes\n\nWe need a booking calendar.\n"
 
 
 class LayoutMigrationTests(unittest.TestCase):
-    """The step 0.8-to-0.9 and `install.py migrate` move raw/ to inbox/ and archive/ (DR-054, RDM-003)."""
+    """The step 0.8-to-9 and `install.py migrate` move raw/ to inbox/ and archive/ (DR-054, RDM-003)."""
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -830,7 +830,7 @@ class LayoutMigrationTests(unittest.TestCase):
         result = self.migrate(target)
         spec = target / "sys42/spec"
         log = self.git(target, "log", "--format=%s").splitlines()
-        self.assertEqual(log[:2], ["Migrate: metamodel 0.8 to 0.9 (rewrite)", "Migrate: metamodel 0.8 to 0.9 (move)"])
+        self.assertEqual(log[:2], ["Migrate: metamodel 0.8 to 9 (rewrite)", "Migrate: metamodel 0.8 to 9 (move)"])
         self.assertEqual(self.git(target, "status", "--porcelain"), "")
         self.assertFalse((spec / "raw").exists())
         self.assertTrue((spec / "inbox/pending.md").is_file())
@@ -919,15 +919,15 @@ class LayoutMigrationTests(unittest.TestCase):
         self.git(target, "add", "-A")
         self.git(target, "commit", "-q", "-m", "Installed from rc.3, with sources")
         result = run(sys.executable, str(INSTALLER), "update", "--source", str(ROOT), "--target", str(target))
-        self.assertIn("Migrated metamodel 0.8 to 0.9", result.stderr)
+        self.assertIn("Migrated metamodel 0.8 to 9", result.stderr)
         spec = target / "sys42/spec"
         self.assertEqual((spec / "archive/captured/meeting.md").read_bytes(), ORIGINAL)
         self.assertIn("origin: archive/captured/meeting.md", (spec / "archive/sources/SRC-001-meeting.md").read_text())
         self.assertTrue((spec / "inbox/pending.md").is_file())
         self.assertFalse((spec / "raw").exists())
-        self.assertIn(b'version: "0.9"', (target / VERSION).read_bytes())
+        self.assertIn(b'version: "9"', (target / VERSION).read_bytes())
         self.assertEqual(self.git(target, "log", "--format=%s").splitlines()[:2],
-                         ["Migrate: metamodel 0.8 to 0.9 (rewrite)", "Migrate: metamodel 0.8 to 0.9 (move)"])
+                         ["Migrate: metamodel 0.8 to 9 (rewrite)", "Migrate: metamodel 0.8 to 9 (move)"])
 
 
 if __name__ == "__main__":

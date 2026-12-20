@@ -779,11 +779,11 @@ def update(root, files, reset_dashboard=False):
 DIRTY_TREE = "the working tree has uncommitted or untracked changes; commit or stash them first"
 INBOX_ASIDE = (", or move uncommitted files in sys42/spec/raw/ to a folder outside the"
                " project until the migration is done")
-LAYOUT_STEP = ("0.8", "0.9", MIGRATIONS + "0.8-to-0.9.py")
+LAYOUT_STEP = ("0.8", "9", MIGRATIONS + "0.8-to-9.py")
 
 
 def spec_layout(root):
-    """'0.8' (raw/), '0.9' (inbox/ and archive/), 'mixed', 'old' (before sys42/) or None."""
+    """'0.8' (raw/), '9' (inbox/ and archive/), 'mixed', 'old' (before sys42/) or None."""
     spec = root / "sys42/spec"
     raw, moved = (spec / "raw").exists(), (spec / "inbox").exists() or (spec / "archive").exists()
     if not spec.is_dir():
@@ -793,7 +793,7 @@ def spec_layout(root):
     if raw:
         return "0.8"
     if (spec / "inbox").is_dir() and (spec / "archive").is_dir():
-        return "0.9"
+        return "9"
     return None
 
 
@@ -801,7 +801,7 @@ def migrate(root, source):
     """Move a project without an installed kit from the raw/ layout to inbox/ and archive/ (DR-054)."""
     git_root(root)
     layout = spec_layout(root)
-    if layout == "0.9":
+    if layout == "9":
         return "This project already uses inbox/ and archive/; nothing to migrate. Run make sync next.", []
     if layout == "old":
         raise ValueError("This project has the layout from before sys42/ (metamodel 0.7). Run "

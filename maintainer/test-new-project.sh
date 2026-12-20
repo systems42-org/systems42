@@ -160,7 +160,7 @@ mkdir -p "$TARGET/sys42/spec/wiki/goals"
 echo "planted" > "$TARGET/sys42/spec/wiki/goals/GOAL-001-foo.md"
 echo "project-specific edit" >> "$TARGET/CLAUDE.md"
 echo "project-specific edit" >> "$TARGET/AGENTS.md"
-# An outdated block, as a project synced before metamodel 0.9 has it: sync must bring it up to date.
+# An outdated block, as a project synced before metamodel 9 has it: sync must bring it up to date.
 sed -i.bak 's#sys42/spec/inbox/#sys42/spec/raw/#' "$TARGET/AGENTS.md" && rm "$TARGET/AGENTS.md.bak"
 grep -q 'sys42/spec/raw/' "$TARGET/AGENTS.md"; check $? "the test project starts its sync with an outdated Systems42 block"
 echo "project-specific edit" >> "$TARGET/sys42/method/writing-style.md"
@@ -526,7 +526,7 @@ git -C "$OLD" config user.name test && git -C "$OLD" config user.email test@exam
 python3 "$SRC_ROOT/sys42/method/scripts/install.py" migrate --target "$OLD" >"$TMP/ml-migrate.out" 2>&1 \
   && [ -d "$OLD/sys42/spec/inbox" ] && [ -d "$OLD/sys42/spec/archive/captured" ] && [ ! -e "$OLD/sys42/spec/raw" ] \
   && [ -z "$(git -C "$OLD" status --porcelain)" ] \
-  && git -C "$OLD" log -2 --format=%s | grep -qx 'Migrate: metamodel 0.8 to 0.9 (move)'
+  && git -C "$OLD" log -2 --format=%s | grep -qx 'Migrate: metamodel 0.8 to 9 (move)'
 check $? "install.py migrate moves the project to inbox/ and archive/ in commits of its own"
 ok_sums=1
 for f in "$OLD"/sys42/spec/archive/sources/SRC-*.md; do
@@ -539,10 +539,10 @@ done
 python3 "$SRC_ROOT/sys42/method/scripts/install.py" migrate --target "$OLD" >"$TMP/ml-migrate-2.out" 2>&1 \
   && grep -qF 'nothing to migrate' "$TMP/ml-migrate-2.out"
 check $? "a second migrate before sync changes nothing"
-"$SCRIPT" sync "$OLD" --force >"$TMP/ml-sync-09.out" 2>&1 && oldq add -A && oldq commit -q -m "synced at 0.9" \
-  && grep -q '^version: "0.9"' "$OLD/sys42/method/metamodel/metamodel-version.md" \
+"$SCRIPT" sync "$OLD" --force >"$TMP/ml-sync-09.out" 2>&1 && oldq add -A && oldq commit -q -m "synced at 9" \
+  && grep -q '^version: "9"' "$OLD/sys42/method/metamodel/metamodel-version.md" \
   && python3 "$OLD/sys42/method/scripts/metamodel-lint.py" >"$TMP/ml-lint-09.out" 2>&1
-check $? "after migrate the project syncs to 0.9 and passes the metamodel lint"
+check $? "after migrate the project syncs to 9 and passes the metamodel lint"
 [ ! -e "$OLD/.agents/skills/capture" ] && [ ! -L "$OLD/.claude/skills/capture" ] && [ -f "$OLD/.agents/skills/my-own/SKILL.md" ] \
   && grep -qF 'removed .agents/skills/capture' "$TMP/ml-sync.out"
 check $? "sync removes a skill the product no longer ships and keeps the project's own"

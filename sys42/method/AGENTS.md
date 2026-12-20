@@ -22,7 +22,7 @@ a Recover run is an exception: Recover writes it into the inbox itself.
    **`sys42/spec/archive/`** — the **archive** of what Capture has processed:
    the unchanged originals in **`archive/captured/`**, and the provenance records
    *you* author in **`archive/sources/`** (Source type). Never silently edit a
-   source file. Before metamodel 0.9 the inbox was `sys42/spec/raw/` and the
+   source file. Before metamodel 9 the inbox was `sys42/spec/raw/` and the
    archive sat inside it; a human may still say "raw".
 2. **`sys42/spec/wiki/`** — the structured, interlinked specification knowledge you generate
    and maintain. Every page is a typed content unit (see below).

@@ -4,7 +4,7 @@ type: decision-record
 title: The inbox holds pending sources, the archive holds captured originals and source records
 status: accepted
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-20
 sources: ["[[SRC-057-cohesion-issue-with-two-directories-captured-and-sources]]"]
 related: ["[[DT-038-inbox]]", "[[DT-039-archive]]", "[[RDM-003-inbox-and-archive-layout]]", "[[DR-053-ship-project-changing-metamodel-changes-as-frozen-migration]]"]
 tags: [decision-record]
@@ -58,8 +58,8 @@ sys42/spec/
 - The [[DT-039-archive|archive]] holds `captured/` and `sources/` under the names they have. `sources/` keeps the name of the Source type and its `SRC` prefix.
 - `raw/assets/` goes. A binary asset is captured like any other source, and its original sits in `archive/captured/`. A project with files in `raw/assets/` moves them to `archive/assets/`.
 - A link to a source record names the file alone, `[[SRC-005-capture-loop-definition]]`, never its path.
-- The metamodel version goes to 0.9: the Source type changes its folder, and the dashboard has to react.
-- An existing project moves with one migration step from 0.8 to 0.9 ([[RDM-003-inbox-and-archive-layout|RDM-003]]). It is a frozen step as [[DR-053-ship-project-changing-metamodel-changes-as-frozen-migration|DR-053]] defines it.
+- The metamodel version goes to 9, a whole number since [[DR-055-systems42-uses-semantic-versioning-the-metamodel-counts-revi|DR-055]]: the Source type changes its folder, and the dashboard has to react.
+- An existing project moves with one migration step from 0.8 to 9 ([[RDM-003-inbox-and-archive-layout|RDM-003]]). It is a frozen step as [[DR-053-ship-project-changing-metamodel-changes-as-frozen-migration|DR-053]] defines it.
 - The capture skill recognises "raw" as a name for the inbox until the second Starter Kit release ([[SRC-057-cohesion-issue-with-two-directories-captured-and-sources#Decisions in the opening round|opening-round decision]]).
 - Earlier decision records name the old layout and stay as written: `raw/` is now `inbox/`, `raw/captured/` is `archive/captured/`, `raw/sources/` is `archive/sources/`.
 

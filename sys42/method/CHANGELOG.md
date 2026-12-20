@@ -33,12 +33,17 @@ Unreleased changes sit at the top until the next Starter Kit release.
   failed update.
 
 ### Changed
-- **The inbox and the archive replace `raw/`** (metamodel 0.9, DR-054).
+- **The metamodel version is a whole number from 9 on** (DR-055). It counts
+  revisions, as a database counts its schema versions: 8, 9, 10. Every
+  revision ships a migration step, which may be empty. After 0.8 comes 9,
+  with the step `0.8-to-9`. Systems42 itself follows semantic versioning, and
+  the release notes name the metamodel version.
+- **The inbox and the archive replace `raw/`** (metamodel 9, DR-054).
   Sources that await Capture go into `sys42/spec/inbox/`. Captured originals
   sit in `sys42/spec/archive/captured/`, source records in
   `sys42/spec/archive/sources/`. `raw/assets/` is gone: a logo or other file
   is captured like any source. Links to a source record name the file alone.
-  The step `0.8-to-0.9` moves an existing project and lists what it leaves to
+  The step `0.8-to-9` moves an existing project and lists what it leaves to
   you, such as `raw/` in running text and in `sys42/custom/`. It needs a
   dashboard release that reads the new layout. The capture skill still
   understands "raw" as the inbox until the second Starter Kit release.
@@ -63,10 +68,11 @@ Unreleased changes sit at the top until the next Starter Kit release.
   shows the reverse side under "Linked from". Back-links already in a
   wiki can stay
   ([#217](https://github.com/systems42-org/systems42/issues/217)).
-- **New projects start on dashboard 0.29.0.** This wiki, and so every project
-  created or synced from it, names `dashboard_version: "0.29.0"` instead of
+- **New projects start on dashboard 0.30.0.** This wiki, and so every project
+  created from it, names `dashboard_version: "0.30.0"` instead of
   0.26.0. The dashboard now starts with Docker or Podman, without any setting,
-  and reads a wiki in the `raw/` layout as well as in `inbox/` and `archive/`.
+  reads a wiki in the `raw/` layout as well as in `inbox/` and `archive/`, and
+  supports metamodel 9.
   The newer releases also make every link readable in dark mode and leave no
   dead link on the About page. In an existing project, run
   `./sys42/dashboard.sh update` and commit, then sync: the sync brings the
