@@ -652,6 +652,18 @@ def test_a_link_points_at_a_type_its_relation_allows():
     assert "links GOAL-001-x" not in out, out
 
 
+def test_a_source_entry_that_is_no_wikilink_is_flagged():
+    def setup(root):
+        _page(root, "sys42/spec/archive/sources", "SRC-001-x", "source")
+        _fr(root, "FR-001-ok", _STORY + 'sources: ["[[SRC-001-x]]"]\n')
+        _fr(root, "FR-002-bare", _STORY + "sources: [SRC-001]\n")
+    r = _lint_copy(setup)
+    assert "Traceback" not in r.stderr, r.stderr
+    out = r.stdout
+    assert "FR-002-bare.md: sources entry SRC-001 is not a wikilink" in out, out
+    assert "FR-001-ok" not in out, out
+
+
 def test_any_in_a_pairing_allows_every_type():
     # `related` connects any type to any type, `sources` any type to a source,
     # `ingested-pages` a source to any type.
