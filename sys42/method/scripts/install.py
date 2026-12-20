@@ -921,7 +921,8 @@ def main():
         if needs_claude_import:
             print("Kept the existing CLAUDE.md. To load the Systems42 instructions in Claude Code, "
                   "make sure it imports AGENTS.md with @AGENTS.md.", file=sys.stderr)
-        print(f"Systems42 is installed in {args.target.resolve()}. Start Bootstrap in that repository.")
+        print(f"Systems42 is installed in {args.target.resolve()}. "
+              "Start a new agent session there and run Bootstrap (sys42-bootstrap).")
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError, zipfile.BadZipFile) as exc:
         if isinstance(exc, HTTPError) and exc.code == 404:
             release = f"release {args.release!r}" if args.release else "the latest stable release"

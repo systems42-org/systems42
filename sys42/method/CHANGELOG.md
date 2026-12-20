@@ -33,6 +33,9 @@ Unreleased changes sit at the top until the next Starter Kit release.
   failed update.
 
 ### Changed
+- **After installing, start a new agent session.** The installer, the
+  `sys42-install` and `sys42-new-project` skills and Getting Started say so,
+  so that the agent finds the new skills.
 - **Getting Started says that the dashboard is not yet supported on
   Windows.** `uv` cannot start it there, and Docker Desktop is untested.
   Installing and updating Systems42 work on Windows.

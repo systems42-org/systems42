@@ -325,6 +325,7 @@ history. Anything a step cannot decide alone is listed in the output and in
 the commit message. The update of the Systems42 files afterwards stays
 uncommitted, as without migrations.
 
-Start Bootstrap in the installed repository. The installer preserves existing
+Start a new agent session in the installed repository and run Bootstrap
+(`sys42-bootstrap`) there. The installer preserves existing
 agent instructions. If your repository already has a `CLAUDE.md`, ensure it
 directs Claude Code to the Systems42 instructions in `AGENTS.md`.
