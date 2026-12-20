@@ -582,6 +582,11 @@ def lint_link_targets(types: dict, relations: dict, model: "mmodel.Metamodel", u
             allowed = [str(e.get("to")) for e in rel.get("edges", []) if e.get("from") in (tn, "any")]
             if not allowed or "any" in allowed:  # no edge from this type: the type check reports it
                 continue
+            if rel["name"] == "sources":
+                value = data.get(f["name"])
+                for entry in value if isinstance(value, list) else [value]:
+                    if entry and not _LINK.fullmatch(str(entry).strip()):
+                        fail(f"{path.relative_to(REPO)}: {f['name']} entry {entry} is not a wikilink")
             for stem in linked_pages(data.get(f["name"])):
                 target = type_of.get(stem)
                 if target and target not in allowed:

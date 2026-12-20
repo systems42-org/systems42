@@ -94,7 +94,7 @@ never block or silently rewrite. The human decides.
   features, quality requirements, constraints, decision records, issues — is
   written in it, starting from the templates in
   `sys42/method/templates/<language>/` (the English one where that language has
-  none). If `language:` is missing, ask the human; never assume English. You
+  none). If `language:` is missing, ask the human; never assume English. Converse in the language the human writes in, and in no other. You
   may converse and ask clarifying questions in **any language** the human
   prefers. `sys42/method/` machinery and `sys42/method/anchors/` (method, not domain)
   stay English.

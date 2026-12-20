@@ -148,6 +148,16 @@ Unreleased changes sit at the top until the next Starter Kit release.
   stereotype `slice-format` identifies supported use-case slices.
 
 ### Changed
+- **Bootstrap asks and waits.** It addresses the user rather than a workshop
+  group, reads no source from the inbox, marks its own additions and asks for
+  the requirements notation.
+- **Capture checks more before it commits.** It walks each use case's main
+  flow for extensions, marks its own additions, stays in the user's language
+  and runs `metamodel-lint.py` until its pages are clean.
+- **The lint reports a `sources:` entry that is no wikilink,** such as a bare
+  `SRC-001`.
+- **Template citations stand on their own line** in the quality requirement
+  and agile story templates.
 - **Everything Systems42 adds to a repository sits in `sys42/` (DR-049).**
   `sys42/method/` holds the method and is replaced as a whole on every sync:
   the schema (`sys42/method/AGENTS.md`), metamodel, templates, anchors,
