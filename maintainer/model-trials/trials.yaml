@@ -31,6 +31,7 @@ scenarios:
     knowledge: fixtures/bootstrap-answers.md       # this folder
     prompt: Führe den Bootstrap-Loop aus (Skill sys42-bootstrap).
     commit_prefix: "Bootstrap:"
+    expect: {notation: use-case, language: de}     # what the answers ask for
     max_turns: 8
 
   capture:

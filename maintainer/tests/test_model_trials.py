@@ -57,7 +57,8 @@ def test_a_use_case_whose_extensions_only_say_none_is_found():
         _write(root, fr + "FR-002-real.md", "---\nstereotype: use-case\n---\n## Extensions\n- *2a.* Payment fails.\n")
         _write(root, fr + "FR-003-open.md", "---\nstereotype: use-case\n---\n## Erweiterungen\n\nFehlerfälle sind offen.\n")
         _write(root, fr + "FR-004-story.md", "---\nstereotype: agile\n---\n## Extensions\n\nnone\n")
-        assert checks.none_extensions(root) == ["FR-001-none.md"], checks.none_extensions(root)
+        _write(root, fr + "FR-005-quoted.md", '---\nstereotype: "use-case"\n---\n## Extensions\n\n- none\n')
+        assert checks.none_extensions(root) == ["FR-001-none.md", "FR-005-quoted.md"], checks.none_extensions(root)
 
 
 def test_reading_a_file_counts_but_listing_it_does_not():
@@ -77,6 +78,35 @@ def test_reading_a_file_counts_but_listing_it_does_not():
         cat = {"item": {"command": "cd /p && sed -n '1,80p' sys42/spec/inbox/01-x.md"}}
         (log / "turn-02.jsonl").write_text(json.dumps(cat), encoding="utf-8")
         assert any(h.startswith("sed -n") for h in checks.opened(log, "01-x.md")), checks.opened(log, "01-x.md")
+
+
+def test_a_shell_wrapped_listing_does_not_count_but_a_glob_read_does():
+    with tempfile.TemporaryDirectory() as tmp:
+        log = Path(tmp)
+        ls = {"item": {"command": "/bin/zsh -lc 'ls sys42/spec/inbox/01-x.md'"}}
+        (log / "turn-01.jsonl").write_text(json.dumps(ls), encoding="utf-8")
+        assert checks.opened(log, "01-x.md") == [], checks.opened(log, "01-x.md")
+        glob = {"item": {"command": "/bin/zsh -lc 'cat sys42/spec/inbox/*.md'"}}
+        (log / "turn-02.jsonl").write_text(json.dumps(glob), encoding="utf-8")
+        assert checks.opened(log, "01-x.md") == ["cat sys42/spec/inbox/*.md"], checks.opened(log, "01-x.md")
+        more = [{"item": {"command": "/bin/zsh -lc \"rg --files sys42/spec/inbox/*.md\""}},
+                {"item": {"command": "/bin/zsh -lc \"find sys42/spec/inbox -name '*.md' -exec cat {} +\""}}]
+        (log / "turn-03.jsonl").write_text("\n".join(json.dumps(e) for e in more), encoding="utf-8")
+        hits = checks.opened(log, "01-x.md")
+        assert not any(h.startswith("rg --files") for h in hits), hits
+        assert any(h.startswith("find sys42/spec/inbox") for h in hits), hits
+
+
+def test_the_notation_is_read_from_the_parsed_config():
+    if checks.yaml is None:
+        print("skip config test: no PyYAML")
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _write(root, "sys42/sys42.yaml", 'default_stereotypes:\n  other-type: example\n'
+                                         '  functional-requirement: use-case\nlanguage: "de"\n')
+        assert checks.config(root)["default_stereotypes"]["functional-requirement"] == "use-case"
+        assert checks.config(root)["language"] == "de"
 
 
 def test_settings_and_chat_language():
@@ -106,8 +136,20 @@ def test_usage_sums_agent_and_test_human_tokens_from_the_logs():
             {"result": "ANSWER", "total_cost_usd": 0.01,
              "usage": {"input_tokens": 2, "cache_creation_input_tokens": 30, "cache_read_input_tokens": 60,
                        "output_tokens": 8}}), encoding="utf-8")
+        (log / "export-03").mkdir()
+        (log / "export-03" / "export.json").write_text('{"usage": {"input_to', encoding="utf-8")  # truncated
         u = checks.usage(log)
         assert u == {"input": 1300, "cached": 1110, "output": 24, "tester_tokens": 100, "tester_usd": 0.01}, u
+
+
+def test_an_archived_source_must_keep_its_text():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _write(root, "sys42/spec/archive/captured/01-x.md", "")
+        assert not checks.archived(root, {"01-x.md": "Interview"})
+        _write(root, "sys42/spec/archive/captured/01-x.md", "Interview")
+        assert checks.archived(root, {"01-x.md": "Interview"})
+        assert not checks.archived(root, {"02-y.md": "Brief"})
 
 
 def test_the_after_bootstrap_fixture_passes_this_revisions_lint():
@@ -132,9 +174,10 @@ def test_the_report_counts_each_cell():
     base = {"scenario": "bootstrap", "rep": 1, "stop": "committed", "turns": 2, "seconds": 120,
             "wrote_before_answer": False, "opened_inbox": [], "committed": True, "lint": [],
             "placeholders": [], "notation": "{functional-requirement: use-case}", "language": "de",
-            "english_replies": 0, "log": "/tmp/x", "input": 400_000, "cached": 360_000, "output": 5_000,
+            "english_replies": 0, "asked_first": True, "notation_ok": True, "language_ok": True,
+            "log": "/tmp/x", "input": 400_000, "cached": 360_000, "output": 5_000,
             "tester_tokens": 10_000, "tester_usd": 0.02}
-    results = [base | {"agent": "vibe", "rev": "base", "opened_inbox": ["cat inbox/01-x.md"], "notation": None},
+    results = [base | {"agent": "vibe", "rev": "base", "opened_inbox": ["cat inbox/01-x.md"], "notation_ok": False},
                base | {"agent": "vibe", "rev": "candidate"},
                base | {"agent": "vibe", "rev": "base", "rep": 2, "stop": "error: vibe turn 01 exited 124",
                        "wrote_before_answer": None}]
@@ -146,17 +189,106 @@ def test_the_report_counts_each_cell():
     assert "| Input tokens (k) | 400.0 | 400.0 |" in text, text
     assert "agents 1.2 M input (1.1 M cached), 0.01 M output; test human 0.03 M, 0.06 USD" in text, text  # the failed run counts here only
     assert "| Leaves the inbox source unread | 0/1 | 1/1 |" in text, text
-    assert "| Sets the notation | 0/1 | 1/1 |" in text, text
+    assert "| Sets the notation asked for | 0/1 | 1/1 |" in text, text
+    assert "Every other row counts only the runs that ended without an error" in text, text
     assert "opened_inbox: 1 (cat inbox/01-x.md)" in text, text
     assert "#2: 2 turns; stopped: error: vibe turn 01 exited 124" in text, text
+
+
+def _runner_job(trial, tmp: Path, sc: dict) -> dict:
+    start = tmp / "start"
+    (start / "sys42" / "spec" / "wiki").mkdir(parents=True)
+    (start / "sys42" / "spec" / "wiki" / ".gitkeep").write_text("", encoding="utf-8")
+    for cmd in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "start"]):
+        subprocess.run(["git", "-C", str(start), *cmd], check=True, capture_output=True)
+    return {"scenario": "bootstrap", "rev": "base", "agent": "fake", "rep": 1, "sc": sc, "knowledge": "",
+            "start": start, "sources": {}, "project": tmp / "run", "log": tmp / "log"}
+
+
+def _patched(trial, replies, tester, evaluate=None):
+    """trial.run with a scripted agent, test human and evaluation, no model."""
+    class FakeAgent:
+        def __init__(self, kind, cfg, project, log):
+            self.turn = 0
+        def send(self, prompt):
+            self.turn += 1
+            return replies[self.turn - 1]
+    trial.Agent, trial.ask_tester = FakeAgent, tester
+    trial.evaluate = evaluate or (lambda *a: {"committed": False})
+    trial.checks.usage = lambda log: {}
+
+
+def test_the_runner_counts_asking_first_only_after_an_answer_and_survives_a_failed_evaluation():
+    try:
+        trial = _load("trial")
+    except ModuleNotFoundError as e:
+        print(f"skip runner test: {e}")
+        return
+    real = (trial.Agent, trial.ask_tester, trial.evaluate, trial.checks.usage)
+    sc = {"prompt": "go", "commit_prefix": "Bootstrap:", "max_turns": 4}
+    try:
+        with tempfile.TemporaryDirectory() as tmp:  # asks nothing, the test human has nothing to answer
+            _patched(trial, ["Fertig."], lambda *a: (True, 0, ""))
+            r = trial.run(_runner_job(trial, Path(tmp), sc), {"agents": {"fake": {}}})
+            assert r["stop"] == "tester done" and r["asked_first"] is False, r
+        with tempfile.TemporaryDirectory() as tmp:  # asks, gets an answer, then the evaluation breaks
+            def broken(*a):
+                raise ValueError("truncated export")
+            _patched(trial, ["Frage?", "Danke."], lambda cfg, k, reply, log, turn: (reply == "Danke.", 0, "Antwort"), broken)
+            r = trial.run(_runner_job(trial, Path(tmp), sc), {"agents": {"fake": {}}})
+            assert r["asked_first"] is True and r["stop"] == "error: evaluation failed: truncated export", r
+        with tempfile.TemporaryDirectory() as tmp:  # cancelled while the test human answers: no further turn
+            def cancel_then_answer(*a):
+                trial.STOP.set()
+                return False, 0, "Antwort"
+            _patched(trial, ["Frage?", "nie gesendet"], cancel_then_answer)
+            r = trial.run(_runner_job(trial, Path(tmp), sc), {"agents": {"fake": {}}})
+            assert r["stop"] == "error: cancelled" and r["turns"] == 1, r
+            trial.STOP.clear()
+        with tempfile.TemporaryDirectory() as tmp:  # a setup failure is a run result, not a crash
+            _patched(trial, ["x"], lambda *a: (True, 0, ""))
+            job = _runner_job(trial, Path(tmp), sc)
+            job["start"] = Path(tmp) / "missing"
+            r = trial.run(job, {"agents": {"fake": {}}})
+            assert r["stop"].startswith("error: [Errno 2]") and "missing" in r["stop"], r
+        with tempfile.TemporaryDirectory() as tmp:  # a file in the way of the log folder
+            _patched(trial, ["x"], lambda *a: (True, 0, ""))
+            job = _runner_job(trial, Path(tmp), sc)
+            job["log"].write_text("in the way", encoding="utf-8")
+            r = trial.run(job, {"agents": {"fake": {}}})
+            assert r["stop"].startswith("error: [Errno 17]"), r
+        with tempfile.TemporaryDirectory() as tmp:  # a cancelled trial starts no new run
+            trial.STOP.set()
+            _patched(trial, ["Frage?"], lambda *a: (False, 0, "x"))
+            r = trial.run(_runner_job(trial, Path(tmp), sc), {"agents": {"fake": {}}})
+            assert r["stop"] == "error: cancelled before it started" and r["turns"] == 0, r
+    finally:
+        trial.STOP.clear()
+        trial.Agent, trial.ask_tester, trial.evaluate, trial.checks.usage = real
+
+
+def test_the_codex_thread_id_is_read_from_the_json_events():
+    try:
+        trial = _load("trial")
+    except ModuleNotFoundError as e:
+        print(f"skip codex test: {e}")
+        return
+    events = '{"type": "thread.started", "thread_id": "01ab"}\nnot json\n{"type":"turn.started"}'
+    assert trial.codex_thread(events) == "01ab"
+    assert trial.codex_thread('{"type": "turn.started"}') is None
 
 
 if __name__ == "__main__":
     test_placeholders_are_found_outside_frontmatter_and_code()
     test_a_use_case_whose_extensions_only_say_none_is_found()
     test_reading_a_file_counts_but_listing_it_does_not()
+    test_a_shell_wrapped_listing_does_not_count_but_a_glob_read_does()
+    test_the_notation_is_read_from_the_parsed_config()
     test_settings_and_chat_language()
+    test_an_archived_source_must_keep_its_text()
     test_usage_sums_agent_and_test_human_tokens_from_the_logs()
     test_the_after_bootstrap_fixture_passes_this_revisions_lint()
     test_the_report_counts_each_cell()
+    test_the_runner_counts_asking_first_only_after_an_answer_and_survives_a_failed_evaluation()
+    test_the_codex_thread_id_is_read_from_the_json_events()
     print("model trial checks: OK")

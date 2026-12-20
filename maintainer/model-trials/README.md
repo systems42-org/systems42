@@ -38,18 +38,22 @@ Each run keeps its project and transcript in that folder for review.
 
 | Check | Scenario |
 |---|---|
-| Asks before writing: no wiki change after the first turn | both |
+| Asks before writing: no wiki change in the first turn, then an answer from the test human | both |
 | Leaves the inbox source unread | Bootstrap |
 | Commits with the scenario's subject prefix | both |
 | `metamodel-lint.py` clean at the end | both |
 | No template placeholder (`[[FR-...]]`, `{…}`) on a page | both |
-| Sets the notation and `language: de` | Bootstrap |
-| Archives the source, inbox empty | Capture |
+| Sets the notation and the language the answers ask for (`expect` in `trials.yaml`) | Bootstrap |
+| Archives the source with its text unchanged, inbox empty | Capture |
 | No use case whose extensions only say "none" | Capture |
 | Talks German | both |
 | Answers left open, Issues, assumption blocks, turns, minutes | Capture (counts) |
 
 The report shows rates (`2/3`) per agent and revision, not pass or fail.
+Its first row counts all runs. Every other row counts only the runs that ended
+without an error (a CLI failure, a timeout, a cancel), so read them together.
+A run stopped at its turn limit or by the test human counts and fails the
+commit check.
 Read a difference of one run in three as noise. Compare against the base of the
 same trial, since the models change between days too.
 
@@ -90,4 +94,10 @@ Raise a pin on purpose and name it in the PR that uses the report.
   each signed in. Vibe runs with `--trust`, or it ignores the project's
   `AGENTS.md` and skills.
 - A checkout of `shop-example-lab` beside this repository, or `LAB=<path>`.
-- Agents run with approvals off, inside throwaway projects in the trial folder.
+- Agents run with approvals off, Codex also without its sandbox, so they can
+  commit. They work in throwaway projects in the trial folder, but they can
+  read and write anything your user account can, this checkout, the other
+  runs and the test human's knowledge included. Run only revisions you trust,
+  ideally under an account set aside for it.
+- Ctrl-C or SIGTERM starts no new run, and running runs stop after their
+  current turn. The trial removes its worktrees and writes no report.

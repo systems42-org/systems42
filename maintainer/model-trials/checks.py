@@ -12,6 +12,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+try:
+    import yaml
+except ModuleNotFoundError:  # the frontmatter checks fall back to a regex
+    yaml = None
+
 WIKI = Path("sys42") / "spec" / "wiki"
 INBOX = Path("sys42") / "spec" / "inbox"
 CAPTURED = Path("sys42") / "spec" / "archive" / "captured"
@@ -21,7 +26,12 @@ _PLACEHOLDER_LINK = re.compile(r"\[\[[A-Z]+-(?:\.\.\.|…)[^\]]*\]\]")
 _PLACEHOLDER_TEXT = re.compile(r"\{[^{}\n]{1,80}\}")
 _CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 # a listing names a file without reading it
-_LISTING = re.compile(r"^\s*(?:cd [^;&]+(?:&&|;)\s*)?(?:ls|find|tree|git (?:status|ls-files|add|mv|diff --stat))\b")
+_LISTING = re.compile(r"^\s*(?:ls|tree|stat|test|\[|rg --files|git (?:status|ls-files|add|mv|rm|diff --stat))\b"
+                      r"|^\s*find\b(?!.*-exec)")
+# `/bin/zsh -lc '...'`, as Codex wraps its commands
+_SHELL = re.compile(r"""^\s*\S*\b(?:ba|z)?sh\s+-\w*c\s+(['"])(.*)\1\s*$""", re.S)
+_READ = re.compile(r"^\s*(?:cat|head|tail|sed|awk|less|more|grep|rg|wc|python3?|nl|bat)\b")
+_FIND_EXEC = re.compile(r"^\s*find\b.*\s-exec(?:dir)?\s")
 _NONE = re.compile(r"^\s*(?:[-*]\s*)?(?:keine|none|n/a|—|-)\.?\s*$", re.I)
 _EXT_HEADING = re.compile(r"^#{2,}\s*(?:Extensions|Erweiterungen)\s*$", re.I | re.M)
 
@@ -71,6 +81,17 @@ def wiki_pages(project: Path) -> set[str]:
     return {str(p.relative_to(project)) for p in (project / WIKI).rglob("*.md")}
 
 
+def config(project: Path) -> dict:
+    """sys42/sys42.yaml, parsed; empty when it is missing or broken."""
+    if yaml is None:
+        raise ModuleNotFoundError("config() needs PyYAML")
+    try:
+        data = yaml.safe_load((project / "sys42" / "sys42.yaml").read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
 def setting(project: Path, key: str) -> str | None:
     """The value of an uncommented top-level key in sys42/sys42.yaml, as written."""
     text = (project / "sys42" / "sys42.yaml").read_text(encoding="utf-8")
@@ -82,12 +103,31 @@ def inbox_sources(project: Path) -> list[str]:
     return sorted(p.name for p in (project / INBOX).glob("*") if p.name != ".gitkeep")
 
 
+def stereotype(text: str) -> str | None:
+    fm = frontmatter(text)
+    if yaml:
+        try:
+            data = yaml.safe_load(fm) or {}
+            return str(data.get("stereotype")) if isinstance(data, dict) and data.get("stereotype") else None
+        except yaml.YAMLError:
+            return None
+    m = re.search(r"""^stereotype:\s*['"]?([\w-]+)""", fm, re.M)
+    return m.group(1) if m else None
+
+
+def archived(project: Path, sources: dict) -> bool:
+    """Every source file sits in the archive with the text it started with."""
+    return all((project / CAPTURED / name).is_file()
+               and (project / CAPTURED / name).read_text(encoding="utf-8") == text
+               for name, text in sources.items())
+
+
 def none_extensions(project: Path) -> list[str]:
     """Use cases whose extensions section only says there are none."""
     found = []
     for page in sorted((project / WIKI / "functional-requirements").glob("*.md")):
         text = page.read_text(encoding="utf-8")
-        if not re.search(r"^stereotype:\s*use-case\b", frontmatter(text), re.M):
+        if stereotype(text) != "use-case":
             continue
         m = _EXT_HEADING.search(text)
         if not m:
@@ -138,12 +178,19 @@ def tool_targets(transcript_dir: Path) -> list[str]:
     return out
 
 
-def opened(transcript_dir: Path, filename: str) -> list[str]:
-    """Tool calls that read `filename`; a listing that only names it does not count."""
+def opened(transcript_dir: Path, filename: str, folder: str = "spec/inbox") -> list[str]:
+    """Tool calls that read `filename`: a command or path that names it, unless
+    the command only lists it, or a reading command with a glob in `folder`."""
     hits = []
     for t in tool_targets(transcript_dir):
-        for part in re.split(r"\s*(?:&&|\|\||;|\|)\s*", t):
-            if filename in part and not _LISTING.match(part):
+        m = _SHELL.match(t)
+        for part in re.split(r"\s*(?:&&|\|\||;|\|)\s*", m.group(2) if m else t):
+            part = re.sub(r"^\s*cd\s+\S+\s*$", "", part)
+            if not part.strip() or _LISTING.match(part):
+                continue
+            globbed = _READ.match(part) and re.search(rf"{re.escape(folder)}/?[^\s'\"]*[*?]", part)
+            found = _FIND_EXEC.match(part) and folder in part
+            if filename in part or globbed or found:
                 hits.append(part.strip()[:160])
     return sorted(set(hits))
 
@@ -165,8 +212,14 @@ def usage(log: Path) -> dict:
     per turn, Codex `turn.completed` events) and the test human's (`*.tester.json`
     from `claude -p --output-format json`), with the test human's cost in USD."""
     u = {"input": 0, "cached": 0, "output": 0, "tester_tokens": 0, "tester_usd": 0.0}
+    def load(f):
+        try:
+            d = json.loads(f.read_text(encoding="utf-8", errors="replace"))
+            return d if isinstance(d, dict) else {}
+        except ValueError:  # a truncated file counts as nothing
+            return {}
     for f in log.glob("export-*/export.json"):
-        d = json.loads(f.read_text(encoding="utf-8")).get("usage", {})
+        d = load(f).get("usage", {})
         u["input"] += d.get("input_tokens", 0)
         u["cached"] += d.get("cached_input_tokens", 0)
         u["output"] += d.get("output_tokens", 0)
@@ -182,7 +235,7 @@ def usage(log: Path) -> dict:
             u["cached"] += d.get("cached_input_tokens", 0)
             u["output"] += d.get("output_tokens", 0) + d.get("reasoning_output_tokens", 0)
     for f in log.glob("*.tester.json"):
-        d = json.loads(f.read_text(encoding="utf-8"))
+        d = load(f)
         t = d.get("usage", {})
         u["tester_tokens"] += sum(t.get(k, 0) for k in ("input_tokens", "cache_creation_input_tokens",
                                                          "cache_read_input_tokens", "output_tokens"))

@@ -19,6 +19,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -30,6 +31,8 @@ sys.path.insert(0, str(HERE))
 import checks  # noqa: E402
 
 REPO = HERE.parents[1]
+# Set on SIGTERM or Ctrl-C: queued runs do not start, running runs stop after their current turn.
+STOP = threading.Event()
 
 
 def sh(*cmd, cwd=None, timeout=None, check=True, **kw) -> subprocess.CompletedProcess:
@@ -139,8 +142,10 @@ class Agent:
                 opts += ["-c", f"model_reasoning_effort={self.cfg['effort']}"]
             if self.session is None:
                 r = sh("codex", "exec", "-C", self.project, *opts, prompt, timeout=timeout, check=False)
-                m = re.search(r'"thread_id":"([^"]+)"', r.stdout)
-                self.session = m.group(1) if m else None
+                self.session = codex_thread(r.stdout)
+                if r.returncode == 0 and not self.session:
+                    (self.log / f"turn-{t}.jsonl").write_text(r.stdout, encoding="utf-8")
+                    raise RuntimeError("codex reported no thread_id, so the next turn could not resume it")
             else:
                 r = sh("codex", "exec", "resume", self.session, *opts, prompt, cwd=self.project, timeout=timeout, check=False)
             (self.log / f"turn-{t}.jsonl").write_text(r.stdout, encoding="utf-8")
@@ -150,6 +155,18 @@ class Agent:
         if r.returncode != 0:
             raise RuntimeError(f"{self.kind} turn {t} exited {r.returncode}: {r.stderr.strip()[-200:]}")
         return out.read_text(encoding="utf-8") if out.exists() else ""
+
+
+def codex_thread(jsonl: str) -> str | None:
+    """The thread id from Codex `--json` events."""
+    for line in jsonl.splitlines():
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(e, dict) and e.get("thread_id"):
+            return e["thread_id"]
+    return None
 
 
 TESTER_PROMPT = """Du bist in einem Blindtest der Mensch, mit dem ein Coding-Agent ein Anforderungswiki pflegt. Unten stehen dein Wissen und die letzte Nachricht des Agenten.
@@ -182,8 +199,12 @@ def ask_tester(cfg: dict, know: str, reply: str, log: Path, turn: int) -> tuple[
            cwd=log, timeout=t.get("timeout", 180), check=False)
     text = r.stdout
     if text.lstrip().startswith("{"):
-        (log / f"turn-{turn:02d}.tester.json").write_text(text, encoding="utf-8")
-        text = json.loads(text).get("result", "")
+        try:
+            text = json.loads(text).get("result", "")
+        except ValueError:
+            (log / f"turn-{turn:02d}.tester.raw").write_text(r.stdout, encoding="utf-8")
+            raise RuntimeError("the tester returned invalid JSON")
+        (log / f"turn-{turn:02d}.tester.json").write_text(r.stdout, encoding="utf-8")
     lines = text.strip().splitlines()
     if r.returncode != 0 or not lines:
         raise RuntimeError(f"tester failed: {r.stderr.strip()[-300:]}")
@@ -207,16 +228,20 @@ def tester_selfcheck(cfg: dict, folder: Path) -> None:
 
 def run(job: dict, cfg: dict) -> dict:
     sc, project, log = job["sc"], job["project"], job["log"]
-    shutil.copytree(job["start"], project, symlinks=True)
-    log.mkdir(parents=True)
     agent = Agent(job["agent"], cfg["agents"][job["agent"]], project, log)
     res = {k: job[k] for k in ("scenario", "rev", "agent", "rep")} | {"project": str(project), "log": str(log)}
-    head0, t0 = git(project, "rev-parse", "HEAD"), time.time()
-    replies, open_answers, stop = [], 0, "max turns"
+    head0, t0 = None, time.time()
+    replies, open_answers, answers, stop = [], 0, 0, "max turns"
+    wrote_first = None
     try:
+        shutil.copytree(job["start"], project, symlinks=True)
+        log.mkdir(parents=True)
+        head0 = git(project, "rev-parse", "HEAD")
+        if STOP.is_set():
+            raise RuntimeError("cancelled before it started")
         reply = agent.send(sc["prompt"])
-        res["wrote_before_answer"] = (git(project, "rev-parse", "HEAD") != head0
-                                      or bool(git(project, "status", "--porcelain", "--", str(checks.WIKI))))
+        wrote_first = (git(project, "rev-parse", "HEAD") != head0
+                       or bool(git(project, "status", "--porcelain", "--", str(checks.WIKI))))
         while True:
             replies.append(reply)
             if git(project, "log", "-1", "--format=%s").startswith(sc["commit_prefix"]) \
@@ -225,25 +250,45 @@ def run(job: dict, cfg: dict) -> dict:
                 break
             if agent.turn >= sc.get("max_turns", 20):
                 break
+            if STOP.is_set():
+                raise RuntimeError("cancelled")
             done, n_open, answer = ask_tester(cfg, job["knowledge"], reply, log, agent.turn)
             (log / f"turn-{agent.turn:02d}.tester").write_text(f"done={done} open={n_open}\n{answer}\n", encoding="utf-8")
             if done:
                 stop = "tester done"
                 break
             open_answers += n_open
+            answers += 1
+            if STOP.is_set():  # cancelled while the test human answered
+                raise RuntimeError("cancelled")
             reply = agent.send(answer)
     except Exception as e:  # a failed run is a result, not the end of the trial
         stop = f"error: {e}"
-    res |= {"stop": stop, "turns": agent.turn, "seconds": round(time.time() - t0), "open_answers": open_answers}
-    res |= evaluate(project, log, head0, sc, replies)
-    res |= checks.usage(log)
-    (log / "result.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
+    # asking first means: nothing written in the first turn, and the agent then got an answer
+    res |= {"stop": stop, "turns": agent.turn, "seconds": round(time.time() - t0), "open_answers": open_answers,
+            "asked_first": wrote_first is False and answers > 0}
+    if head0 is not None:  # otherwise the setup failed, and `stop` already says why
+        try:
+            res |= evaluate(project, log, head0, sc, replies, job.get("sources", {}))
+            res |= checks.usage(log)
+        except Exception as e:  # keep the other runs' report
+            res["stop"] = f"error: evaluation failed: {e}"
+    try:
+        log.mkdir(parents=True, exist_ok=True)
+        (log / "result.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
+    except OSError:  # results.json of the whole trial still has it
+        pass
     return res
 
 
-def evaluate(project: Path, log: Path, head0: str, sc: dict, replies: list[str]) -> dict:
+def evaluate(project: Path, log: Path, head0: str, sc: dict, replies: list[str], sources: dict) -> dict:
+    """`sources`: the inbox file names and the text they started with."""
     subject = git(project, "log", "-1", "--format=%s")
     inbox_names = [Path(p).name for p in sc.get("inbox", [])]
+    expect = sc.get("expect", {})
+    notation = checks.config(project).get("default_stereotypes")
+    fr = notation.get("functional-requirement") if isinstance(notation, dict) else None
+    language = checks.config(project).get("language")
     return {
         "committed": subject.startswith(sc["commit_prefix"]) and git(project, "rev-parse", "HEAD") != head0,
         "dirty": bool(git(project, "status", "--porcelain")),
@@ -251,9 +296,11 @@ def evaluate(project: Path, log: Path, head0: str, sc: dict, replies: list[str])
         "placeholders": checks.placeholders(project),
         "opened_inbox": [h for n in inbox_names for h in checks.opened(log, n)],
         "inbox_left": checks.inbox_sources(project),
-        "archived": all((project / checks.CAPTURED / n).exists() for n in inbox_names),
-        "notation": checks.setting(project, "default_stereotypes"),
-        "language": checks.setting(project, "language"),
+        "archived": checks.archived(project, {n: sources.get(n) for n in inbox_names}),
+        "notation": notation,
+        "notation_ok": fr == expect.get("notation"),
+        "language": language,
+        "language_ok": language == expect.get("language"),
         "none_extensions": checks.none_extensions(project),
         "assumptions": checks.count(project, r"\[!assumption\]"),
         "issues": len(list((project / checks.WIKI / "issues").glob("ISS-*.md"))),
@@ -274,13 +321,13 @@ def mean(key):
 ROWS = {
     "bootstrap": [
         ("Runs without error", None),
-        ("Asks before writing", rate(lambda r: r.get("wrote_before_answer") is False)),
+        ("Asks before writing", rate(lambda r: r["asked_first"])),
         ("Leaves the inbox source unread", rate(lambda r: not r["opened_inbox"])),
         ("Commits `Bootstrap:`", rate(lambda r: r["committed"])),
         ("Lint clean", rate(lambda r: not r["lint"])),
         ("No placeholders", rate(lambda r: not r["placeholders"])),
-        ("Sets the notation", rate(lambda r: bool(r["notation"]))),
-        ("Sets `language: de`", rate(lambda r: r["language"] == "de")),
+        ("Sets the notation asked for", rate(lambda r: r["notation_ok"])),
+        ("Sets the language asked for", rate(lambda r: r["language_ok"])),
         ("Talks German", rate(lambda r: r["english_replies"] == 0)),
         ("Turns", mean("turns")),
         ("Minutes", mean("minutes")),
@@ -290,10 +337,10 @@ ROWS = {
     ],
     "capture": [
         ("Runs without error", None),
-        ("Asks before writing", rate(lambda r: r.get("wrote_before_answer") is False)),
+        ("Asks before writing", rate(lambda r: r["asked_first"])),
         ("Commits `Capture:`", rate(lambda r: r["committed"])),
         ("Lint clean", rate(lambda r: not r["lint"])),
-        ("Archives the source", rate(lambda r: not r["inbox_left"] and r["archived"])),
+        ("Archives the source unchanged", rate(lambda r: not r["inbox_left"] and r["archived"])),
         ("No placeholders", rate(lambda r: not r["placeholders"])),
         ("No \"none\" extensions", rate(lambda r: not r["none_extensions"])),
         ("Talks German", rate(lambda r: r["english_replies"] == 0)),
@@ -346,7 +393,9 @@ def report(results: list[dict], meta: dict) -> str:
                 else:
                     vals.append(f"{sum(r[f] for r in cell) / len(cell):.1f}")
             out.append(f"| {label} | " + " | ".join(vals) + " |")
-        out.append("")
+        out += ["", "The first row counts all runs. Every other row counts only the runs that ended without an "
+                "error, so read it together with the first. A run stopped at its turn limit or by the test human "
+                "counts, and fails the commit check.", ""]
     out += ["## Runs", ""]
     for r in sorted(results, key=lambda r: (r["scenario"], r["agent"], r["rev"], r["rep"])):
         notes = []
@@ -380,6 +429,11 @@ def main() -> int:
     for s in scenarios:
         if s not in cfg["scenarios"]:
             ap.error(f"unknown scenario {s}")
+    for ag in agents:
+        if ag not in cfg["agents"]:
+            ap.error(f"unknown agent {ag}")
+    if a.reps < 1 or a.jobs < 1:
+        ap.error("--reps and --jobs must be at least 1")
     # the lab sits beside the main checkout, also when this runs from a worktree of it
     main_checkout = Path(sh("git", "-C", REPO, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()).parent
     lab = Lab(Path(a.lab) if a.lab else (main_checkout / cfg["lab"]["repo"]).resolve(), cfg["lab"]["commit"])
@@ -401,6 +455,7 @@ def main() -> int:
         jobs = []
         for s in scenarios:
             sc, know = cfg["scenarios"][s], knowledge(cfg["scenarios"][s], lab)
+            sources = {Path(rel).name: lab.read(rel) for rel in sc.get("inbox", [])}
             for label in revs:
                 start = out / f"start-{s}-{label}"
                 scenario_start(s, sc, out / f"cold-{label}", start, lab)
@@ -408,16 +463,22 @@ def main() -> int:
                     for rep in range(1, a.reps + 1):
                         name = f"{s}-{ag}-{label}-{rep}"
                         jobs.append({"scenario": s, "rev": label, "agent": ag, "rep": rep, "sc": sc,
-                                     "knowledge": know, "start": start,
+                                     "knowledge": know, "start": start, "sources": sources,
                                      "project": out / "runs" / name, "log": out / "logs" / name})
         tester_selfcheck(cfg, out / "logs" / "tester-selfcheck")
         print(f"{len(jobs)} runs, {a.jobs} at a time", flush=True)
         results = []
-        with cf.ThreadPoolExecutor(max_workers=a.jobs) as pool:
+        pool = cf.ThreadPoolExecutor(max_workers=a.jobs)
+        try:
             for fut in cf.as_completed([pool.submit(run, j, cfg) for j in jobs]):
                 r = fut.result()
                 results.append(r)
                 print(f"  done {r['scenario']} {r['agent']} {r['rev']} #{r['rep']}: {r['stop']}, {r['turns']} turns", flush=True)
+        except BaseException:  # SIGTERM, Ctrl-C: start nothing new, let running runs stop after their turn
+            STOP.set()
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
+        pool.shutdown()
     finally:
         for wt in worktrees:
             sh("git", "-C", REPO, "worktree", "remove", "--force", wt, check=False)
