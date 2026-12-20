@@ -2,9 +2,9 @@
 id: GOAL-003
 type: goal
 title: Current specification at near-zero maintenance cost
-status: draft
+status: accepted
 created: 2026-10-07
-updated: 2026-12-02
+updated: 2026-12-20
 sources: ["[[SRC-002-visions-and-goals]]"]
 related: ["[[DT-001-living-spec]]", "[[GOAL-002-reliable-specifications-faster]]", "[[GOAL-004-spec-and-code-in-sync]]", "[[ISS-002-goal-baselines-missing]]"]
 tags: [goal]
@@ -43,6 +43,8 @@ short-title: Current spec, low upkeep
 - **Served by:** projected from the **FR backlinks** ([[DR-018-projections-from-typed-edges|DR-018]]) — none yet.
 
 > [!note] Open points
-> - No baseline, target or horizon yet — [[ISS-002-goal-baselines-missing|ISS-002]].
+> None.
+
+> [!note] Notes
 > - The code-independent half of the source's "Purpose 2"; the code-sync half is
 >   [[GOAL-004-spec-and-code-in-sync|GOAL-004]].

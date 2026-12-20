@@ -2,9 +2,9 @@
 id: GOAL-001
 type: goal
 title: Systems42 Vision
-status: draft
+status: review
 created: 2026-10-06
-updated: 2026-12-01
+updated: 2026-12-20
 sources: ["[[SRC-002-visions-and-goals]]", "[[SRC-004-additional-requirements]]", "[[SRC-041-systems42-site-product-users]]"]
 related: ["[[DT-001-living-spec]]", "[[CON-001-human-decides-agent-proposes]]", "[[CON-002-open-source]]"]
 tags: [goal]
