@@ -539,6 +539,17 @@ done
 python3 "$SRC_ROOT/sys42/method/scripts/install.py" migrate --target "$OLD" >"$TMP/ml-migrate-2.out" 2>&1 \
   && grep -qF 'nothing to migrate' "$TMP/ml-migrate-2.out"
 check $? "a second migrate before sync changes nothing"
+# The lint at 9 reports placeholder links such as [[FR-...]]; this old wiki
+# names four in prose, which a code span keeps as text, as on main.
+python3 - "$OLD/sys42/spec/wiki" <<'PY'
+import re, sys
+from pathlib import Path
+for page in Path(sys.argv[1]).rglob("*.md"):
+    text = page.read_text(encoding="utf-8")
+    new = re.sub(r"(?<!`)(\[\[[A-Z]+-(?:\.\.\.|…)\]\])(?!`)", r"`\1`", text)
+    if new != text:
+        page.write_text(new, encoding="utf-8")
+PY
 "$SCRIPT" sync "$OLD" --force >"$TMP/ml-sync-09.out" 2>&1 && oldq add -A && oldq commit -q -m "synced at 9" \
   && grep -q '^version: "9"' "$OLD/sys42/method/metamodel/metamodel-version.md" \
   && python3 "$OLD/sys42/method/scripts/metamodel-lint.py" >"$TMP/ml-lint-09.out" 2>&1

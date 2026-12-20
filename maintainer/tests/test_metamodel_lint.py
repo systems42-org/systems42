@@ -664,6 +664,32 @@ def test_a_source_entry_that_is_no_wikilink_is_flagged():
     assert "FR-001-ok" not in out, out
 
 
+def test_a_template_placeholder_left_on_a_page_is_flagged():
+    # A Bootstrap left the stakeholder template's `[[FR-...]]` in STK-001.
+    # The templates under sys42/method/templates/, copied by _lint_copy, keep
+    # theirs; code and frontmatter flow maps are literal text.
+    stk = "sys42/spec/wiki/stakeholders"
+
+    def setup(root):
+        _page(root, stk, "STK-001-link", "stakeholder")
+        _page(root, stk, "STK-002-brace", "stakeholder")
+        _page(root, stk, "STK-003-ok", "stakeholder", "translations: {de: Kundin}\n")
+        for name, body in (("STK-001-link", "## Interactions\n\n- Uses [[FR-...]] and [[GOAL-…]].\n"),
+                           ("STK-002-brace", "{Who they are, in one sentence.}\n"),
+                           ("STK-003-ok", "The template writes `[[STK-...]]` and `{title}`:\n\n"
+                                          "```\n[[FR-...]] {x}\n```\n")):
+            with (root / stk / f"{name}.md").open("a", encoding="utf-8") as f:
+                f.write("\n" + body)
+    r = _lint_copy(setup)
+    assert "Traceback" not in r.stderr, r.stderr
+    out = r.stdout
+    assert "STK-001-link.md: template placeholder link [[FR-...]] left on the page" in out, out
+    assert "STK-001-link.md: template placeholder link [[GOAL-…]] left on the page" in out, out
+    assert "STK-002-brace.md: template placeholder {Who they are, in one sentence.} left on the page" in out, out
+    assert "STK-003-ok" not in out, out
+    assert "templates/" not in out, out
+
+
 def test_any_in_a_pairing_allows_every_type():
     # `related` connects any type to any type, `sources` any type to a source,
     # `ingested-pages` a source to any type.
@@ -843,6 +869,7 @@ if __name__ == "__main__":
     test_metamodel_translations_are_checked_too()
     test_code_in_a_template_is_no_placeholder()
     test_a_link_points_at_a_type_its_relation_allows()
+    test_a_template_placeholder_left_on_a_page_is_flagged()
     test_any_in_a_pairing_allows_every_type()
     test_a_broken_link_and_a_plain_value_are_no_target_findings()
     test_a_structured_list_is_checked_at_from_and_to()

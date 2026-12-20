@@ -81,7 +81,9 @@ or `python` on Windows if that is how the installed Python is invoked.
 Bootstrap is complete when `sys42/sys42.yaml` names the group's own system
 (not the shipped `Systems42`), `GOAL-001` exists
 and reads as a vision (not yet as a SMART objective — that comes later),
-at least one domain term and one stakeholder exist, no `{…}` placeholder is
-left on a new page, and `sys42/spec/index.md`
+at least one domain term and one stakeholder exist, no template placeholder
+is left on a new page (neither a `{…}` text nor a placeholder link such as
+`[[FR-...]]`: link a real page or drop the line; `metamodel-lint.py` reports
+both), and `sys42/spec/index.md`
 lists all of it. If any of those five are still missing, the
 group is not ready to capture.
