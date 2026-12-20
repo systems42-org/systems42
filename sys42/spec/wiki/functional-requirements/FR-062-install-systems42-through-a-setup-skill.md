@@ -16,8 +16,8 @@ priority: Must
 lane: backbone
 order:
 goal: []
-delivery:
-delivery-checked:
+delivery: implemented
+delivery-checked: 2026-12-20T18:17:53+01:00
 ---
 
 # Install Systems42 through a setup skill
