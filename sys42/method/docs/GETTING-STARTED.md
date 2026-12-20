@@ -55,10 +55,13 @@ Open `sys42/spec/index.md` for the catalog, or use the **graph view** to see how
 connects. Follow the links. If something's off, just tell the agent. Prefer a browser
 to Obsidian? Run `./sys42/dashboard.sh` for a live, read-only view of the wiki —
 handy for a quick check or for showing someone else without installing anything.
-(That path needs Docker or Podman. Without either, run `./sys42/dashboard.sh uv`: it needs
+(That path needs Docker or Podman. Without either, on macOS and Linux, run `./sys42/dashboard.sh uv`: it needs
 only [uv](https://docs.astral.sh/uv/), which fetches Python itself. Both run the
 dashboard release that `dashboard_version:` in `sys42/sys42.yaml` names;
-`./sys42/dashboard.sh update` names the newest.) In the dashboard, <kbd>⌘K</kbd>
+`./sys42/dashboard.sh update` names the newest.) The dashboard is not yet
+supported on Windows: `uv` cannot start it there, and Docker Desktop is untested
+([systems42-dashboard#314](https://github.com/systems42-org/systems42-dashboard/issues/314)).
+In the dashboard, <kbd>⌘K</kbd>
 (<kbd>Ctrl K</kbd> on Windows/Linux) jumps to search from any page. The dashboard follows the Systems42 sections
 model: Requirements and Architecture as two areas, plus the Commons they share.
 The ≡ menu holds Configure, Theme, Who's here, Help, Reload and Disconnect all;
@@ -253,8 +256,6 @@ Have Git and Python 3.12 or newer available. Install PyYAML into that Python
 environment for Bootstrap (`python -m pip install PyYAML`, or use `py -3`
 on Windows and `python3` on macOS and Linux). The installer itself uses
 only the Python standard library.
-
-Until the first Starter Kit release is published, use the checkout route.
 
 - **From a checkout:** open the checkout in your agent and use
   `sys42-new-project`. It can install into an existing repository or

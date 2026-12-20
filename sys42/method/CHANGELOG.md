@@ -33,6 +33,9 @@ Unreleased changes sit at the top until the next Starter Kit release.
   failed update.
 
 ### Changed
+- **Getting Started says that the dashboard is not yet supported on
+  Windows.** `uv` cannot start it there, and Docker Desktop is untested.
+  Installing and updating Systems42 work on Windows.
 - **The metamodel version is a whole number from 9 on** (DR-055). It counts
   revisions, as a database counts its schema versions: 8, 9, 10. Every
   revision ships a migration step, which may be empty. After 0.8 comes 9,
