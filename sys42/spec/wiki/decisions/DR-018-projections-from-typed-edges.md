@@ -75,9 +75,9 @@ maintenance**.
 | **Goal-coverage matrix** | `FR.goal: [[GOAL-...]]` (multi-valued) | **this ADR** + [[DR-016-goals-content-type|DR-016]] | active (backlinks); dashboard render planned |
 | Vision-goal tree | `GOAL.parent:` (objective → vision) | [[DR-016-goals-content-type|DR-016]] | planned (with the first goal ingest) |
 | Data-model diagram | `data-model.entities` + relationship fields | open | planned (with the first data-model ingest) |
-| Use-case diagram | `UC.actor:` ([[STK-...]]) + `UC.parent:` ([[FR-...]]) | open | planned (once UCs exist — top-down from epics, [[ISS-009-worklist-stub-strategy]]) |
+| Use-case diagram | `UC.actor:` (`[[STK-...]]`) + `UC.parent:` (`[[FR-...]]`) | open | planned (once UCs exist — top-down from epics, [[ISS-009-worklist-stub-strategy]]) |
 | Stakeholder-value matrix | `STK` × `GOAL.beneficiary:` (+ `FR.goal:` indirection) | open | planned |
-| Quality tree (utility tree) | `QR.applies-to:` ([[FR-...]]) + `attribute:` | open | planned |
+| Quality tree (utility tree) | `QR.applies-to:` (`[[FR-...]]`) + `attribute:` | open | planned |
 | Traceability matrix | Goal × FR × UC × QR — composed from all edges | open | optional / on demand |
 | Issue heatmap | `ISS.affects:` × content type / status | open | optional |
 

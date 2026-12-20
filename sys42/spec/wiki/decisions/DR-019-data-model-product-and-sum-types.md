@@ -153,5 +153,5 @@ contrast to OOP inheritance, which is typically *open*).
 - [[DR-013-data-flows-as-edges-context-diagram-as-projection|DR-013]] — Data flows as edges; context diagram as projection. Same projection
   pattern will apply to the data-model class diagram (Mermaid `classDiagram`
   from structured fields).
-- [[GLO-…]] glossary — every entity DM file should link its glossary anchor in
+- `[[GLO-…]]` glossary — every entity DM file should link its glossary anchor in
   `related:` when one exists; the glossary is the ubiquitous-language reference.

@@ -53,4 +53,4 @@ positioning clause until a real comparison exists.
 
 > [!note] Open points
 > - External neighbours (LLM providers, agentic harnesses, the release host) are
->   not yet modelled as [[EIF-...]] pages.
+>   not yet modelled as `[[EIF-...]]` pages.
