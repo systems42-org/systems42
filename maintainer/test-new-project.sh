@@ -72,6 +72,9 @@ cmp -s "$SRC_ROOT/.gitignore" "$TARGET/.gitignore"; check $? "new starts the pro
 cmp -s "$SRC_ROOT/sys42/method/AGENTS.md" "$TARGET/sys42/method/AGENTS.md"; check $? "the schema ships as sys42/method/AGENTS.md"
 grep -q 'sys42:begin' "$TARGET/AGENTS.md" && grep -q 'sys42/method/AGENTS.md' "$TARGET/AGENTS.md" && grep -q 'before the human has approved' "$TARGET/AGENTS.md" && ! grep -q "Maintaining the method" "$TARGET/AGENTS.md"
 check $? "new writes a root AGENTS.md with only the Systems42 block"
+sys42_block() { sed -n '/^<!-- sys42:begin/,/^<!-- sys42:end -->/p' "$1"; }
+[ -n "$(sys42_block "$SRC_ROOT/AGENTS.md")" ] && [ "$(sys42_block "$TARGET/AGENTS.md")" = "$(sys42_block "$SRC_ROOT/AGENTS.md")" ]
+check $? "the Systems42 block in AGENTS.md is the one of the source repository"
 [ ! -e "$TARGET/sys42/method/adr" ]; check $? "no sys42/method/adr/ (decisions are wiki content, DR-034)"
 [ -d "$TARGET/sys42/spec/wiki/decisions" ] && only_gitkeep "$TARGET/sys42/spec/wiki/decisions"; check $? "sys42/spec/wiki/decisions exists and is empty"
 [ -e "$TARGET/sys42/method/templates/en/template.decision-record.md" ]; check $? "ships the decision-record template"
@@ -157,6 +160,9 @@ mkdir -p "$TARGET/sys42/spec/wiki/goals"
 echo "planted" > "$TARGET/sys42/spec/wiki/goals/GOAL-001-foo.md"
 echo "project-specific edit" >> "$TARGET/CLAUDE.md"
 echo "project-specific edit" >> "$TARGET/AGENTS.md"
+# An outdated block, as a project synced before metamodel 0.9 has it: sync must bring it up to date.
+sed -i.bak 's#sys42/spec/inbox/#sys42/spec/raw/#' "$TARGET/AGENTS.md" && rm "$TARGET/AGENTS.md.bak"
+grep -q 'sys42/spec/raw/' "$TARGET/AGENTS.md"; check $? "the test project starts its sync with an outdated Systems42 block"
 echo "project-specific edit" >> "$TARGET/sys42/method/writing-style.md"
 echo "project's own README" > "$TARGET/README.md"
 echo "project's own changelog" > "$TARGET/CHANGELOG.md"
@@ -210,6 +216,8 @@ cmp -s "$SRC_ROOT/CLAUDE.md" "$TARGET/CLAUDE.md"; check $? "sync refreshes CLAUD
 cmp -s "$SRC_ROOT/sys42/method/AGENTS.md" "$TARGET/sys42/method/AGENTS.md"; check $? "sync refreshes the schema from the source"
 grep -q 'project-specific edit' "$TARGET/AGENTS.md" && grep -q 'sys42:begin' "$TARGET/AGENTS.md"
 check $? "sync keeps the project's root AGENTS.md and its Systems42 block"
+[ "$(sys42_block "$TARGET/AGENTS.md")" = "$(sys42_block "$SRC_ROOT/AGENTS.md")" ]
+check $? "sync writes the Systems42 block of the source repository, not an older copy"
 cmp -s "$SRC_ROOT/sys42/method/writing-style.md" "$TARGET/sys42/method/writing-style.md"; check $? "sync refreshes the writing style from the source"
 cmp "$TARGET/.claude/skills/sys42-capture/SKILL.md" "$TARGET/.agents/skills/sys42-capture/SKILL.md"; check $? "sync refreshes an old Claude skill copy"
 [ ! -e "$TARGET/.claude/skills/sys42-capture/obsolete.md" ]; check $? "sync removes retired files from generated copies"
@@ -439,6 +447,23 @@ echo "== harvest: --out into a missing directory"
 ! "$SCRIPT" harvest "$TARGET" --out "$TMP/no/such/dir/h.patch" >"$TMP/harvest-badout.out" 2>&1
 check $? "harvest refuses an --out whose directory does not exist"
 grep -q 'does not exist' "$TMP/harvest-badout.out"; check $? "the refusal names the missing directory"
+
+echo "== new and sync refuse a source AGENTS.md without a valid Systems42 block"
+BADSRC="$TMP/bad-source"
+mkdir -p "$BADSRC/sys42/method" && cp -R "$SRC_ROOT/sys42/method/scripts" "$BADSRC/sys42/method/"
+B=$'<!-- sys42:begin (managed by Systems42; do not edit inside) -->'
+for agents in "# no block" "$B"$'\nfirst\n'"$B"$'\nsecond\n<!-- sys42:end -->' $'<!-- sys42:end -->\n'"$B" \
+    $'<!-- sys42:begin -->\nshort marker\n<!-- sys42:end -->'; do
+  printf '%s\n' "$agents" > "$BADSRC/AGENTS.md"
+  ! "$BADSRC/sys42/method/scripts/new-project.sh" new "$TMP/bad-new" --name X --no-git >"$TMP/bad-new.out" 2>&1 \
+    && [ ! -e "$TMP/bad-new" ] && grep -q 'no valid Systems42 block' "$TMP/bad-new.out"
+  check $? "new refuses before it creates anything: $(head -c 24 "$BADSRC/AGENTS.md" | tr '\n' ' ')"
+  before="$(cd "$TARGET" && git status --porcelain && git rev-parse HEAD)"
+  ! "$BADSRC/sys42/method/scripts/new-project.sh" sync "$TARGET" >"$TMP/bad-sync.out" 2>&1 \
+    && [ "$(cd "$TARGET" && git status --porcelain && git rev-parse HEAD)" = "$before" ] \
+    && grep -q 'no valid Systems42 block' "$TMP/bad-sync.out"
+  check $? "sync refuses before it changes anything: $(head -c 24 "$BADSRC/AGENTS.md" | tr '\n' ' ')"
+done
 
 echo "== harvest refuses a non-project directory"
 mkdir -p "$TMP/not-a-project"
