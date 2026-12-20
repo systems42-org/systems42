@@ -95,6 +95,13 @@ def test_a_shell_wrapped_listing_does_not_count_but_a_glob_read_does():
         hits = checks.opened(log, "01-x.md")
         assert not any(h.startswith("rg --files") for h in hits), hits
         assert any(h.startswith("find sys42/spec/inbox") for h in hits), hits
+        searches = [{"item": {"command": "/bin/zsh -lc 'rg Buch sys42/spec/inbox'"}},
+                    {"item": {"command": "/bin/zsh -lc 'grep -r Buch sys42/spec/inbox/'"}},
+                    {"item": {"command": "/bin/zsh -lc 'ls -la sys42/spec/inbox'"}}]
+        (log / "turn-04.jsonl").write_text("\n".join(json.dumps(e) for e in searches), encoding="utf-8")
+        hits = checks.opened(log, "01-x.md")
+        assert "rg Buch sys42/spec/inbox" in hits and "grep -r Buch sys42/spec/inbox/" in hits, hits
+        assert not any(h.startswith("ls") for h in hits), hits
 
 
 def test_the_notation_is_read_from_the_parsed_config():
@@ -107,6 +114,16 @@ def test_the_notation_is_read_from_the_parsed_config():
                                          '  functional-requirement: use-case\nlanguage: "de"\n')
         assert checks.config(root)["default_stereotypes"]["functional-requirement"] == "use-case"
         assert checks.config(root)["language"] == "de"
+
+
+def test_a_file_name_in_tool_output_or_in_the_trials_own_files_is_no_read():
+    with tempfile.TemporaryDirectory() as tmp:
+        log = Path(tmp)
+        listing = {"type": "tool_result", "name": "list_dir", "content": {"files": ["01-x.md", ".gitkeep"]}}
+        (log / "turn-01.jsonl").write_text(json.dumps(listing), encoding="utf-8")
+        (log / "result.json").write_text(json.dumps({"inbox_left": ["01-x.md"]}), encoding="utf-8")
+        (log / "turn-01.tester.json").write_text(json.dumps({"result": "cat sys42/spec/inbox/01-x.md"}), encoding="utf-8")
+        assert checks.opened(log, "01-x.md") == [], checks.opened(log, "01-x.md")
 
 
 def test_settings_and_chat_language():
@@ -284,6 +301,7 @@ if __name__ == "__main__":
     test_reading_a_file_counts_but_listing_it_does_not()
     test_a_shell_wrapped_listing_does_not_count_but_a_glob_read_does()
     test_the_notation_is_read_from_the_parsed_config()
+    test_a_file_name_in_tool_output_or_in_the_trials_own_files_is_no_read()
     test_settings_and_chat_language()
     test_an_archived_source_must_keep_its_text()
     test_usage_sums_agent_and_test_human_tokens_from_the_logs()

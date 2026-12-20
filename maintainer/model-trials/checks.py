@@ -30,8 +30,9 @@ _LISTING = re.compile(r"^\s*(?:ls|tree|stat|test|\[|rg --files|git (?:status|ls-
                       r"|^\s*find\b(?!.*-exec)")
 # `/bin/zsh -lc '...'`, as Codex wraps its commands
 _SHELL = re.compile(r"""^\s*\S*\b(?:ba|z)?sh\s+-\w*c\s+(['"])(.*)\1\s*$""", re.S)
-_READ = re.compile(r"^\s*(?:cat|head|tail|sed|awk|less|more|grep|rg|wc|python3?|nl|bat)\b")
-_FIND_EXEC = re.compile(r"^\s*find\b.*\s-exec(?:dir)?\s")
+# a command that reads what it names: a file, a glob or a whole folder
+_READ = re.compile(r"^\s*(?:cat|head|tail|sed|awk|less|more|grep|rg|wc|python3?|nl|bat)\b"
+                   r"|^\s*find\b.*\s-exec(?:dir)?\s")
 _NONE = re.compile(r"^\s*(?:[-*]\s*)?(?:keine|none|n/a|—|-)\.?\s*$", re.I)
 _EXT_HEADING = re.compile(r"^#{2,}\s*(?:Extensions|Erweiterungen)\s*$", re.I | re.M)
 
@@ -143,32 +144,43 @@ def count(project: Path, pattern: str) -> int:
     return sum(len(re.findall(pattern, p.read_text(encoding="utf-8"))) for p in (project / WIKI).rglob("*.md"))
 
 
-def _strings(obj):
+_TOOL_KEYS = ("command", "cmd", "path", "file_path", "filename", "arguments", "args")
+
+
+def _strings(obj, take: bool = False):
+    """The strings under a command or path key, also inside a list or a JSON
+    string there. Other strings, such as a listing tool's output, are left out."""
     if isinstance(obj, str):
-        yield obj
+        if take:
+            yield obj
     elif isinstance(obj, dict):
         for k, v in obj.items():
-            if k in ("command", "cmd", "path", "file_path", "filename", "arguments", "args"):
-                if isinstance(v, str):
-                    try:
-                        yield from _strings(json.loads(v))
-                    except (ValueError, TypeError):
-                        yield v
+            key = k in _TOOL_KEYS
+            if key and isinstance(v, str):
+                try:
+                    parsed = json.loads(v)
+                except ValueError:
+                    parsed = None
+                if isinstance(parsed, (dict, list)):
+                    yield from _strings(parsed, True)
                 else:
-                    yield from _strings(v)
-            elif isinstance(v, (dict, list)):
-                yield from _strings(v)
+                    yield v
+            else:
+                yield from _strings(v, key)
     elif isinstance(obj, list):
         for v in obj:
-            yield from _strings(v)
+            yield from _strings(v, take)
 
 
 def tool_targets(transcript_dir: Path) -> list[str]:
     """Commands and paths the agent's tool calls named, from Codex `--json`
-    lines and Vibe session journals under `transcript_dir`."""
+    lines and Vibe session journals under `transcript_dir`. The trial's own
+    files (result.json, the test human's answers) are left out."""
     out = []
     for f in sorted(transcript_dir.rglob("*")):
         if not f.is_file() or f.suffix not in (".jsonl", ".json"):
+            continue
+        if f.name == "result.json" or ".tester." in f.name:
             continue
         for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
             try:
@@ -179,8 +191,9 @@ def tool_targets(transcript_dir: Path) -> list[str]:
 
 
 def opened(transcript_dir: Path, filename: str, folder: str = "spec/inbox") -> list[str]:
-    """Tool calls that read `filename`: a command or path that names it, unless
-    the command only lists it, or a reading command with a glob in `folder`."""
+    """Tool calls that read `filename`: a command or path that names it, or a
+    reading command that names `folder` (a glob, a recursive search). A
+    command that only lists files does not count."""
     hits = []
     for t in tool_targets(transcript_dir):
         m = _SHELL.match(t)
@@ -188,9 +201,7 @@ def opened(transcript_dir: Path, filename: str, folder: str = "spec/inbox") -> l
             part = re.sub(r"^\s*cd\s+\S+\s*$", "", part)
             if not part.strip() or _LISTING.match(part):
                 continue
-            globbed = _READ.match(part) and re.search(rf"{re.escape(folder)}/?[^\s'\"]*[*?]", part)
-            found = _FIND_EXEC.match(part) and folder in part
-            if filename in part or globbed or found:
+            if filename in part or (_READ.match(part) and folder in part):
                 hits.append(part.strip()[:160])
     return sorted(set(hits))
 
