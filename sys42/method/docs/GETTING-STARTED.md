@@ -222,8 +222,8 @@ python3 sys42/method/scripts/install.py migrate --target ../foo-shop
 It needs a clean working tree, commits the moves and then the rewritten links,
 and lists what it leaves to you, such as `raw/` in running text and in
 `sys42/custom/`. If anything fails, it resets the project to where it started.
-Set `dashboard_version:` in `sys42/sys42.yaml` to 0.29.0 or newer, the first
-dashboard release that reads `inbox/` and `archive/`, work through the list, commit, and sync.
+Set `dashboard_version:` in `sys42/sys42.yaml` to 0.30.0 or newer, the first
+dashboard release that supports metamodel 9, work through the list, commit, and sync.
 
 **Bringing method changes back.** Sometimes the method has to grow inside a
 project, because only real content shows what a new type or template should
