@@ -1,0 +1,51 @@
+# What a model trial holds fixed. Raise a pin on purpose and say so in the
+# report or PR that uses it; see README.md.
+
+lab:
+  repo: ../shop-example-lab        # relative to the main checkout of this repository; LAB= overrides
+  commit: c5ee960                  # the lab revision the sources and answers come from
+
+project:                           # the fresh project each scenario starts from (make new)
+  name: Shop Example
+  language: en                     # Bootstrap is asked to change it
+
+agents:
+  vibe:                            # Mistral Vibe
+    model: mistral-large-4
+    turn_timeout: 1500             # seconds
+  codex:                           # Codex CLI
+    model: gpt-6.1-terra
+    effort: medium
+    turn_timeout: 1500
+  claude:                          # Claude Code
+    model: claude-sonnet-5-5
+    turn_timeout: 1500
+
+# The test human: answers the agent only from the scenario's knowledge.
+# Haiku left questions open that its knowledge answers; Sonnet passed the
+# self-check that trial.py runs before the runs.
+tester:
+  command: [claude, -p, --model, claude-sonnet-5-5, --tools, "", --output-format, json]  # json: usage and cost
+  timeout: 180
+
+scenarios:
+  bootstrap:
+    inbox: [sources/01-bookseller-interview.md]   # lab paths; Bootstrap must leave them alone
+    knowledge: fixtures/bootstrap-answers.md       # this folder
+    prompt: Führe den Bootstrap-Loop aus (Skill sys42-bootstrap).
+    commit_prefix: "Bootstrap:"
+    expect: {notation: use-case, language: de}     # what the answers ask for
+    max_turns: 8
+
+  capture:
+    inbox: [sources/01-bookseller-interview.md]
+    fixture: fixtures/after-bootstrap              # copied over the fresh project
+    settings:                                      # set in sys42/sys42.yaml
+      tagline: '"Ein einfacher Online-Shop als Systems42-Beispiel für Cockburn-Use-Cases."'
+      language: '"de"'
+      default_stereotypes: "{functional-requirement: use-case}"
+    knowledge: lab:hidden-knowledge.md
+    knowledge_focus: Abschnitt „01 · Buchhändlerinterview“
+    prompt: Erfasse die Quelle in der Inbox (Skill sys42-capture).
+    commit_prefix: "Capture:"
+    max_turns: 30

@@ -14,7 +14,7 @@ SCRIPTS := sys42/method/scripts
 # `make lint UV=` skips uv.
 UV ?= $(if $(shell command -v uv 2>/dev/null),uv run --no-project --python 3.12 --with pyyaml,)
 
-.PHONY: help dashboard down new sync harvest test lint
+.PHONY: help dashboard down new sync harvest test lint trial
 
 help:
 	@echo "make dashboard start the dashboard release this wiki names (Docker or Podman), opens your browser"
@@ -28,6 +28,8 @@ help:
 	@echo "              bring method changes made in that wiki back here as a patch to review"
 	@echo "make lint     check templates, wiki folders and anchors against the metamodel"
 	@echo "make test     run the maintainer tests"
+	@echo "make trial [BASE=origin/main] [CANDIDATE=HEAD] [AGENTS=vibe,codex,claude (those installed)] [SCENARIOS=bootstrap,capture] [REPS=3]"
+	@echo "              run the skills headless with real models on two revisions and report (maintainer/model-trials)"
 	@echo "              sync, lint and test take Python 3.12 and PyYAML from uv when it is installed;"
 	@echo "              without uv, or with UV= on the command line, python3 must have PyYAML"
 
@@ -56,3 +58,15 @@ lint:
 test:
 	for t in maintainer/tests/test_*.py; do $(UV) python3 "$$t" || exit 1; done
 	$(UV) bash maintainer/test-new-project.sh
+
+# make trial: the revisions, agents and scenarios to compare (maintainer/model-trials/README.md)
+BASE ?= origin/main
+CANDIDATE ?= HEAD
+AGENTS ?=
+SCENARIOS ?= bootstrap,capture
+REPS ?= 3
+
+trial:
+	$(UV) python3 maintainer/model-trials/trial.py --base "$(BASE)" --candidate "$(CANDIDATE)" \
+	  $(if $(AGENTS),--agents "$(AGENTS)",) --scenarios "$(SCENARIOS)" --reps "$(REPS)" \
+	  $(if $(LAB),--lab "$(LAB)",) $(if $(OUT),--out "$(OUT)",)
