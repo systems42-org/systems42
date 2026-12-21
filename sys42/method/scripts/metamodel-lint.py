@@ -623,7 +623,7 @@ def lint_old_names() -> None:
     for top in _OLD_LINK_SCOPE:
         base = REPO / top
         if base.is_dir():
-            paths += [p for p in base.rglob("*.md") if "superpowers" not in p.parts]
+            paths.extend(base.rglob("*.md"))
     for path in sorted(paths):
         text = path.read_text(encoding="utf-8")
         in_fence = False
