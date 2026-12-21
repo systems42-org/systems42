@@ -89,7 +89,7 @@ check $? "new ships the resource template and an empty index section for resourc
 check $? "no shipped Markdown links a decision record"
 
 # project content NOT shipped
-[ ! -e "$TARGET/docs/superpowers" ]; check $? "docs/superpowers (meta's own dev specs) not shipped"
+[ ! -e "$TARGET/maintainer" ]; check $? "maintainer tooling and notes are not shipped"
 [ ! -e "$TARGET/sys42/.obsidian/workspace.json" ]; check $? "Obsidian workspace state not shipped"
 [ ! -e "$TARGET/sys42/method/apps" ]; check $? "no dashboard code shipped (the launcher pulls a release)"
 grep -q '^dashboard_version: "[0-9]' "$TARGET/sys42/sys42.yaml"; check $? "wiki.yaml names the dashboard release"
@@ -360,7 +360,7 @@ printf -- '---\nname: new-skill\ndescription: A skill the project wrote.\n---\n'
 ln -s ../../.agents/skills/new-skill "$TARGET/.claude/skills/new-skill"
 # junk the excludes must keep out
 echo junk > "$TARGET/.agents/skills/.DS_Store"
-mkdir -p "$TARGET/docs/superpowers" && echo "dev notes" > "$TARGET/docs/superpowers/notes.md"
+mkdir -p "$TARGET/docs" && echo "dev notes" > "$TARGET/docs/notes.md"
 "$SCRIPT" harvest "$TARGET" --out "$TMP/h.patch" >"$TMP/harvest.out" 2>&1 || { cat "$TMP/harvest.out"; echo "harvest failed"; exit 1; }
 grep -q '^+# harvested tweak' "$TMP/h.patch"; check $? "patch carries the template edit"
 grep -q "^+++ b/sys42/method/templates/en/$(basename "$tmpl")" "$TMP/h.patch"; check $? "patch paths carry a/ b/ prefixes"
@@ -376,7 +376,7 @@ grep -q '^+++ b/.agents/skills/sys42-capture/SKILL.md' "$TMP/h.patch"; check $? 
 ! grep -q '\.claude/skills/sys42-capture' "$TMP/h.patch"; check $? "nothing comes through the skill's .claude link"
 grep -q '^+++ b/.agents/skills/new-skill/SKILL.md' "$TMP/h.patch"; check $? "patch adds a new skill under .agents"
 ! grep -q '\.claude/skills/new-skill' "$TMP/h.patch"; check $? "patch leaves generated Claude adapters out"
-! grep -q 'DS_Store\|superpowers' "$TMP/h.patch"; check $? "patch honours the shipping excludes (.DS_Store, docs/superpowers)"
+! grep -qE 'DS_Store|docs/notes\.md' "$TMP/h.patch"; check $? "patch excludes system junk and project documentation"
 git -C "$SRC_ROOT" apply --check "$TMP/h.patch"; check $? "patch applies here (git apply --check)"
 APPLIED="$TMP/applied"
 rsync -a --exclude .git --exclude .venv --exclude __pycache__ "$SRC_ROOT/" "$APPLIED/"
@@ -473,7 +473,7 @@ mkdir -p "$TMP/not-a-project"
 echo "== migrate-layout: an old root-layout project moves into sys42/ (DR-049)"
 OLD="$TMP/old-layout"
 mkdir -p "$OLD" && git -C "$SRC_ROOT" archive 38a597f | tar -x -C "$OLD"
-rm -rf "$OLD/docs/superpowers" "$OLD/meta.mk"
+rm -f "$OLD/meta.mk"
 oldq() { git -C "$OLD" -c user.name=test -c user.email=test@example.invalid "$@"; }
 git -C "$OLD" init -q && oldq add -A && oldq commit -q -m "old layout"
 git -C "$OLD" remote add origin https://github.com/systems42-org/old-layout
@@ -493,6 +493,8 @@ python3 "$ML" --method-source "$OLD" >"$TMP/ml-1.out" 2>&1 && oldq add -A && old
   && [ -f "$OLD/sys42/sys42.yaml" ] && [ ! -e "$OLD/_system" ] && [ ! -e "$OLD/wiki" ] \
   && [ -d "$OLD/sys42/spec/raw/captured" ] && [ ! -e "$OLD/sys42/spec/raw/ingested" ] && [ -f "$OLD/sys42/method/AGENTS.md" ]
 check $? "the first run moves everything into sys42/"
+[ ! -e "$OLD/docs/superpowers" ] && [ -f "$OLD/maintainer/superpowers/plans/2026-09-06-tsu-demo-starter.md" ]
+check $? "the method-source migration still moves legacy notes"
 [ -z "$(git -C "$OLD" show -M --name-status HEAD | grep -E '^(A|M)\s' | grep -v '\.gitignore$')" ]
 check $? "the first run only renames and deletes (and ignores Obsidian state), so Git keeps every file's history"
 python3 "$ML" --method-source "$OLD" >"$TMP/ml-2.out" 2>&1 && oldq add -A && oldq commit -q -m rewrites \
@@ -562,7 +564,7 @@ check $? "sync removes a skill the product no longer ships and keeps the project
 echo "== migrate-layout: a project's own brand folder, pinned links, Obsidian state"
 PRJ="$TMP/old-project"
 mkdir -p "$PRJ" && git -C "$SRC_ROOT" archive 38a597f | tar -x -C "$PRJ"
-rm -rf "$PRJ/docs/superpowers" "$PRJ/meta.mk"
+rm -f "$PRJ/meta.mk"
 prjq() { git -C "$PRJ" -c user.name=test -c user.email=test@example.invalid "$@"; }
 git -C "$PRJ" init -q && git -C "$PRJ" remote add origin https://github.com/acme/foo-shop
 mv "$PRJ/brand" "$PRJ/branding"
@@ -576,6 +578,8 @@ python3 "$ML" "$PRJ" >"$TMP/prj-1.out" 2>&1 && prjq add -A \
   && [ -z "$(git -C "$PRJ" diff --cached --name-only | grep workspace)" ] \
   && grep -qx 'sys42/.obsidian/workspace.json' "$PRJ/.gitignore" && [ -f "$PRJ/sys42/.obsidian/workspace.json" ]
 check $? "the move keeps Obsidian's window state out of git at its new place"
+[ -f "$PRJ/docs/superpowers/plans/2026-09-06-tsu-demo-starter.md" ] && [ ! -e "$PRJ/maintainer/superpowers" ]
+check $? "a project migration keeps its legacy notes at their original path"
 prjq commit -q -m moves && python3 "$ML" "$PRJ" >"$TMP/prj-2.out" 2>&1 && prjq add -A && prjq commit -q -m rewrites
 [ -d "$PRJ/branding" ] && grep -q '^brand: branding/  # own marks' "$PRJ/sys42/sys42.yaml" \
   && grep -qF 'git mv branding sys42/custom/branding' "$TMP/prj-2.out" && grep -qF 'set brand: custom/branding/' "$TMP/prj-2.out"
