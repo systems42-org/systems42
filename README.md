@@ -30,6 +30,6 @@ Open your project in your AI coding agent and ask it to run `sys42-bootstrap` to
 
 ## Contribute
 
-Report bugs and suggest improvements in [GitHub Issues](https://github.com/systems42-org/systems42/issues). For a change to the method, open a pull request and run `make test` locally.
+Report bugs and suggest improvements in [GitHub Issues](https://github.com/systems42-org/systems42/issues). See the [contribution guide](CONTRIBUTING.md) for how to propose changes and run local checks.
 
 [License](LICENSE) covers MIT for code, CC BY 4.0 for documentation and wiki content, and CC BY-SA 4.0 for material adapted from req42 and arc42. Third-party files retain their own licenses.
