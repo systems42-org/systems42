@@ -16,8 +16,8 @@ priority: Must
 lane: backbone
 order:
 goal: []
-delivery:
-delivery-checked:
+delivery: implemented
+delivery-checked: 2026-12-21T15:45:44+01:00
 ---
 
 # Install Systems42 into an existing repository without changing its files
