@@ -51,7 +51,8 @@ done
 [ ! -e "$TARGET/sys42/method/workflows" ]; check $? "new ships no sys42/method/workflows/ (meta#191)"
 cmp -s "$SRC_ROOT/CLAUDE.md" "$TARGET/CLAUDE.md"; check $? "CLAUDE.md is byte-identical to the source"
 cmp -s "$SRC_ROOT/sys42/method/writing-style.md" "$TARGET/sys42/method/writing-style.md"; check $? "writing style is byte-identical to the source"
-cmp -s "$SRC_ROOT/README.md" "$TARGET/README.md"; check $? "new starts the project's README from the source's"
+cmp -s "$SRC_ROOT/sys42/method/docs/STARTER-README.md" "$TARGET/README.md"
+check $? "new starts the project's README from the starter template"
 grep -q '^## \[Unreleased\]$' "$TARGET/CHANGELOG.md" && grep -q 'Foo Shop' "$TARGET/CHANGELOG.md" \
   && [ "$(grep -c '^## ' "$TARGET/CHANGELOG.md")" -eq 1 ]
 check $? "new writes a fresh CHANGELOG.md, not the source's history (meta#141)"
