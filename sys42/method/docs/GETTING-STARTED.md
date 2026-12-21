@@ -2,7 +2,7 @@
 
 A practical guide for a product owner who wants to start turning raw material —
 interview notes, transcripts, specs, tickets — into a structured, living
-requirements wiki. You curate and ask; the AI does the filing.
+specification wiki. You curate and ask; the AI does the filing.
 
 ## The idea in one paragraph
 
