@@ -185,8 +185,12 @@ def test_usage_counts_claude_code_cache_reads_as_input():
             json.dumps({"type": "result", "result": "Frage?", "total_cost_usd": 0.25,
                         "usage": {"input_tokens": 10, "cache_creation_input_tokens": 200,
                                   "cache_read_input_tokens": 3000, "output_tokens": 40}})]), encoding="utf-8")
+        (log / "turn-02.jsonl").write_text(json.dumps(  # resumed: usage for this turn, cost for the session
+            {"type": "result", "result": "Danke.", "total_cost_usd": 0.30,
+             "usage": {"input_tokens": 4, "cache_creation_input_tokens": 16, "cache_read_input_tokens": 3200,
+                       "output_tokens": 4}}), encoding="utf-8")
         u = checks.usage(log)
-        assert (u["input"], u["cached"], u["output"], u["agent_usd"]) == (3210, 3000, 40, 0.25), u
+        assert (u["input"], u["cached"], u["output"], u["agent_usd"]) == (6430, 6200, 44, 0.30), u
 
 
 def test_an_archived_source_must_keep_its_text():

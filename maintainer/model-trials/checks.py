@@ -258,7 +258,8 @@ def usage(log: Path) -> dict:
                 u["input"] += d.get("input_tokens", 0) + d.get("cache_creation_input_tokens", 0) + cached
                 u["cached"] += cached
                 u["output"] += d.get("output_tokens", 0)
-                u["agent_usd"] += e.get("total_cost_usd", 0.0)
+                # the cost covers the whole resumed session so far, unlike `usage`
+                u["agent_usd"] = max(u["agent_usd"], e.get("total_cost_usd", 0.0))
     for f in log.glob("*.tester.json"):
         d = load(f)
         t = d.get("usage", {})
