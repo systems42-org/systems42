@@ -64,7 +64,6 @@ In `sys42/custom/` the origin decides. Conventions, stereotypes and templates th
 - Good: nobody can develop the metamodel further and publish it under closed terms.
 - Bad: ShareAlike needs explaining, and a company's legal department may still hesitate.
 - Bad: whoever sells templates changed from ours has to share them under CC BY-SA 4.0.
-- Bad: Systems42 v0.8.0 was released under CC BY 4.0, and that grant cannot be withdrawn for its files.
 
 ### Confirmation
 
