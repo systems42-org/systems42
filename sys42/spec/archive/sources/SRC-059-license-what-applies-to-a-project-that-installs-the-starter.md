@@ -26,7 +26,9 @@ GitHub issue [systems42#226](https://github.com/systems42-org/systems42/issues/2
 ## Closing round
 
 1. **Licence file as an acceptance criterion.** FR-051 lists the licence of the method and its scripts among the kit contents. Its implementation claim comes under the drift check until it is verified again.
-2. **The separate downloads.** `sys42-install.zip` carries a copy of the licence file. `install.py` names the copyright, the MIT License and a link in a comment.
+2. **The separate downloads.** `sys42-install.zip` carries a copy of the licence file. `install.py` holds the full MIT text in a comment, because whoever passes the file on has to include it.
 3. **Status of DR-056.** It stays `draft` in this capture and is promoted to `accepted` in the implementation pull request.
 4. **Peter Hruschka.** DR-056 names Gernot Starke and Peter Gerstbach as decision-makers. "Consulted" and "informed" stay empty until Peter Hruschka has been told.
 5. **Website and documentation site.** A separate pull request in systems42.org-site corrects the licence page. The sites' own text and images stay under CC BY 4.0, because they are not part of the method.
+6. **Conditions for unchanged files.** The three sentences stay the summary. The licence files state the full conditions below them, which also ask for credit when an unchanged method file is passed on.
+7. **Bundled Obsidian themes.** The licence files name them as third-party. A GitHub issue settles whether the Starter Kit needs them. Peter Gerstbach prefers to remove them if it does not.

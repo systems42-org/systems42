@@ -30,7 +30,7 @@ The [[DT-002-starter-kit|Starter Kit]] copies method files into a project's repo
 ## Decision Drivers
 
 - A company must see at once that its specification stays its own and never has to be published. Doubt about ShareAlike can keep it from adopting Systems42 ([[GOAL-005-fast-adoption|GOAL-005]]).
-- The metamodel builds on req42 and arc42, which are CC BY-SA 4.0. Whoever develops it further shares the result under the same terms.
+- The metamodel builds on req42 and arc42, which are CC BY-SA 4.0. Whoever develops it further and passes the result on to others shares it under the same terms.
 - The licence has to be simple enough to state in three sentences.
 
 ## Considered Options
@@ -75,7 +75,7 @@ In `sys42/custom/` the origin decides. Conventions, stereotypes and templates th
 
 **Option 2.** Easiest for companies to accept. Against it: anyone may publish a changed metamodel under closed terms, three licences apply, and the files adapted from req42 and arc42 have to be listed one by one.
 
-**Option 3.** No conditions on what a project receives. Against it: it gives up ShareAlike for the very files that carry the method.
+**Option 3.** No ShareAlike on the files under MIT or CC0. Against it: it gives up ShareAlike for the very files that carry the method.
 
 ## More Information
 
