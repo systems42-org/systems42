@@ -2,7 +2,7 @@
 id: DR-056
 type: decision-record
 title: The method is under CC BY-SA 4.0, a project's own content is free of conditions
-status: draft
+status: accepted
 created: 2026-12-22
 updated: 2026-12-22
 sources: ["[[SRC-059-license-what-applies-to-a-project-that-installs-the-starter]]"]
