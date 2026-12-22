@@ -32,4 +32,12 @@ Open your project in your AI coding agent and ask it to run `sys42-bootstrap` to
 
 Report bugs and suggest improvements in [GitHub Issues](https://github.com/systems42-org/systems42/issues). See the [contribution guide](CONTRIBUTING.md) for how to propose changes and run local checks.
 
-[License](LICENSE) covers MIT for code, CC BY 4.0 for documentation and wiki content, and CC BY-SA 4.0 for material adapted from req42 and arc42. Third-party files retain their own licenses.
+## License
+
+Code is under the MIT License, the method and our own wiki under CC BY-SA 4.0.
+
+1. **Your content is yours**, also when it is written from our templates. We do not treat it as an adaptation.
+2. **Change the method inside your organisation as you like.** Nothing has to be published.
+3. **If you pass a changed method on to others**, name Systems42 and use the same license.
+
+[LICENSE](LICENSE) states the conditions in full. Third-party files retain their own licenses.
