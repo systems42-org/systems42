@@ -13,7 +13,7 @@ Unreleased changes sit at the top until the next Starter Kit release.
 ## [Unreleased]
 
 ### Changed
-- **The method is under CC BY-SA 4.0 again, and your content is yours.** What
+- **The method is under CC BY-SA 4.0, and your content is yours.** What
   you write with Systems42, also from its templates, carries no conditions, and
   neither do `sys42/spec/` and your own files in `sys42/custom/`. You may change
   the method inside your organisation without publishing anything. If you pass a
