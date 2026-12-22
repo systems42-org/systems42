@@ -159,7 +159,7 @@ every capture (the `sys42-capture` skill, step 7).
 ## Constraints
 
 - [CON-001](wiki/constraints/CON-001-human-decides-agent-proposes.md) — Human decides, agent proposes (organizational).
-- [CON-002](wiki/constraints/CON-002-open-source.md) — Systems42 is open source: MIT for code, CC BY-SA 4.0 for method content; consulting/training as business-model context (economic).
+- [CON-002](wiki/constraints/CON-002-open-source.md) — Systems42 is open source: MIT for code, CC BY-SA 4.0 for the method, no conditions on a project's own content; consulting/training as business-model context (economic).
 - [CON-003](wiki/constraints/CON-003-systems42-is-built-with-systems42.md) — Systems42 is built with Systems42; product is a by-product (organizational).
 - [CON-004](wiki/constraints/CON-004-architecture-documented-with-arc42.md) — Architecture is documented with the full arc42 template (technical).
 - [CON-005](wiki/constraints/CON-005-ubiquitous-language-is-english.md) — The ubiquitous language of this wiki is English; a per-project choice (organizational; formerly ADR-0005).
@@ -238,6 +238,7 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [DR-053](wiki/decisions/DR-053-ship-project-changing-metamodel-changes-as-frozen-migration.md) — Project-changing metamodel changes ship as frozen migration steps per metamodel version, run in order by `update`. Draft.
 - [DR-054](wiki/decisions/DR-054-the-inbox-holds-pending-sources-the-archive-holds-captured-o.md) — `inbox/` replaces `raw/`; captured originals and source records move to `archive/`; amends DR-006, DR-008, DR-049 and DR-024. Accepted.
 - [DR-055](wiki/decisions/DR-055-systems42-uses-semantic-versioning-the-metamodel-counts-revi.md) — Systems42 uses semantic versioning, and the metamodel version is a whole number that counts revisions (0.8, then 9). First stable release `v0.8.0`, 1.0 planned for early January 2027. Accepted.
+- [DR-056](wiki/decisions/DR-056-the-method-is-under-cc-by-sa-4-0-a-project-s-own-content-is.md) — The method and our own wikis are under CC BY-SA 4.0, code under MIT; a project's own content carries no conditions. Draft.
 
 ## Issues
 
@@ -299,3 +300,4 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [SRC-056](archive/sources/SRC-056-frozen-migration-steps-per-metamodel-version.md) — Frozen migration steps per metamodel version. Origin: `archive/captured/migrations-per-version.md`.
 - [SRC-057](archive/sources/SRC-057-cohesion-issue-with-two-directories-captured-and-sources.md) — Cohesion issue with two directories (captured and sources), GitHub issue #213 with comments. Origin: `archive/captured/cohesion-issue-with-two-directories-captured-and-sources.md`.
 - [SRC-058](archive/sources/SRC-058-the-starter-kit-version-follows-the-metamodel-version.md) — The Starter Kit version follows the metamodel version, a note from a discussion before the first stable release. Origin: `archive/captured/starter-kit-version-follows-the-metamodel.md`.
+- [SRC-059](archive/sources/SRC-059-license-what-applies-to-a-project-that-installs-the-starter.md) — License: what applies to a project that installs the Starter Kit, GitHub issue #226 with comments. Origin: `archive/captured/license-what-applies-to-a-project-that-installs-the-starter-kit.md`.
