@@ -343,4 +343,4 @@ The method is under CC BY-SA 4.0, its scripts under the MIT License.
 
 A method file you copy into `sys42/custom/` keeps its licence there. What you
 write in that folder yourself is yours. [`sys42/method/LICENSE`](../LICENSE)
-states the conditions in full.
+says what to do when you pass files on.

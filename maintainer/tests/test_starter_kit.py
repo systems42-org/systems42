@@ -105,6 +105,7 @@ class StarterKitTests(unittest.TestCase):
         self.assertEqual(entry["sha256"], hashlib.sha256(licence).hexdigest())
         text = licence.decode("utf-8").replace("\r\n", "\n")
         self.assertIn(mit, text)
+        self.assertIn("The project's own, without conditions: sys42/spec/ and sys42/custom/.", text)
         self.assertIn("https://creativecommons.org/licenses/by-sa/4.0/", text)
         with zipfile.ZipFile(self.release / "sys42-install.zip") as archive:
             self.assertEqual(archive.read("sys42-install/LICENSE"), licence)

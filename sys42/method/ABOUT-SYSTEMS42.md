@@ -18,4 +18,4 @@ scripts are under the MIT License.
 3. **If you pass a changed method on to others**, name Systems42 and use the
    same licence.
 
-[LICENSE](LICENSE) states the conditions in full.
+[LICENSE](LICENSE) says what to do when you pass files on.
