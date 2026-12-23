@@ -4,7 +4,7 @@ type: roadmap-entry
 title: Inbox and archive layout
 status: draft
 created: 2026-12-19
-updated: 2026-12-20
+updated: 2026-12-23
 sources: ["[[SRC-057-cohesion-issue-with-two-directories-captured-and-sources]]"]
 related: ["[[RDM-001-first-starter-kit-release]]", "[[DR-054-the-inbox-holds-pending-sources-the-archive-holds-captured-o]]", "[[RDM-002-starter-kit-update]]", "[[DR-053-ship-project-changing-metamodel-changes-as-frozen-migration]]"]
 tags: [roadmap-entry]
@@ -30,7 +30,7 @@ uses: []
 2. The method changes: metamodel, scripts, schema, skills, templates and docs. Systems42's own wiki moves with the step.
 3. The known projects move. A maintainer runs the step by hand in each.
 
-`update` does not exist yet. It follows with [[RDM-002-starter-kit-update|RDM-002]], together with [[FR-066-migrate-project-files-when-the-metamodel-changes|FR-066]] and [[FR-067-lint-sends-an-outdated-project-to-update|FR-067]], and then runs the same step ([[SRC-057-cohesion-issue-with-two-directories-captured-and-sources#Closing round|closing-round decision]]). The step is therefore a frozen step as [[DR-053-ship-project-changing-metamodel-changes-as-frozen-migration|DR-053]] defines it.
+In a project with an installed Starter Kit, `update` ([[RDM-002-starter-kit-update|RDM-002]]) runs the same step, as [[FR-066-migrate-project-files-when-the-metamodel-changes|FR-066]] describes ([[SRC-057-cohesion-issue-with-two-directories-captured-and-sources#Closing round|closing-round decision]]). The step is therefore a frozen step as [[DR-053-ship-project-changing-metamodel-changes-as-frozen-migration|DR-053]] defines it. [[FR-067-lint-sends-an-outdated-project-to-update|FR-067]] follows later.
 
 **Done when.**
 
