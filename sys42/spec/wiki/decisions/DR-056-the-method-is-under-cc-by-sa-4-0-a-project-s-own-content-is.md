@@ -52,7 +52,7 @@ Chosen option: **1**, because it keeps further development of the metamodel open
 
 Three sentences explain it to users:
 
-1. Your content is yours, also when it is written from our templates. We do not treat it as an adaptation.
+1. Your content is yours, also when it is written from our templates. You never have to publish it. We do not treat it as an adaptation.
 2. Change the method inside your organisation as you like. Nothing has to be published.
 3. If you pass a changed method on to others, name Systems42 and use the same licence.
 
