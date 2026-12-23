@@ -1,33 +1,57 @@
 Copyright (c) 2026 systems42 contributors
 
 This repository holds the Systems42 method and its own specification wiki.
-It is licensed in parts.
+
+1. Your content is yours, also when it is written from our templates. You
+   never have to publish it. We do not treat it as an adaptation, and our
+   licences put no conditions on it.
+2. Change the method inside your organisation as you like. Nothing has to be
+   published.
+3. If you pass a changed method on to others, name Systems42 and use the same
+   licence.
+
+What is under which licence
 
 Code, under the MIT License (LICENSE-MIT):
-- sys42/method/scripts/
-- sys42/method/docs/sections/generate.py
+- the Python and shell scripts in sys42/method/ and .agents/skills/, with their
+  copies in .claude/skills/
 - sys42/dashboard.sh
 - maintainer/ and the Makefile
 
-Everything else, under the Creative Commons Attribution 4.0 International
-License (LICENSE-CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/). That covers the method
-(AGENTS.md, CLAUDE.md, sys42/method/ apart from the scripts, .agents/,
-sys42/custom/), this repository's own wiki (sys42/spec/) and the brand files
-(sys42/method/brand/).
+Everything else, under the Creative Commons Attribution-ShareAlike 4.0
+International License (CC BY-SA 4.0,
+https://creativecommons.org/licenses/by-sa/4.0/,
+LICENSE-CC-BY-SA-4.0): the method (AGENTS.md, CLAUDE.md, sys42/method/, the
+skills and the READMEs in sys42/custom/) and this repository's own wiki
+(sys42/spec/).
 
-Exception: material adapted from req42 and arc42 stays under their licence, the
-Creative Commons Attribution-ShareAlike 4.0 International License
-(LICENSE-CC-BY-SA-4.0, https://creativecommons.org/licenses/by-sa/4.0/). That is:
-- sys42/method/anchors/req42.md and sys42/method/anchors/arc42.md
-- sys42/method/metamodel/frameworks/
+A project that uses Systems42 owns its sys42/spec/ and sys42/custom/. Our
+licences put no conditions on them. Every project gets sys42/method/LICENSE with
+these rules.
+
+What to do when you pass files on
+
+This is a summary. The licence texts decide.
+
+Whoever passes method files on to others, changed or not:
+- names Systems42 (https://systems42.org) and keeps the notices in the files:
+  copyright, credits such as those to req42 and arc42, and notes on earlier
+  changes,
+- names the licence, CC BY-SA 4.0, and links to it.
+Whoever passes changed method files on also:
+- says that they were changed,
+- puts them under CC BY-SA 4.0, a later version of it, or a licence that
+  Creative Commons lists as compatible.
+Whoever passes the code on includes the MIT text in LICENSE-MIT.
+
+In sys42/custom/ the origin decides, not the folder. Conventions, stereotypes
+and templates that a project writes itself are its own. A copy of a method file
+stays under CC BY-SA 4.0 wherever it sits, and so do the READMEs that Systems42
+ships there.
 
 Third-party files keep their own licences:
 - sys42/.obsidian/plugins/terminal/ is the Obsidian Terminal plugin by polyipseity
   (https://github.com/polyipseity/obsidian-terminal), under the licence its
   repository states.
-
-A wiki created from Systems42 carries ABOUT-SYSTEMS42.md, which names the
-method's licence. The wiki's own requirements belong to that project.
-
-Your content is yours. What you create with Systems42, including templates you
-fill in, belongs to you. These licences put no conditions on it.
+- sys42/.obsidian/themes/ holds Obsidian themes by the authors their
+  manifest.json files name, under the licences these authors state.

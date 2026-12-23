@@ -2,7 +2,7 @@
 id: DR-056
 type: decision-record
 title: The method is under CC BY-SA 4.0, a project's own content is free of conditions
-status: draft
+status: accepted
 created: 2026-12-22
 updated: 2026-12-22
 sources: ["[[SRC-059-license-what-applies-to-a-project-that-installs-the-starter]]"]
@@ -52,7 +52,7 @@ Chosen option: **1**, because it keeps further development of the metamodel open
 
 Three sentences explain it to users:
 
-1. Your content is yours, also when it is written from our templates. We do not treat it as an adaptation.
+1. Your content is yours, also when it is written from our templates. You never have to publish it. We do not treat it as an adaptation.
 2. Change the method inside your organisation as you like. Nothing has to be published.
 3. If you pass a changed method on to others, name Systems42 and use the same licence.
 

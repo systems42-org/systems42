@@ -56,10 +56,11 @@ check $? "new starts the project's README from the starter template"
 grep -q '^## \[Unreleased\]$' "$TARGET/CHANGELOG.md" && grep -q 'Foo Shop' "$TARGET/CHANGELOG.md" \
   && [ "$(grep -c '^## ' "$TARGET/CHANGELOG.md")" -eq 1 ]
 check $? "new writes a fresh CHANGELOG.md, not the source's history (meta#141)"
-# the method's attribution, as arc42's "About arc42"; the licence files stay in the source
+# the method's attribution, as arc42's "About arc42"; the source's own licence files stay there
 cmp -s "$SRC_ROOT/sys42/method/ABOUT-SYSTEMS42.md" "$TARGET/sys42/method/ABOUT-SYSTEMS42.md"; check $? "new writes sys42/method/ABOUT-SYSTEMS42.md"
-[ ! -e "$TARGET/LICENSE" ] && [ ! -e "$TARGET/LICENSE-MIT" ] && [ ! -e "$TARGET/LICENSE-CC-BY-4.0" ] && [ ! -e "$TARGET/LICENSE-CC-BY-SA-4.0" ]
-check $? "new ships no LICENSE files"
+cmp -s "$SRC_ROOT/sys42/method/LICENSE" "$TARGET/sys42/method/LICENSE"; check $? "new writes sys42/method/LICENSE (DR-056)"
+[ ! -e "$TARGET/LICENSE" ] && [ ! -e "$TARGET/LICENSE-MIT" ] && [ ! -e "$TARGET/LICENSE-CC-BY-SA-4.0" ]
+check $? "new writes no licence file at the project's root"
 # Skills live once in .agents/skills; Claude Code reaches each through a link (DR-037).
 for s in "$SRC_ROOT"/.agents/skills/*/; do
   s="$(basename "$s")"

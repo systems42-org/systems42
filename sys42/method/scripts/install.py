@@ -1,4 +1,25 @@
 #!/usr/bin/env python3
+# MIT License
+#
+# Copyright (c) 2026 systems42 contributors
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
 """Build a Starter Kit ZIP, install it into a Git repository, update an installed kit,
 or migrate a project without an installed kit to the current layout (Python 3.12+)."""
 from __future__ import annotations
@@ -27,6 +48,7 @@ CHECKSUMS = "SHA256SUMS"
 MANIFEST = "sys42/method/install-manifest.json"
 LAUNCHER = "sys42/dashboard.sh"
 PIN = "sys42/method/dashboard-release.json"
+LICENSE = "sys42/method/LICENSE"
 AGENTS = "AGENTS.md"
 BEGIN = b"<!-- sys42:begin (managed by Systems42; do not edit inside) -->"
 END = b"<!-- sys42:end -->"
@@ -861,8 +883,8 @@ def assemble(root, output, tag):
     # installed locally when the user requests a different kit release.
     skill = root / ".agents/skills/sys42-install"
     (output / SKILL_ZIP_NAME).write_bytes(make_zip({
-        f"sys42-install/{name}": ((skill / name).read_bytes(), 0o644)
-        for name in ("SKILL.md", "install_release.py")
+        f"sys42-install/{path.name}": (path.read_bytes(), 0o644)
+        for path in (skill / "SKILL.md", skill / "install_release.py", root / LICENSE)
     }))
     (output / CHECKSUMS).write_text("".join(
         f"{sha((output / name).read_bytes())}  {name}\n"

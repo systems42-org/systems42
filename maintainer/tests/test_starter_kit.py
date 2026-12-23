@@ -95,6 +95,28 @@ class StarterKitTests(unittest.TestCase):
             if name in executable:
                 self.assertEqual(entry["mode"], 0o755, name)
 
+    def test_every_download_carries_the_licence(self):
+        mit = (ROOT / "LICENSE-MIT").read_text(encoding="utf-8").strip()
+        name = "sys42/method/LICENSE"
+        with zipfile.ZipFile(self.release / "systems42-starter-kit.zip") as archive:
+            licence = archive.read(name)
+            entry = json.loads(archive.read("sys42/method/install-manifest.json"))["files"][name]
+        self.assertEqual(entry["owner"], "systems42")
+        self.assertEqual(entry["sha256"], hashlib.sha256(licence).hexdigest())
+        text = licence.decode("utf-8").replace("\r\n", "\n")
+        self.assertIn(mit, text)
+        self.assertIn("The project's own, without conditions: sys42/spec/ and sys42/custom/.", text)
+        self.assertIn("https://creativecommons.org/licenses/by-sa/4.0/", text)
+        with zipfile.ZipFile(self.release / "sys42-install.zip") as archive:
+            self.assertEqual(archive.read("sys42-install/LICENSE"), licence)
+        script = (self.release / "install.py").read_text(encoding="utf-8")
+        comment = "\n".join(line.removeprefix("#").removeprefix(" ") for line in script.splitlines()
+                            if line.startswith("#"))
+        self.assertIn(mit, comment)
+        target = self.repo()
+        self.install_zip(target)
+        self.assertEqual((target / name).read_bytes(), licence)
+
     def test_install_preserves_existing_repository(self):
         target = self.repo()
         files = {
@@ -388,6 +410,13 @@ class UpdateTests(UpdateBase):
         before = self.snapshot(target)
         self.assertIn("nothing to update", self.update(target, commit=False).stdout)  # also uncommitted
         self.assertEqual(self.snapshot(target), before)
+
+    def test_update_adds_the_licence_to_a_kit_without_one(self):
+        name = "sys42/method/LICENSE"
+        target = self.project(self.kit("v1", lambda files: files.pop(name)))
+        self.assertFalse((target / name).exists())
+        self.update(target)
+        self.assertEqual((target / name).read_bytes(), self.payload[name][0])
 
     def test_conflicts_are_all_listed_and_nothing_is_written(self):
         target = self.project()

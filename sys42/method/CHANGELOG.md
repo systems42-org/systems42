@@ -13,6 +13,14 @@ Unreleased changes sit at the top until the next Starter Kit release.
 ## [Unreleased]
 
 ### Changed
+- **The method is under CC BY-SA 4.0, and your content is yours.** What
+  you write with Systems42, also from its templates, carries no conditions, and
+  neither do `sys42/spec/` and your own files in `sys42/custom/`. You may change
+  the method inside your organisation without publishing anything. If you pass a
+  changed method on to others, name Systems42 and use the same licence. Scripts
+  stay MIT (DR-056).
+- **The Starter Kit carries its licence** in `sys42/method/LICENSE`. The setup
+  skill's ZIP holds a copy, and `install.py` holds the MIT text.
 - **Bootstrap asks and waits.** It addresses the user rather than a workshop
   group, reads no source from the inbox, marks its own additions and asks for
   the requirements notation.

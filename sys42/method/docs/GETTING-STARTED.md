@@ -329,3 +329,18 @@ Start a new agent session in the installed repository and run Bootstrap
 (`sys42-bootstrap`) there. The installer preserves existing
 agent instructions. If your repository already has a `CLAUDE.md`, ensure it
 directs Claude Code to the Systems42 instructions in `AGENTS.md`.
+
+## What the licence means for your project
+
+The method is under CC BY-SA 4.0, its scripts under the MIT License.
+
+1. **Your content is yours**, also when it is written from our templates. You
+   never have to publish it. We do not treat it as an adaptation.
+2. **Change the method inside your organisation as you like.** Nothing has to
+   be published.
+3. **If you pass a changed method on to others**, name Systems42 and use the
+   same licence.
+
+A method file you copy into `sys42/custom/` keeps its licence there. What you
+write in that folder yourself is yours. [`sys42/method/LICENSE`](../LICENSE)
+says what to do when you pass files on.

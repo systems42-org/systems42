@@ -30,5 +30,5 @@ GitHub issue [systems42#226](https://github.com/systems42-org/systems42/issues/2
 3. **Status of DR-056.** It stays `draft` in this capture and is promoted to `accepted` in the implementation pull request.
 4. **Peter Hruschka.** DR-056 names Gernot Starke and Peter Gerstbach as decision-makers. "Consulted" and "informed" stay empty until Peter Hruschka has been told.
 5. **Website and documentation site.** A separate pull request in systems42.org-site corrects the licence page. The sites' own text and images stay under CC BY 4.0, because they are not part of the method.
-6. **Conditions for unchanged files.** The three sentences stay the summary. The licence files state the full conditions below them, which also ask for credit when an unchanged method file is passed on.
+6. **Conditions for unchanged files.** The three sentences stay the summary. The licence files say below them what to do when passing files on, which also covers credit for unchanged method files.
 7. **Bundled Obsidian themes.** The licence files name them as third-party. A GitHub issue settles whether the Starter Kit needs them. Peter Gerstbach prefers to remove them if it does not.
