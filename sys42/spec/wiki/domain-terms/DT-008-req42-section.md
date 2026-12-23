@@ -4,7 +4,7 @@ type: domain-term
 title: req42 section
 status: draft
 created: 2026-10-13
-updated: 2026-10-13
+updated: 2026-12-23
 sources:
 - '[[SRC-008-backlog-structuring-requirements]]'
 related:
@@ -23,9 +23,9 @@ stereotype: null
 
 # req42 section
 
-**Definition.** One of the 12 numbered chapters of the req42 framework (01 Business Goals … 12 Risks & Assumptions), each answering one question about the product and implemented in this wiki by one or more content types.
+**Definition.** One of the 12 numbered chapters of the req42 framework (01 Vision & Goals … 12 Risks & Assumptions), each answering one question about the product and implemented in this wiki by one or more content types.
 
-**In context.** Used wherever the wiki refers to req42's structure, e.g. "req42 section 04 Product Backlog" — see the [[req42]] anchor.
+**In context.** Used wherever the wiki refers to req42's structure, e.g. "req42 section 04 Functional Requirements" — see [[framework.req42]] and [[framework.commons]].
 
 **Distinguish from.** [[DT-006-building-block|Building block]] — an arc42 structural unit of the system. req42 sections must not be called "building blocks", because requirements now link to arc42 building blocks and the phrase would carry two meanings (human decision, 2026-10-13).
 

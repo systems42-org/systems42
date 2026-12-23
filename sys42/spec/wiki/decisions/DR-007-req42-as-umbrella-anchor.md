@@ -4,7 +4,7 @@ type: decision-record
 title: "req42 as umbrella anchor and methodological reference"
 status: accepted
 created: 2026-05-24
-updated: 2026-10-17
+updated: 2026-12-23
 sources: []
 related: []
 tags: [decision-record]
@@ -21,6 +21,8 @@ superseded-by: []
 # req42 as umbrella anchor and methodological reference
 
 > follows [[MADR]] · migrated from `_system/adr/0007-req42-as-umbrella-anchor.md` (ADR-0007) on 2026-10-17
+
+**Status note (as an ADR):** amended 2026-12-23 (the framework pages of the metamodel hold the mapping from section to content type, not the anchor; where Systems42 differs from req42, Systems42 applies)
 
 ## Context and Problem Statement
 The content types of this wiki (glossary, stakeholders, use cases, user
