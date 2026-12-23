@@ -49,6 +49,9 @@ Unreleased changes sit at the top until the next Starter Kit release.
 - **After installing, start a new agent session.** The installer, the
   `sys42-install` and `sys42-new-project` skills and Getting Started say so,
   so that the agent finds the new skills.
+- **New projects start on dashboard 0.31.0.** Its Roadmap page shows a card per
+  entry with how many of its requirements are implemented and what is left. In
+  an existing project, run `./sys42/dashboard.sh update` and commit.
 
 ### Removed
 - **The six bundled Obsidian themes are gone.** The Starter Kit ships none
