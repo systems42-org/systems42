@@ -21,10 +21,10 @@ Unreleased changes sit at the top until the next Starter Kit release.
   stay MIT (DR-056).
 - **The Starter Kit carries its licence** in `sys42/method/LICENSE`. The setup
   skill's ZIP holds a copy, and `install.py` holds the MIT text.
-- **The req42 anchor no longer repeats the section table.** The framework pages
-  in `sys42/method/metamodel/frameworks/` alone hold the sections, their titles
-  and content types. Where they differ from the original req42, Systems42
-  applies.
+- **The req42 and arc42 anchors no longer repeat the metamodel.** The framework
+  pages in `sys42/method/metamodel/frameworks/` alone hold the sections, their
+  titles and content types; the type pages say how to write each page. Where
+  they differ from the original req42 or arc42, Systems42 applies.
 - **Bootstrap asks and waits.** It addresses the user rather than a workshop
   group, reads no source from the inbox, marks its own additions and asks for
   the requirements notation.
