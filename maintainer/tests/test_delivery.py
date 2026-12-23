@@ -6,6 +6,7 @@ Run from the repository root:
     python3 maintainer/tests/test_delivery.py
 """
 import os
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -13,6 +14,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "sys42" / "method" / "scripts" / "delivery.py"
+MIGRATION = SCRIPT.parent.parent / "migrations" / "0.8-to-9.py"
 ENV = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@localhost",
        "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@localhost"}
 
@@ -242,6 +244,107 @@ def test_retired_release_field_is_no_drift_but_requirement_edits_are():
     _vault(run)
 
 
+def test_a_moved_folder_in_a_link_is_no_drift():
+    """FR-032: inside sys42/spec/ a link counts by file name, anchor and text."""
+    record = "[round 1](../../raw/sources/SRC-063-language.md#closing-round)"
+    moved = record.replace("raw/", "archive/")
+    code = "[code](../../../../src/billing/config.py)"
+    url = "[site](https://example.org/raw/a.md)"
+    same = [
+        (record, moved),
+        ("[original](../../raw/captured/notes.md)", "[original](../../archive/captured/notes.md)"),
+        ("[note](../../raw/notes.md)", "[note](../../inbox/notes.md)"),
+        ("[[raw/sources/SRC-063-language#Closing round|r]]", "[[SRC-063-language#Closing round|r]]"),
+        ("[[spec/raw/notes.md]]", "[[spec/inbox/notes.md]]"),
+        ("[[../../raw/sources/SRC-063-language]]", "[[SRC-063-language]]"),
+        ("[scan](<../../raw/captured/a scan.md>)", "[scan](<../../archive/captured/a scan.md>)"),
+        ("[pdf](<../../archive/captured/Old scans/a.pdf>)", "[pdf](<../../archive/captured/New scans/a.pdf>)"),
+    ]
+    drift = [
+        (record, moved.replace("SRC-063", "SRC-064")),
+        (record, moved.replace("#closing-round", "#summary")),
+        (record, moved.replace("round 1", "round 2")),
+        (record, record.replace("../../raw/sources", "../../../../docs")),
+        (code, code.replace("billing", "shipping")),
+        (url, url.replace("raw/", "archive/")),
+        ("[site](<https://example.org/raw/b.md>)", "[site](<https://example.org/archive/b.md>)"),
+        ("[[../../../docs/a.md]]", "[[../../../examples/a.md]]"),
+        ("[[raw/sources/SRC-063-language]]", "[[SRC-064-language]]"),
+        ("[[raw/sources/SRC-063-language#A]]", "[[SRC-063-language#B]]"),
+        ("[[method/anchors/PAM]]", "[[custom/anchors/PAM]]"),
+    ]
+
+    def run(v):
+        page = v.wiki / "FR-001-ship-orders.md"
+        links = list(dict.fromkeys(old for old, _ in same + drift))
+        base = PAGE + "".join(f"\n{link}\n" for link in links)
+        page.write_text(base, encoding="utf-8")
+        v.commit("deliver")
+        for old, new in same:
+            page.write_text(base.replace(old, new), encoding="utf-8")
+            assert v.check("--dry-run").startswith("OK FR-001"), (old, new)
+        for old, new in drift:
+            page.write_text(base.replace(old, new), encoding="utf-8")
+            out = v.check("--dry-run")
+            assert out.startswith("DRIFT FR-001") and f"+{new}" in out, (old, new, out)
+    _vault(run)
+
+
+def test_the_metamodel_9_migration_is_no_drift():
+    """The links as the released step 0.8-to-9 really rewrites them."""
+    def run(v):
+        page = v.wiki / "FR-001-ship-orders.md"
+        old = PAGE + """
+[round 1](../../raw/sources/SRC-063-language.md#closing-round), [original](../../raw/captured/notes.md),
+[note](../../raw/notes.md), [[raw/sources/SRC-063-language#Closing round|r]], [[spec/raw/notes.md]]
+"""
+        page.write_text(old, encoding="utf-8")
+        v.commit("deliver")
+        new = runpy.run_path(str(MIGRATION))["rewrite_text"](old)
+        assert "raw/" not in new, new
+        page.write_text(new, encoding="utf-8")
+        out = v.check("--dry-run")
+        assert out.startswith("OK FR-001"), out
+    _vault(run)
+
+
+def test_links_of_a_moved_page_are_no_drift():
+    """The page moves one level down, so each relative link is written anew."""
+    def run(v):
+        old_page = v.root / "sys42/spec/FR-001-ship-orders.md"
+        old_page.write_text(PAGE + "\n[term](wiki/domain-terms/DT-001-order.md)"
+                            " and [code](../../src/ship.py)\n", encoding="utf-8")
+        v.commit("deliver")
+        page = v.wiki / old_page.name
+        old_page.rename(page)
+        moved = PAGE + "\n[term](../domain-terms/DT-001-order.md) and [code](../../../../src/ship.py)\n"
+        page.write_text(moved, encoding="utf-8")
+        v.commit("move the page")
+        out = v.check("--dry-run")
+        assert out.startswith("OK FR-001"), out
+        page.write_text(moved.replace("src/ship.py", "src/bill.py"), encoding="utf-8")
+        assert v.check("--dry-run").startswith("DRIFT FR-001")
+    _vault(run)
+
+
+def test_outdated_without_drift_is_reported_and_not_restored():
+    def run(v):
+        page = v.wiki / "FR-001-ship-orders.md"
+        page.write_text(PAGE, encoding="utf-8")
+        v.commit("deliver")
+        outdated = PAGE.replace("delivery: implemented", "delivery: outdated")
+        page.write_text(outdated, encoding="utf-8")
+        v.commit("marked outdated")
+        r = subprocess.run([sys.executable, str(SCRIPT), "--root", str(v.root)],
+                           capture_output=True, text=True)
+        assert r.stdout.startswith("REVIEW FR-001") and r.returncode == 1, r
+        assert page.read_text(encoding="utf-8") == outdated
+        page.write_text(PAGE.replace("10:00:00", "12:00:00"), encoding="utf-8")
+        v.commit("a human confirms")
+        assert v.check().startswith("OK FR-001")
+    _vault(run)
+
+
 if __name__ == "__main__":
     test_page_added_with_delivery_is_its_own_baseline()
     test_body_lines_that_look_like_delivery_fields_are_content()
@@ -254,4 +357,8 @@ if __name__ == "__main__":
     test_targeted_check_ignores_unrelated_use_cases()
     test_the_stereotype_migration_is_no_drift()
     test_retired_release_field_is_no_drift_but_requirement_edits_are()
+    test_a_moved_folder_in_a_link_is_no_drift()
+    test_the_metamodel_9_migration_is_no_drift()
+    test_links_of_a_moved_page_are_no_drift()
+    test_outdated_without_drift_is_reported_and_not_restored()
     print("ALL PASSED")

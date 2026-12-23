@@ -61,6 +61,14 @@ Unreleased changes sit at the top until the next Starter Kit release.
   to the default theme. Delete the folder if you do not use it.
 
 ### Fixed
+- **A moved folder in a link is no longer drift** (FR-032). `delivery.py`
+  compares a link to a file in `sys42/spec/` by file name and anchor, so the
+  migration to metamodel 9 marks no requirement `outdated` for its rewritten
+  links. If the migration lists a page under "To decide" because its links
+  changed and `delivery.py` reports `OK`, nothing is left to confirm.
+- **An `outdated` requirement without drift is reported** as `REVIEW`, with
+  exit code 1, instead of `OK`. A human can confirm the earlier delivery
+  value. The check never restores it.
 - **A migration no longer stops on `.DS_Store` or `Thumbs.db`** under
   `sys42/spec/`. `update` and `migrate` delete these files first when Git
   ignores them. Finder and Explorer create them again; a folder's view

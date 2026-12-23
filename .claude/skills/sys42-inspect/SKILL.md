@@ -77,10 +77,12 @@ and skip the checks below.
 - **Requirement delivery drift** — run `python3 sys42/method/scripts/delivery.py`.
   For pages with `delivery: implemented` or `partial`, compare the current FR
   with its latest committed active-delivery baseline while ignoring `delivery`
-  and `delivery-checked`.
+  and `delivery-checked`, and a moved folder in a link to a file in `sys42/spec/`.
   Content changes set `delivery: outdated` and print a diff. Even a likely typo
   requires human review; only the human may confirm no functional change before
   the prior delivery value and a new check timestamp are restored.
+  A `REVIEW` line for a page that is `outdated` without drift is a question to
+  the human: does the earlier delivery value hold again? Never restore it yourself.
   When a story that refines a use case is `outdated`, the check also lists the
   use case for a human recheck; it never changes the use case itself.
 - **Stereotype conformance** — run `python3 sys42/method/scripts/metamodel-lint.py`
