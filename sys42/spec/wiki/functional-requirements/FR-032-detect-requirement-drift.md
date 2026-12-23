@@ -15,6 +15,8 @@ priority: Should
 lane: backbone
 order:
 goal: ["[[GOAL-004-spec-and-code-in-sync]]"]
+delivery: implemented
+delivery-checked: 2026-12-23T19:10:32+01:00
 ---
 
 # Detect requirement drift
