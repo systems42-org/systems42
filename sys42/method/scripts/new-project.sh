@@ -74,7 +74,7 @@ SPEC=sys42/spec
 PRODUCT_DIRS_MIRROR=(sys42/method)
 # Directories the product ships but a project may add to: merged, nothing removed.
 # sys42/.obsidian carries the vault settings the guide relies on (excluded
-# files, themes); workspace.json is gitignored and never travels. Skills live
+# files); workspace.json is gitignored and never travels. Skills live
 # in .agents/skills; .claude/skills holds generated copies for Claude Code.
 PRODUCT_DIRS_MERGE=(.agents/skills .claude/skills sys42/.obsidian)
 # Skills the product shipped under names it no longer uses: sync removes them

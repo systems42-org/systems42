@@ -53,5 +53,3 @@ Third-party files keep their own licences:
 - sys42/.obsidian/plugins/terminal/ is the Obsidian Terminal plugin by polyipseity
   (https://github.com/polyipseity/obsidian-terminal), under the licence its
   repository states.
-- sys42/.obsidian/themes/ holds Obsidian themes by the authors their
-  manifest.json files name, under the licences these authors state.

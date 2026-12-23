@@ -92,6 +92,8 @@ check $? "no shipped Markdown links a decision record"
 # project content NOT shipped
 [ ! -e "$TARGET/maintainer" ]; check $? "maintainer tooling and notes are not shipped"
 [ ! -e "$TARGET/sys42/.obsidian/workspace.json" ]; check $? "Obsidian workspace state not shipped"
+[ ! -e "$TARGET/sys42/.obsidian/themes" ] && ! grep -q cssTheme "$TARGET/sys42/.obsidian/appearance.json"
+check $? "ships no Obsidian theme and selects none (systems42#255)"
 [ ! -e "$TARGET/sys42/method/apps" ]; check $? "no dashboard code shipped (the launcher pulls a release)"
 grep -q '^dashboard_version: "[0-9]' "$TARGET/sys42/sys42.yaml"; check $? "wiki.yaml names the dashboard release"
 grep -qF '`./sys42/dashboard.sh update` names the newest' "$TARGET/sys42/sys42.yaml"; check $? "wiki.yaml keeps its comment as written (no command run)"

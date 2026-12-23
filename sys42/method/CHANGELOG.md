@@ -42,6 +42,13 @@ Unreleased changes sit at the top until the next Starter Kit release.
   `sys42-install` and `sys42-new-project` skills and Getting Started say so,
   so that the agent finds the new skills.
 
+### Removed
+- **The six bundled Obsidian themes are gone.** The Starter Kit ships none
+  and a new vault uses Obsidian's default theme. Existing projects keep their
+  copies in `sys42/.obsidian/themes/`, because `update` leaves
+  `sys42/.obsidian/` alone. `make sync` keeps them too, but sets the vault back
+  to the default theme. Delete the folder if you do not use it.
+
 ### Fixed
 - **A migration no longer stops on `.DS_Store` or `Thumbs.db`** under
   `sys42/spec/`. `update` and `migrate` delete these files first when Git
