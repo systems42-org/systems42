@@ -4,8 +4,8 @@ type: functional-requirement
 title: Link a requirement to a building block
 status: draft
 created: 2026-10-13
-updated: 2026-12-04
-sources: ["[[SRC-007-team-meeting-2026-10-12]]", "[[SRC-008-backlog-structuring-requirements]]", "[[SRC-012-functional-requirement-level-and-notation]]", "[[SRC-013-implement-loop-definition]]", "[[SRC-014-dashboard-building-block]]", "[[SRC-015-dashboard-scope-and-traceability-review]]"]
+updated: 2026-12-23
+sources: ["[[SRC-007-team-meeting-2026-10-12]]", "[[SRC-008-backlog-structuring-requirements]]", "[[SRC-012-functional-requirement-level-and-notation]]", "[[SRC-013-implement-loop-definition]]", "[[SRC-014-dashboard-building-block]]", "[[SRC-015-dashboard-scope-and-traceability-review]]", "[[SRC-061-use-case-diagram-as-a-projection]]"]
 related: ["[[STK-002-requirements-engineers]]", "[[STK-004-software-system-architects]]", "[[FR-007-record-the-level-1-building-block-view]]", "[[DT-006-building-block]]", "[[DT-010-scope-building-block]]", "[[CON-004-architecture-documented-with-arc42]]", "[[FR-029-implement-requirements]]"]
 tags: [functional-requirement]
 stereotype: agile
@@ -40,7 +40,7 @@ requirement applies from the rationale a building block answers**.
   activity), when I link it, then the link works the same way at every level.
 - Given a requirement linked to several building blocks, then all of them are
   shown.
-- Given a use case, then its `scope-building-block:` names **exactly one**
+- Given a use case, then its `use-case-scope:` names **exactly one**
   [[DT-010-scope-building-block|system under discussion]]: a building block
   at any level, or the context for a whole-system use case. These are alternative
   targets for one scope; further building blocks that take part in or realize

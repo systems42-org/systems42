@@ -40,6 +40,8 @@ every capture (the `sys42-capture` skill, step 7).
 - [DT-037](wiki/domain-terms/DT-037-home-repository.md) — Home repository: the one repository that holds a system's living spec, may hold code too; distinct from code repositories. `agreed: false`.
 - [DT-038](wiki/domain-terms/DT-038-inbox.md) — Inbox: the folder in which a human puts a source that awaits Capture; alias `raw`. `agreed: false`.
 - [DT-039](wiki/domain-terms/DT-039-archive.md) — Archive: the folder that keeps the originals of captured sources and their source records. `agreed: false`.
+- [DT-040](wiki/domain-terms/DT-040-primary-actor.md) — Primary actor: the one stakeholder, external interface or building block whose goal a use case is. `agreed: false`.
+- [DT-041](wiki/domain-terms/DT-041-supporting-actor.md) — Supporting actor: an actor outside the scope that provides a service to it in a use case; alias secondary actor. `agreed: false`.
 
 ## Goals
 
@@ -141,6 +143,8 @@ every capture (the `sys42-capture` skill, step 7).
 - [FR-064](wiki/functional-requirements/FR-064-update-an-installed-starter-kit.md) — Update an installed Starter Kit to another release, preserving project work and dashboard overrides (story, Must; parent FR-040).
 - [FR-066](wiki/functional-requirements/FR-066-migrate-project-files-when-the-metamodel-changes.md) — `update` runs the migration steps between the installed and the target metamodel version before it updates the Systems42 files (story, Must; parent FR-040).
 - [FR-067](wiki/functional-requirements/FR-067-lint-sends-an-outdated-project-to-update.md) — Lint sends an outdated project to `update` instead of explaining each renamed field, folder or setting (story, Should; parent FR-040).
+- [FR-068](wiki/functional-requirements/FR-068-name-the-actors-and-the-scope-of-a-use-case-in-fields.md) — Name the actors and the scope of a use case in fields: `supporting-actors:`, wider `primary-actor:`, and `use-case-scope:` in place of `scope-building-block:` (story, Should; parent FR-023).
+- [FR-069](wiki/functional-requirements/FR-069-see-who-uses-a-system-and-for-what-in-a-use-case-diagram.md) — See who uses a system, and for what, in a use case diagram computed per scope (story, Should; parent FR-023).
 - [FR-065](wiki/functional-requirements/FR-065-start-the-dashboard-tested-with-the-starter-kit.md) — Start the configured dashboard and update it independently to the newest compatible release (story, Must; parent FR-010).
 
 ## Quality requirements
@@ -302,3 +306,4 @@ Former ADRs keep their number (ADR-NNNN → DR-NNN, see DR-034); gaps are record
 - [SRC-058](archive/sources/SRC-058-the-starter-kit-version-follows-the-metamodel-version.md) — The Starter Kit version follows the metamodel version, a note from a discussion before the first stable release. Origin: `archive/captured/starter-kit-version-follows-the-metamodel.md`.
 - [SRC-059](archive/sources/SRC-059-license-what-applies-to-a-project-that-installs-the-starter.md) — License: what applies to a project that installs the Starter Kit, GitHub issue #226 with comments. Origin: `archive/captured/license-what-applies-to-a-project-that-installs-the-starter-kit.md`.
 - [SRC-060](archive/sources/SRC-060-delivery-py-marks-a-requirement-outdated-when-only-a-link-s.md) — delivery.py marks a requirement outdated when only a link's folder changed, GitHub issue #241. Origin: `archive/captured/delivery-check-ignores-a-moved-folder.md`.
+- [SRC-061](archive/sources/SRC-061-use-case-diagram-as-a-projection.md) — Use case diagram as a projection, GitHub issue systems42-dashboard#228 with a proposal. Origin: `archive/captured/use-case-diagram-projection.md`.
