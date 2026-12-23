@@ -43,6 +43,9 @@ raises when they drift, so this script diffs them:
   * every link in a relation field, on every page: its target is a page of
     a type the relation's edges allow for the type of the linking page
     (meta#154); `--no-targets` skips this check;
+  * every wikilink on a wiki page or in index.md names a file in the vault,
+    and neither a wikilink nor a path there names a file in the inbox
+    (systems42#214);
   * no link to a metamodel file under its name from before DR-044, and no
     template variable (`{{id}}`), placeholder (`{…}`) or placeholder link
     (`[[FR-...]]`) left on a wiki page.
@@ -56,6 +59,7 @@ import argparse
 import math
 import re
 import sys
+import unicodedata
 from datetime import date, datetime
 from pathlib import Path
 
@@ -554,7 +558,7 @@ def linked_pages(value: object) -> list[str]:
 def lint_link_targets(types: dict, relations: dict, model: "mmodel.Metamodel", universal: list[dict]) -> None:
     """A relation's edges are a rule for every page (meta#154): a link in a
     relation field points at a page of a type the edges allow for the type of
-    the linking page. A link to no page is Inspect's finding (broken links),
+    the linking page. A link to no page is a finding of lint_citations,
     and a value that is no wikilink (`raised-by: agent`) is none."""
     paths = sorted((SPEC / "wiki").rglob("*.md")) if (SPEC / "wiki").is_dir() else []
     paths += sorted(SOURCES.glob("*.md")) if SOURCES.is_dir() else []
@@ -645,6 +649,51 @@ def lint_old_names() -> None:
                 fail(f"{repo_path(path)}: links {old}, now {new} "
                      "(a name from before metamodel 0.5, DR-044; point the link at the file in sys42/method/)")
                 break
+
+
+# A path to a file in the inbox, also under its name before metamodel 9, `raw/`.
+# The lookbehind leaves URLs alone, such as a permalink pinned to a commit.
+# Only a path that fills a code span may hold spaces.
+_INBOX_PREFIX = r"(?:\.{1,2}/)*(?:sys42/)?(?:spec/)?(?:inbox/|raw/(?!captured/|sources/|ingested/))"
+_INBOX_PATH = re.compile(rf"`({_INBOX_PREFIX}[^`\n*<>{{}}]*\.\w+)`"
+                         rf"|(?<![\w./-])({_INBOX_PREFIX}[^\s`*<>{{}}()\[\]\"'|]*\.\w+)")
+
+
+def lint_citations() -> None:
+    """A wiki page cites only stable targets (systems42#214). The human moves,
+    renames and deletes inbox files, so a citation of one breaks. Source
+    records are left out: they tell what a capture did, also to pages that
+    are gone since."""
+    def key(text: str) -> str:  # Obsidian ignores case; macOS may decompose umlauts
+        return unicodedata.normalize("NFC", text).lower()
+
+    targets: dict[str, list[tuple[str, bool]]] = {}  # file name -> (path, is in the inbox)
+    inbox = layout.inbox(ROOT)
+    for path in ROOT.rglob("*"):
+        if path.is_file() and ".obsidian" not in path.parts:
+            full = key("/" + repo_path(path))
+            for name in {full, full.removesuffix(".md")}:
+                targets.setdefault(name.rsplit("/", 1)[-1], []).append((name, inbox in path.parents))
+
+    pages = [p for p in (layout.index(ROOT),) if p.is_file()]
+    pages += sorted(layout.wiki(ROOT).rglob("*.md"))
+    for page in pages:
+        text = page.read_text(encoding="utf-8")
+        cited = []
+        for link in dict.fromkeys(m[1].strip().rstrip("\\") for m in _LINK.finditer(strip_code(text))):
+            if _PLACEHOLDER_LINK.match(f"[[{link}]]"):
+                continue  # lint_placeholders reports it
+            tail = "/" + re.sub(r"^(?:\.{0,2}/)+", "", key(link))
+            hits = [in_inbox for name, in_inbox in targets.get(tail.rsplit("/", 1)[-1], []) if name.endswith(tail)]
+            if not hits:
+                fail(f"{repo_path(page)}: link [[{link}]] resolves to no file in sys42/")
+            elif all(hits):
+                cited.append(link)
+        prose = _LINK.sub("", re.sub(r"^(`{3,}|~{3,}).*?^\1", "", text, flags=re.M | re.S))
+        cited += [m[1] or m[2] for m in _INBOX_PATH.finditer(prose)]
+        for name in dict.fromkeys(cited):
+            fail(f"{repo_path(page)}: cites inbox file {name}; capture it and cite its source record, "
+                 "or link a permalink pinned to a commit")
 
 
 # A template's placeholder link, `[[FR-...]]`: an ID prefix and no number.
@@ -1003,6 +1052,7 @@ def main() -> int:
     lint_unique_ids()
     lint_translations()
     lint_old_names()
+    lint_citations()
     if not args.no_targets:
         lint_link_targets(types, relations, model,
                           [f for f in meta.get("universal-fields", []) if f.get("relation")])

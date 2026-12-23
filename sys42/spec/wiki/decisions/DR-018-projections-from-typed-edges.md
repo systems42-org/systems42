@@ -75,7 +75,7 @@ maintenance**.
 | **Goal-coverage matrix** | `FR.goal: [[GOAL-...]]` (multi-valued) | **this ADR** + [[DR-016-goals-content-type|DR-016]] | active (backlinks); dashboard render planned |
 | Vision-goal tree | `GOAL.parent:` (objective → vision) | [[DR-016-goals-content-type|DR-016]] | planned (with the first goal ingest) |
 | Data-model diagram | `data-model.entities` + relationship fields | open | planned (with the first data-model ingest) |
-| Use-case diagram | `UC.actor:` (`[[STK-...]]`) + `UC.parent:` (`[[FR-...]]`) | open | planned (once UCs exist — top-down from epics, [[ISS-009-worklist-stub-strategy]]) |
+| Use-case diagram | `UC.actor:` (`[[STK-...]]`) + `UC.parent:` (`[[FR-...]]`) | open | planned (once UCs exist — top-down from epics) |
 | Stakeholder-value matrix | `STK` × `GOAL.beneficiary:` (+ `FR.goal:` indirection) | open | planned |
 | Quality tree (utility tree) | `QR.applies-to:` (`[[FR-...]]`) + `attribute:` | open | planned |
 | Traceability matrix | Goal × FR × UC × QR — composed from all edges | open | optional / on demand |
@@ -134,8 +134,8 @@ first, then project.
 
 **Deliberately deferred:** the dashboard render route for the goal-coverage
 matrix (analogous to the context render route,
-[[ISS-010-context-diagram-projection-audit-loop]]); the goal ingest itself
-(content of `raw/vision-draft.md` → `GOAL-001..005`); LLM audit loops per
+an Issue of the predecessor project); the goal ingest itself
+(content of the vision draft → `GOAL-001..005`); LLM audit loops per
 projection.
 
 **Risk:** the `GOAL-001..005` wikilinks pre-assigned in the FRs stay

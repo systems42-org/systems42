@@ -24,7 +24,7 @@ superseded-by: []
 
 ## Context and Problem Statement
 req42 block 01, **Objective setting** (vision + sub-goals), had no place in the
-wiki so far. The draft vision for the system (`raw/vision-draft.md`,
+wiki so far. The draft vision for the system (an inbox draft of
 2026-05-27) — one vision plus four [[PAM]] sub-goals — therefore sat outside
 the typed structure and could neither be linked nor projected in the graph.
 
@@ -64,7 +64,7 @@ ADR (2026-05-28) German, since the 2026-09-06 rewrite, English.
 This grows the type table from **12 to 13 types**.
 
 ### Consequences
-The vision and sub-goals from `raw/vision-draft.md` can now be carried into
+The vision and sub-goals from that draft can now be carried into
 the wiki (a follow-up step, not part of this ADR). Updated: the `CLAUDE.md`
 type table plus the folder list, `_system/index.md` (a new **Goals** section
 between Glossary and Stakeholders, matching req42's ordering), a new template

@@ -24,8 +24,8 @@ superseded-by: []
 
 ## Context and Problem Statement
 ADR-0020 established that configuration entities
-([[GLO-014-entity-a|Entity A]], [[GLO-018-entity-b|Entity B]],
-[[GLO-010-entity-c|Entity C]]/locations, [[GLO-023-entity-d|Entity D catalog]]) are
+(Entity A, Entity B,
+Entity C/locations, Entity D catalog) are
 loaded from files, and that the file formats are specified *outside* the data models — the
 data model keeps only requirement-level facts. That left an open question: **where exactly**
 does a file-format specification (column layout, delimiter, encoding, decimal separator,
@@ -55,11 +55,11 @@ A new content type "File format", the data model, or the boundary owner of the d
    node that owns the edge across which the data enters or leaves the system. No new content
    type is introduced.
 2. **External feeds** — recurring data crossing an edge to/from an external *system* — carry
-   their format on the [[wiki/external-interfaces|External Interface]] node, inside the
+   their format on the External Interface node, inside the
    relevant `flows:` entry. The Entity D catalog import (System X, yearly) is specified on
-   [[EIF-001-system-x-catalog-feed]].
+   that system's external interface.
 3. **Internal configuration imports** — bootstrapping files loaded at program start, with no
-   external partner system — are specified on the [[FR-006-system-administration]]
+   external partner system — are specified on the system-administration
    bootstrapping requirement (the boundary owner is the admin/deployment action, not an EIF).
    The three CSV formats for Entity C, Entity A, and Entity B live there.
 4. **Data models only reference.** DM-001/003/004/006 link to the boundary node that owns the

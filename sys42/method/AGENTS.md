@@ -109,6 +109,10 @@ never block or silently rewrite. The human decides.
   IDs are stable and never reused. Filenames: `TYPE-NNN-kebab-title.md`.
 - **Links**: use Obsidian wikilinks `[[FEAT-002-checkout]]`. Every cross-reference
   is a real link so the graph view works. No bare prose references.
+- **Cite only stable targets.** A wiki page never cites an inbox file, neither
+  as a wikilink nor as a path: the human moves, renames and deletes those
+  files. Capture the file first and cite its `SRC-NNN`, or link a permalink
+  pinned to a commit (`https://github.com/<owner>/<repo>/blob/<full SHA>/<path>`).
 - **Link every reference in what you write to the human.** In chat replies,
   reports, PR and issue descriptions, and review comments, every reference
   is a clickable link, never just a bare ID. The reader should never have

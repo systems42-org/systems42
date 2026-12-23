@@ -42,7 +42,7 @@ context-diagram projection in [[DR-013-data-flows-as-edges-context-diagram-as-pr
 distinction.
 
 A typical example of a real sum type with payloads is the
-[[CON-001-example-status-constraint|Status Path]], which is exactly one of:
+Status Path, which is exactly one of:
 
 ```
 StatusPath

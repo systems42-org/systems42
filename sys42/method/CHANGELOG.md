@@ -33,6 +33,10 @@ Unreleased changes sit at the top until the next Starter Kit release.
   and runs `metamodel-lint.py` until its pages are clean.
 - **The lint reports a `sources:` entry that is no wikilink,** such as a bare
   `SRC-001`.
+- **Wiki pages cite only stable targets.** A page never cites an inbox file:
+  capture it first, or link a permalink pinned to a commit. The lint reports
+  such citations and every wikilink that resolves to no file, so an existing
+  wiki may show new findings.
 - **The lint reports a template placeholder left on a wiki page:** a
   placeholder link such as `[[FR-...]]` or `[[STK-…]]`, and a `{…}` text in
   the body. The Bootstrap quality bar names placeholder links too. Code spans
