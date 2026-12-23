@@ -46,8 +46,9 @@ def test_broken_input_is_a_finding_not_a_crash():
     assert "section R3 is declared by both" in r.stdout, r.stdout
 
 
-def _lint_copy(setup, *args: str) -> subprocess.CompletedProcess:
-    """Run the lint, with `args`, on a copy of the schema plus whatever `setup(root)` adds."""
+def _lint_copy(setup, *args: str, dangling: bool = False) -> subprocess.CompletedProcess:
+    """Run the lint, with `args`, on a copy of the schema plus whatever `setup(root)` adds.
+    Most tests link pages they do not create; those findings stay in the output only with `dangling`."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         for rel in ("sys42/method/metamodel", "sys42/method/anchors", "sys42/method/templates"):
@@ -59,7 +60,10 @@ def _lint_copy(setup, *args: str) -> subprocess.CompletedProcess:
         (root / "sys42" / "custom" / "stereotypes").mkdir(parents=True)
         (root / "sys42" / "custom" / "templates" / "en").mkdir(parents=True)
         setup(root)
-        return subprocess.run([sys.executable, str(root / LINT), *args], capture_output=True, text=True, cwd=root)
+        r = subprocess.run([sys.executable, str(root / LINT), *args], capture_output=True, text=True, cwd=root)
+    if not dangling:
+        r.stdout = "".join(line for line in r.stdout.splitlines(keepends=True) if "resolves to no file" not in line)
+    return r
 
 
 def _fr(root: Path, name: str, extra: str) -> None:
@@ -707,18 +711,65 @@ def test_any_in_a_pairing_allows_every_type():
 
 
 def test_a_broken_link_and_a_plain_value_are_no_target_findings():
-    # A link to no page is Inspect's finding (broken links). `raised-by: agent`
-    # is no link at all.
+    # A link to no page is lint_citations' finding, not this check's.
+    # `raised-by: agent` is no link at all.
     def setup(root):
         _page(root, "sys42/spec/wiki/goals", "GOAL-001-x", "goal", "stereotype: vision\n")
         _page(root, "sys42/spec/wiki/issues", "ISS-001-x", "issue", 'raised-by: agent\nowner: "[[GOAL-001-x]]"\n')
         _fr(root, "FR-001-broken-link", _STORY + 'goal: ["[[GOAL-999-gone]]"]\n')
-    r = _lint_copy(setup)
+    r = _lint_copy(setup, dangling=True)
     assert "Traceback" not in r.stderr, r.stderr
     out = r.stdout
     assert "ISS-001-x.md: owner links GOAL-001-x (goal); relation owner allows stakeholder" in out, out
     assert "raised-by links" not in out, out
-    assert "FR-001-broken-link" not in out, out
+    assert "FR-001-broken-link.md: goal links" not in out, out
+    assert "FR-001-broken-link.md: link [[GOAL-999-gone]] resolves to no file" in out, out
+
+
+def test_a_page_cites_only_stable_targets():
+    # systems42#214: atrium's Issues linked research in the inbox, by file
+    # name and by path; the human moved one file and deleted the other.
+    iss = "sys42/spec/wiki/issues"
+    bodies = {
+        "ISS-001-gone": "Research: [[astro-i18n-summary]] and [[ISS-999-gone|an Issue]].\n",
+        "ISS-002-inbox-link": "See [[draft]] and [[spec/inbox/draft.md|the draft]].\n",
+        "ISS-003-inbox-path": "See `raw/core-task-proposals.md`, [a draft](../../inbox/draft.md) and\n"
+                              "`sys42/spec/inbox/my own notes.md`.\n",
+        "ISS-004-wrong-folder": "See [[wiki/goals/ISS-001-gone]].\n",
+        "ISS-005-ok": "See [[ISS-001-gone#Context|one]], [[#Below]], [[iss-001-GONE]], ![[logo.png]],\n"
+                      "[[sys42/spec/wiki/issues/ISS-001-gone]], [[SRC-001-x]], [[Gr\u00f6\u00dfe]], [[SMART]] and [[both]].\n\n"
+                      "| a |\n|---|\n| [[ISS-001-gone\\|one]] |\n\n"
+                      "The inbox is `sys42/spec/inbox/`, once `raw/`; the archive `raw/captured/x.md`. `[[gone]]`\n"
+                      "https://github.com/o/r/blob/0123abc/sys42/spec/inbox/draft.md\n\n"
+                      "```\n[[gone]] raw/gone.md\n```\n",
+    }
+
+    def setup(root):
+        for name, body in bodies.items():
+            _page(root, iss, name, "issue")
+            with (root / iss / f"{name}.md").open("a", encoding="utf-8") as f:
+                f.write("\n" + body)
+        _page(root, "sys42/spec/archive/sources", "SRC-001-x", "source")
+        spec = root / "sys42" / "spec"
+        (spec / "inbox").mkdir()
+        # macOS may hand out the decomposed form of an umlaut
+        for rel in ("inbox/draft.md", "inbox/both.md", "archive/both.md", "archive/logo.png", "wiki/Gro\u0308\u00dfe.md"):
+            (spec / rel).write_text("x\n", encoding="utf-8")
+        (spec / "index.md").write_text("- [[ISS-998-gone]]\n", encoding="utf-8")
+    r = _lint_copy(setup, dangling=True)
+    assert "Traceback" not in r.stderr, r.stderr
+    out = r.stdout
+    for expected in ("ISS-001-gone.md: link [[astro-i18n-summary]] resolves to no file",
+                     "ISS-001-gone.md: link [[ISS-999-gone]] resolves to no file",
+                     "ISS-002-inbox-link.md: cites inbox file draft;",
+                     "ISS-002-inbox-link.md: cites inbox file spec/inbox/draft.md;",
+                     "ISS-003-inbox-path.md: cites inbox file raw/core-task-proposals.md;",
+                     "ISS-003-inbox-path.md: cites inbox file ../../inbox/draft.md;",
+                     "ISS-003-inbox-path.md: cites inbox file sys42/spec/inbox/my own notes.md;",
+                     "ISS-004-wrong-folder.md: link [[wiki/goals/ISS-001-gone]] resolves to no file",
+                     "sys42/spec/index.md: link [[ISS-998-gone]] resolves to no file"):
+        assert expected in out, (expected, out)
+    assert "ISS-005-ok" not in out, out
 
 
 def test_a_structured_list_is_checked_at_from_and_to():
@@ -872,6 +923,7 @@ if __name__ == "__main__":
     test_a_template_placeholder_left_on_a_page_is_flagged()
     test_any_in_a_pairing_allows_every_type()
     test_a_broken_link_and_a_plain_value_are_no_target_findings()
+    test_a_page_cites_only_stable_targets()
     test_a_structured_list_is_checked_at_from_and_to()
     test_a_stereotypes_link_field_is_checked()
     test_domain_term_links_stay_with_the_stricter_domain_term_check()

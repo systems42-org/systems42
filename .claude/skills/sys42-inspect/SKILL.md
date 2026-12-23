@@ -42,7 +42,10 @@ and skip the checks below.
   [[rule.one-term-per-meaning]]. Ask before changing a term’s classification.
 - **Missing pages** — concepts referenced but with no page (domain terms used
   but undefined, stakeholders mentioned but not profiled).
-- **Broken links** — wikilinks to nonexistent IDs.
+- **Broken links and inbox citations** — `metamodel-lint.py` reports every
+  wikilink on a wiki page that resolves to no file, and every wikilink or path
+  to an inbox file. For an inbox file, propose to capture it or to link a
+  permalink pinned to a commit.
 - **Link targets** — `metamodel-lint.py` reports every link in a relation
   field that points at a page of a type the relation's `edges` do not allow
   (a stakeholder in `goal:`). If the link points at the wrong page, propose

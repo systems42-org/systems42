@@ -66,6 +66,6 @@ Chosen option: **D**, because it keeps the German the DACH audience needs and le
 
 ## More Information
 
-Direction agreed on [meta#65](https://github.com/systems42-org/systems42/issues/65) (2026-12-01). The design draft is `raw/multilanguage-design.md`; it proposed language folders for the reading copies and a label catalog, both replaced here by removing the copies and by inline `translations:`. The trial branch `product/english-only` served as the checklist of every place German shipped.
+Direction agreed on [meta#65](https://github.com/systems42-org/systems42/issues/65) (2026-12-01). The design draft is [multilanguage-design.md](https://github.com/systems42-org/systems42/blob/3e4d4b03c39732eee7b48ba0441c24e0cf95b307/sys42/spec/inbox/multilanguage-design.md); it proposed language folders for the reading copies and a label catalog, both replaced here by removing the copies and by inline `translations:`. The trial branch `product/english-only` served as the checklist of every place German shipped.
 
 Amends [[DR-007-req42-as-umbrella-anchor|DR-007]]: there is no longer a mirror under `docs/req42/`; the anchor links the upstream text. Amends [[DR-011-method-and-reference-layer|DR-011]]: `docs/` keeps distilled references such as `docs/methods/`, but none for req42.

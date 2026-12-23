@@ -111,7 +111,9 @@ guidance at the step it concerns.
    templates, keeps the blocks of the page's level and takes the next free
    `TYPE-NNN`: one above the highest ID ever used, never a retired one of this
    wiki (it asks Git for retired pages too). Then replace or delete every
-   `{…}` placeholder on the page. Wikilink every cross-reference. Write what
+   `{…}` placeholder on the page. Wikilink every cross-reference, but never
+   cite another inbox file, by link or by path (**Cite only stable targets** in
+   `AGENTS.md`). Write what
    is required, not how the page came about: no dates, no "the human said",
    no History section; a former title goes into `aliases:`
    (`sys42/method/writing-style.md`). Add a stereotype and structure to an

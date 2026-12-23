@@ -53,7 +53,7 @@ under CC BY-SA 4.0.
 The methodological foundation of the taxonomy is now explicit, citable, and
 checkable (a coverage checklist lives in the anchor). This also makes a
 **gap** visible: req42 section 03 *Scope & boundaries* has no content type yet
-(relevant once `raw/context-diagram.md` is ingested) — to be decided
+(relevant once the context diagram is ingested) — to be decided
 separately. Cost: whenever req42 has a major update, both the anchor and the
 mirror must be brought up to date (drift against upstream); license
 obligations (attribution, share-alike) must be honoured.

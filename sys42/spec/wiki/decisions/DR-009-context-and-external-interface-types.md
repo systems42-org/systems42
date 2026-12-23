@@ -26,7 +26,7 @@ superseded-by: []
 [[DR-007-req42-as-umbrella-anchor|DR-007]] exposed a gap: req42 block 03 *Scope & boundaries* (arc42: Context &
 Scope) had no content type. That left no typed home for the system boundary,
 neighbours/external interfaces, and the deliberate boundary (what the system
-*does not* do). `raw/context-diagram.md` is waiting in the inbox.
+*does not* do). A context diagram is waiting in the inbox.
 
 ## Considered Options
 
@@ -54,5 +54,5 @@ req42 block 03 is covered; interfaces are nodes that can be cited from use
 cases, data models, and more, and they appear in the graph. The context node
 bundles diagram, boundaries, and neighbours in one place. Cost: two new
 types/templates, an updated `CLAUDE.md` table, req42 anchor, and index.
-Instances arise when `raw/context-diagram.md` is ingested (separately, with
+Instances arise when that context diagram is ingested (separately, with
 the grill gate).

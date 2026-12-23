@@ -68,7 +68,7 @@ repo makes parallel branches the normal case.
   SRC-008's pages were renumbered (SRC-008, GLO-006 … GLO-012, FR-019 … FR-022)
   and its overlapping requirements merged into FR-003/FR-004/FR-005. See the
   `capture` entry of that date in `_system/log.md`. The inbox source
-  `raw/capture-skill-pending-sources.md` asks capture to check the inbox for
+  [capture-skill-pending-sources.md](https://github.com/systems42-org/systems42/blob/3e4d4b03c39732eee7b48ba0441c24e0cf95b307/sys42/spec/inbox/capture-skill-pending-sources.md) asks capture to check the inbox for
   overlapping sources first.
 - **Human position, 2026-10-13.** The human and Peter Hruschka agree that IDs
   come with problems and are not actually needed. Obsidian does not require IDs:

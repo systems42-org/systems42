@@ -25,7 +25,7 @@ superseded-by: []
 ## Context and Problem Statement
 [[DR-009-context-and-external-interface-types|DR-009]] introduced the **Context** and **External Interface** types, but left
 open *how* data flows to human actors should be modelled — as their own `EIF`
-node per channel, or on the stakeholders. Ingesting `raw/context-diagram.md`
+node per channel, or on the stakeholders. Ingesting the context diagram
 answers this with data: of the seven "partners" in the context diagram, six
 are already stakeholders (Role A, Role E, Role C, Role F, Role G); only
 **System X** is a genuine neighbouring system. Three options were on the
@@ -63,7 +63,7 @@ Options B1, B2 and B3, compared in the Context and Problem Statement above. B3 w
    `STK.provides`/`receives`). A dashboard render route draws the mermaid
    context diagram on the fly; an LLM audit loop redraws it whenever
    interfaces or roles change (implementation in
-   [[ISS-010-context-diagram-projection-audit-loop|ISS-010]]). The context
+   an Issue of the predecessor project). The context
    node's `diagram:` field is `generated`, not an embedded, drifting mermaid
    block.
 
@@ -74,7 +74,7 @@ can be regenerated from the edges at any time. Templates `context`,
 `external-interface`, and `stakeholder` are updated, and the `CLAUDE.md` table
 (EIF "direction") is changed accordingly to `flows`. Cost: the render route
 and audit loop still need to be built
-([[ISS-010-context-diagram-projection-audit-loop|ISS-010]]). This sharpens
+(the same Issue). This sharpens
 the question [[DR-009-context-and-external-interface-types|DR-009]] deliberately left open — "neighbouring system **or**
 channel to an actor" — actor channels now live on the stakeholder, not as
 `EIF`.
@@ -82,6 +82,6 @@ channel to an actor" — actor channels now live on the stakeholder, not as
 ## Amendment (2026-06-22)
 The **LLM audit loop** named in the *Decision* (point 3) is dropped; the
 render route has been built. Rationale and resolution:
-[[ISS-010-context-diagram-projection-audit-loop]] (resolved). Edge consistency
+that Issue (resolved). Edge consistency
 and render validity are covered by the regular audit
 (`_system/workflows/audit.md`).

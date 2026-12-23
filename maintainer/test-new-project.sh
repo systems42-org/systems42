@@ -558,8 +558,11 @@ for page in Path(sys.argv[1]).rglob("*.md"):
 PY
 "$SCRIPT" sync "$OLD" --force >"$TMP/ml-sync-09.out" 2>&1 && oldq add -A && oldq commit -q -m "synced at 9" \
   && grep -q '^version: "9"' "$OLD/sys42/method/metamodel/metamodel-version.md" \
-  && python3 "$OLD/sys42/method/scripts/metamodel-lint.py" >"$TMP/ml-lint-09.out" 2>&1
-check $? "after migrate the project syncs to 9 and passes the metamodel lint"
+  && { python3 "$OLD/sys42/method/scripts/metamodel-lint.py" >"$TMP/ml-lint-09.out" 2>&1 || true; } \
+  && grep -q '^metamodel-lint: ' "$TMP/ml-lint-09.out" \
+  && ! grep '^  - ' "$TMP/ml-lint-09.out" | grep -qvE 'resolves to no file|cites inbox file'
+# This old wiki has dead links and inbox citations of its own (systems42#214).
+check $? "after migrate the project syncs to 9 and passes the metamodel lint, apart from its old citations"
 [ ! -e "$OLD/.agents/skills/capture" ] && [ ! -L "$OLD/.claude/skills/capture" ] && [ -f "$OLD/.agents/skills/my-own/SKILL.md" ] \
   && grep -qF 'removed .agents/skills/capture' "$TMP/ml-sync.out"
 check $? "sync removes a skill the product no longer ships and keeps the project's own"
