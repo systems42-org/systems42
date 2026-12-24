@@ -149,6 +149,17 @@ pinned_version() {  # pinned_version <sys42.yaml>
   sed -n 's/^dashboard_version:[[:space:]]*"\{0,1\}\([^"#[:space:]]*\).*/\1/p' "$1" | head -n 1
 }
 
+old_scope_fields() {  # old_scope_fields <target>: the use cases that still carry scope-building-block:
+  python3 - "$HERE" "$1" <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import install
+for name in sum(install.old_scope_fields(Path(sys.argv[2])), []):
+    print("  " + name)
+PY
+}
+
 language_problem() {  # language_problem <code> | language_problem --file <sys42.yaml>
   # Prints why the code (or sys42.yaml's language:) is no ISO 639-1 code; empty if it is one.
   # Apply the same language check as metamodel-lint.py.
@@ -591,6 +602,14 @@ cmd_sync() {  # sync <target-dir> [--force]
     fi
     die "sync: $target still has $SPEC/raw/. Move it to inbox/ and archive/ first (DR-054), then sync again:
   python3 $HERE/install.py migrate --target \"$target\""
+  fi
+  # Metamodel 10 renamed the scope field of a use case. Here too the pages tell.
+  local old_scope
+  old_scope="$(old_scope_fields "$target")" || return 1
+  if [ -n "$old_scope" ]; then
+    die "sync: these use cases still name their scope in scope-building-block:. Rename it to use-case-scope: first, then sync again:
+  python3 $HERE/install.py migrate --target \"$target\"
+$old_scope"
   fi
   local problem
   problem="$(language_problem --file "$target/$CONFIG")" || return 1

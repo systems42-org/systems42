@@ -26,7 +26,8 @@ arc42 section 5, the Building Block View: one page per block, described as a
 [[relation.parent]]; a block's **white box** — its children and their [[relation.uses]]
 arrows — is a [[projection.whitebox|projection]], never drawn by hand. A block names the
 glossary terms it implements in `related:`; the requirements it answers in
-[[relation.drivers]].
+[[relation.drivers]]. A block can also be the [[relation.use-case-scope|scope]] of a
+use case, or an actor of a use case whose scope lies elsewhere.
 
 ## Writing a page
 

@@ -178,6 +178,7 @@ every capture (the `sys42-capture` skill, step 7).
 - [RDM-001](wiki/roadmap/RDM-001-first-starter-kit-release.md) — First Starter Kit release, Systems42 `v0.8.0` with metamodel 9 (DR-055): four installation routes and tested dashboard startup, after the release candidate `v0.8.0-rc.1`.
 - [RDM-002](wiki/roadmap/RDM-002-starter-kit-update.md) — Starter Kit update: `update` and migration steps, shipped with the first release `v0.8.0`.
 - [RDM-003](wiki/roadmap/RDM-003-inbox-and-archive-layout.md) — Inbox and archive layout: metamodel 9 with one migration step; comes before RDM-001.
+- [RDM-004](wiki/roadmap/RDM-004-systems42-v0-9-0.md) — Systems42 `v0.9.0` with metamodel 10: actor and scope fields of use cases, the use case diagram, and the unreleased changes since `v0.8.0`.
 
 ## Building blocks
 

@@ -4,7 +4,7 @@ type: functional-requirement
 title: File a source for capture
 status: draft
 created: 2026-12-12
-updated: 2026-12-19
+updated: 2026-12-23
 sources: ["[[SRC-052-chained-runs-and-sources-from-outside-the-inbox]]", "[[SRC-057-cohesion-issue-with-two-directories-captured-and-sources]]"]
 related: ["[[FR-043-capture-a-source]]", "[[DT-003-capture]]", "[[ACT-001-capture]]", "[[CON-001-human-decides-agent-proposes]]"]
 tags: [functional-requirement]
@@ -12,7 +12,7 @@ aliases: [Capture a source that is not yet in the inbox]
 stereotype: use-case
 level: sea
 primary-actor: "[[STK-002-requirements-engineers]]"
-scope-building-block: "[[CTX-001-systems42-scope]]"
+use-case-scope: "[[CTX-001-systems42-scope]]"
 parent: []
 building-blocks: ["[[BB-006-loop-skills]]"]
 priority: Should
@@ -20,7 +20,7 @@ lane: backbone
 order:
 goal: ["[[GOAL-002-reliable-specifications-faster]]"]
 delivery: implemented
-delivery-checked: 2026-12-19T18:33:46+01:00
+delivery-checked: 2026-12-24T11:49:47+01:00
 ---
 
 # File a source for capture

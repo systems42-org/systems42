@@ -591,7 +591,7 @@ def lint_link_targets(types: dict, relations: dict, model: "mmodel.Metamodel", u
                 value = data.get(f["name"])
                 for entry in value if isinstance(value, list) else [value]:
                     if entry and not _LINK.fullmatch(str(entry).strip()):
-                        fail(f"{path.relative_to(REPO)}: {f['name']} entry {entry} is not a wikilink")
+                        fail(f"{repo_path(path)}: {f['name']} entry {entry} is not a wikilink")
             for stem in linked_pages(data.get(f["name"])):
                 target = type_of.get(stem)
                 if target and target not in allowed:
@@ -759,6 +759,22 @@ REMOVED_KEYS: dict[str, dict[str, str]] = {
 # What a projection shows, independent of how a tool draws it (meta#97).
 SHAPES = ("list", "nested-list", "table", "matrix", "tree", "graph", "diagram")
 _CITATION = re.compile(r"(?<![A-Za-z])((?:DR|FR)-\d{3})\b")
+
+
+def rules_for_findings(model: "mmodel.Metamodel") -> list[str]:
+    """The pages that say how to write the wiki pages with findings: the stereotype
+    page, or the type page where the stereotype has no rules of its own."""
+    out = set()
+    for page in {m[1] for f in findings if (m := re.match(r"(sys42/spec/.+?\.md):", f))}:
+        path = REPO / page
+        try:  # not frontmatter(): it would report a broken page a second time
+            fm = mmodel.load_yaml(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        except (yaml.YAMLError, ValueError):  # ValueError: a date that does not exist
+            continue
+        rules = model.writing_rules(str(fm.get("type") or ""), str(fm.get("stereotype") or ""))
+        if rules:
+            out.add(model.rel_repo(rules[-1][0]))
+    return sorted(out)
 
 
 def main() -> int:
@@ -1085,6 +1101,9 @@ def main() -> int:
         for field in list(fr_fields.values()) + extra:
             if field.get("required") and empty(data.get(field["name"])):
                 fail(f"{where}: required field {field['name']} is missing or empty")
+        if sname == "use-case":
+            for problem in fr_hierarchy.use_case_field_problems(data):
+                fail(f"{where}: {problem}")
         state = data.get("delivery")
         checked = data.get("delivery-checked")
         if state is not None:
@@ -1131,6 +1150,29 @@ def main() -> int:
             fail(f"wiki/functional-requirements/{stem}.md: use case at {d.get('level')} must sit below "
                  f"its use-case parent {parent} at {p_level}")
 
+    # An actor stands outside the boundary (rule.use-case-actor-outside-scope),
+    # and one that a step links is in a field (rule.use-case-step-actor-in-field).
+    def folder_pages(type_name: str) -> dict[str, dict]:
+        folder = SPEC / str((types.get(type_name) or {}).get("folder") or f"wiki/{type_name}")
+        return {p.stem: frontmatter(p) for p in sorted(folder.glob("*.md"))} if folder.is_dir() else {}
+
+    blocks, contexts = folder_pages("building-block"), set(folder_pages("context"))
+    systems = set(folder_pages("external-interface"))
+    outsiders = systems | set(folder_pages("stakeholder"))
+    for stem, d in fr_pages.items():
+        if str(d.get("stereotype") or "") != "use-case":
+            continue
+        for actor, reason in fr_hierarchy.use_case_actors_not_outside(d, blocks, contexts):
+            fail(f"wiki/functional-requirements/{stem}.md: actor {actor} {reason}; "
+                 "an actor stands outside the use case's scope")
+        body = strip_code(mmodel.split((fr_dir / f"{stem}.md").read_text(encoding="utf-8"))[1])
+        for actor in fr_hierarchy.use_case_actors_not_in_fields(d, body, outsiders, blocks, contexts):
+            too = (" (an external system is an actor too)" if actor in systems else
+                   " (a building block outside the scope is an actor too)" if actor in blocks else "")
+            fail(f"wiki/functional-requirements/{stem}.md: a step links {actor}, but neither primary-actor nor "
+                 f"supporting-actors names it; add it to supporting-actors{too}, "
+                 "or remove the link only if it takes no part")
+
     for name, ru in rules.items():
         where = repo_path(ru["_path"])
         tn = (ru.get("applies-to") or {}).get("type")
@@ -1175,6 +1217,11 @@ def main() -> int:
         print(f"metamodel-lint: {len(findings)} finding(s)")
         for f in findings:
             print("  -", f)
+        rules = rules_for_findings(model)
+        if rules:
+            print("Before you fix these pages, read how to write them:")
+            for r in rules:
+                print("  read", r)
         return 1
     print(f"metamodel-lint: OK — {len(types)} types, {len(stereotypes)} stereotypes "
           f"({classifications} classification values without a page), {len(relations)} relations, "

@@ -218,6 +218,31 @@ def test_an_explicit_stereotype_wins_and_asks_for_the_level():
         assert r.returncode == 2 and "names no page" in r.stderr, r.stderr
 
 
+def test_a_new_page_comes_with_the_rules_of_its_type_and_stereotype():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        shutil.copytree(REPO / "sys42" / "method", root / "sys42" / "method")
+        (root / "sys42" / "spec" / "wiki").mkdir(parents=True)
+        r = new_page("functional-requirement", "--title", "Order a book", "--stereotype", "use-case", root=root)
+        assert r.returncode == 0, r.stderr
+        # stdout stays the path alone: callers read it
+        path = Path(r.stdout.strip()).as_posix()  # printed with the separators of the OS
+        assert path.endswith("functional-requirements/FR-001-order-a-book.md"), r.stdout
+        assert len(r.stdout.splitlines()) == 1, r.stdout
+        folder = "From sys42/method/metamodel/"
+        assert folder + "types/type.functional-requirement.md:" in r.stderr, r.stderr
+        assert folder + "stereotypes/stereotype.functional-requirement.use-case.md:" in r.stderr, r.stderr
+        assert "`supporting-actors:` every other actor" in r.stderr, r.stderr
+        assert "## Derive use cases" not in r.stderr, r.stderr  # needed before the page, not for it
+        # a heading of its own, and a stereotype without rules
+        r = new_page("goal", "--title", "Sell more", "--stereotype", "objective", root=root)
+        assert "## Writing an objective" in r.stderr, r.stderr
+        r = new_page("domain-term", "--title", "Price", "--stereotype", "value-object", root=root)
+        assert "type.domain-term.md" in r.stderr and "value-object.md" not in r.stderr, r.stderr
+        r = new_page("goal", "--title", "x", "--stereotype", "vision", "--stdout", root=root)
+        assert r.returncode == 0 and not r.stderr, r.stderr
+
+
 if __name__ == "__main__":
     test_every_combination_assembles()
     test_level_blocks_follow_the_level()
@@ -228,4 +253,5 @@ if __name__ == "__main__":
     test_a_child_inherits_the_stereotype_and_the_next_level()
     test_a_use_case_child_sits_below_its_parent_and_may_skip_a_level()
     test_an_explicit_stereotype_wins_and_asks_for_the_level()
+    test_a_new_page_comes_with_the_rules_of_its_type_and_stereotype()
     print("ALL PASSED")

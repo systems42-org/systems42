@@ -6,6 +6,7 @@ contract tests. No pytest dependency.
 Run from the repository root:
     python3 maintainer/tests/test_metamodel_lint.py
 """
+import re
 import shutil
 import subprocess
 import sys
@@ -83,10 +84,10 @@ def test_fr_pages_need_stereotype_level_and_filled_required_fields():
         _fr(root, "FR-001-no-stereotype", "level: story\n")
         _fr(root, "FR-006-old-notation", "notation: agile\nlevel: story\n")
         _fr(root, "FR-002-empty-actor",
-            "stereotype: use-case\nlevel: sea\nprimary-actor:\nscope-building-block: \"[[BB-001-x]]\"\n")
+            "stereotype: use-case\nlevel: sea\nprimary-actor:\nuse-case-scope: \"[[BB-001-x]]\"\n")
         _fr(root, "FR-003-actor-on-agile", "stereotype: agile\nlevel: story\nprimary-actor: \"[[STK-001-x]]\"\n")
         _fr(root, "FR-004-ok", "stereotype: use-case\nlevel: sea\nprimary-actor: \"[[STK-001-x]]\"\n"
-                               "scope-building-block: \"[[BB-001-x]]\"\nbuilding-blocks: [\"[[BB-002-y]]\"]\n")
+                               "use-case-scope: \"[[BB-001-x]]\"\nbuilding-blocks: [\"[[BB-002-y]]\"]\n")
         # `aliases` is an optional universal field: allowed on any page.
         _fr(root, "FR-005-aliases-ok", "stereotype: agile\nlevel: story\naliases: [Old title]\n")
     r = _lint_copy(setup)
@@ -255,7 +256,7 @@ def test_delivery_states_per_stereotype_and_strict_timestamps():
     def setup(root):
         _fr(root, "FR-001-partial-story", "stereotype: agile\nlevel: story\ndelivery: partial\n" + ok)
         _fr(root, "FR-002-partial-use-case", "stereotype: use-case\nlevel: sea\nprimary-actor: \"[[STK-001-x]]\"\n"
-                                            "scope-building-block: \"[[BB-001-x]]\"\ndelivery: partial\n" + ok)
+                                            "use-case-scope: \"[[BB-001-x]]\"\ndelivery: partial\n" + ok)
         _fr(root, "FR-003-date-only", "stereotype: agile\nlevel: story\ndelivery: implemented\n"
                                      "delivery-checked: 2026-10-28\n")
         _fr(root, "FR-004-no-zone", "stereotype: agile\nlevel: story\ndelivery: implemented\n"
@@ -274,7 +275,7 @@ def test_delivery_states_per_stereotype_and_strict_timestamps():
 def test_use_case_implemented_only_with_its_refining_stories():
     ok = "delivery-checked: 2026-10-28T10:00:00+01:00\n"
     uc = ("stereotype: use-case\nlevel: sea\nprimary-actor: \"[[STK-001-x]]\"\n"
-          "scope-building-block: \"[[BB-001-x]]\"\n")
+          "use-case-scope: \"[[BB-001-x]]\"\n")
     def setup(root):
         _fr(root, "UC-001-done", uc + "delivery: implemented\n" + ok)
         _fr(root, "FR-001-story-done", "stereotype: agile\nlevel: story\nparent: [\"[[UC-001-done]]\"]\n"
@@ -296,7 +297,7 @@ def test_use_case_implemented_only_with_its_refining_stories():
 def test_use_case_delivery_ignores_withdrawn_stories_and_resolves_path_links():
     ok = "delivery-checked: 2026-10-28T10:00:00+01:00\n"
     uc = ("stereotype: use-case\nlevel: sea\nprimary-actor: \"[[STK-001-x]]\"\n"
-          "scope-building-block: \"[[BB-001-x]]\"\n")
+          "use-case-scope: \"[[BB-001-x]]\"\n")
     def setup(root):
         _fr(root, "UC-001-done", uc + "delivery: implemented\n" + ok)
         _fr(root, "FR-001-story-done", "stereotype: agile\nlevel: story\nparent: [\"[[UC-001-done]]\"]\n"
@@ -475,7 +476,7 @@ def _roadmap_fixtures(root):
     _page(root, "sys42/spec/wiki/resources", "RES-001-team", "resource", "kind: team\n")
     _page(root, "sys42/spec/wiki/resources", "RES-002-budget", "resource", "kind: budget\n")
     _fr(root, "FR-001-use-case", 'stereotype: use-case\nlevel: sea\nprimary-actor: "[[STK-001-owner]]"\n'
-        'scope-building-block: "[[BB-001-system]]"\n')
+        'use-case-scope: "[[BB-001-system]]"\n')
     use_case = root / "sys42/spec/wiki/functional-requirements/FR-001-use-case.md"
     use_case.write_text(use_case.read_text(encoding="utf-8") +
                         "\n## Main flow\n\n1. The user orders a product.\n\n"
@@ -799,13 +800,13 @@ def test_a_stereotypes_link_field_is_checked():
         _page(root, "sys42/spec/wiki/goals", "GOAL-001-x", "goal", "stereotype: vision\n")
         _page(root, "sys42/spec/wiki/building-blocks", "BB-001-x", "building-block")
         _fr(root, "FR-001-actor-wrong", 'stereotype: use-case\nlevel: sea\n'
-                                        'primary-actor: "[[GOAL-001-x]]"\nscope-building-block: "[[BB-001-x]]"\n')
+                                        'primary-actor: "[[GOAL-001-x]]"\nuse-case-scope: "[[BB-001-x]]"\n')
     r = _lint_copy(setup)
     assert "Traceback" not in r.stderr, r.stderr
     out = r.stdout
     assert ("FR-001-actor-wrong.md: primary-actor links GOAL-001-x (goal); "
-            "relation primary-actor allows stakeholder") in out, out
-    assert "scope-building-block links" not in out, out
+            "relation primary-actor allows stakeholder, external-interface, building-block") in out, out
+    assert "use-case-scope links" not in out, out
 
 
 def test_domain_term_links_stay_with_the_stricter_domain_term_check():
@@ -855,7 +856,7 @@ def test_no_targets_skips_the_target_check():
 def test_a_use_case_sits_below_each_use_case_parent():
     """FR-019: kite, sea, fish; skipping a level and mixing stereotypes are allowed."""
     uc = ("stereotype: use-case\nprimary-actor: \"[[STK-001-x]]\"\n"
-          "scope-building-block: \"[[BB-001-x]]\"\n")
+          "use-case-scope: \"[[BB-001-x]]\"\n")
     def setup(root):
         _fr(root, "FR-001-kite", uc + "level: kite\n")
         _fr(root, "FR-002-kite-under-kite", uc + "level: kite\nparent: [\"[[FR-001-kite]]\"]\n")
@@ -871,11 +872,157 @@ def test_a_use_case_sits_below_each_use_case_parent():
     assert "FR-005-epic-under-kite" not in out, out
 
 
+def _use_case(actors: str, scope: str = "BB-001-shop") -> str:
+    return f'stereotype: use-case\nlevel: sea\n{actors}use-case-scope: "[[{scope}]]"\n'
+
+
+def test_actor_fields_take_three_types():
+    def setup(root):
+        _page(root, "sys42/spec/wiki/stakeholders", "STK-001-x", "stakeholder")
+        _page(root, "sys42/spec/wiki/external-interfaces", "EIF-001-x", "external-interface")
+        _page(root, "sys42/spec/wiki/building-blocks", "BB-001-shop", "building-block")
+        _page(root, "sys42/spec/wiki/building-blocks", "BB-002-other", "building-block")
+        _page(root, "sys42/spec/wiki/goals", "GOAL-001-x", "goal", "stereotype: vision\n")
+        for n, actor in enumerate(("STK-001-x", "EIF-001-x", "BB-002-other"), 1):
+            _fr(root, f"FR-00{n}-ok", _use_case(f'primary-actor: "[[{actor}]]"\n'))
+        _fr(root, "FR-004-ok", _use_case('primary-actor: "[[STK-001-x]]"\nsupporting-actors:\n'
+                                         '  - "[[EIF-001-x]]"\n  - "[[BB-002-other|the other]]"\n'))
+        _fr(root, "FR-005-ok", _use_case('primary-actor: "[[STK-001-x]]"\nsupporting-actors: []\n'))
+        _fr(root, "FR-006-wrong", _use_case('primary-actor: "[[STK-001-x]]"\n'
+                                            'supporting-actors: ["[[GOAL-001-x]]"]\n'))
+    r = _lint_copy(setup)
+    assert "Traceback" not in r.stderr, r.stderr
+    out = r.stdout
+    assert "-ok.md" not in out, out
+    assert ("FR-006-wrong.md: supporting-actors links GOAL-001-x (goal); relation supporting-actors "
+            "allows stakeholder, external-interface, building-block") in out, out
+
+
+def test_a_use_case_has_one_primary_actor_and_one_scope():
+    def setup(root):
+        actor = 'primary-actor: "[[STK-001-x]]"\n'
+        _fr(root, "FR-001-two-actors", _use_case('primary-actor: ["[[STK-001-x]]", "[[STK-002-y]]"]\n'))
+        _fr(root, "FR-002-text-actor", _use_case("primary-actor: the customer\n"))
+        _fr(root, "FR-003-two-scopes", f'stereotype: use-case\nlevel: sea\n{actor}'
+                                       'use-case-scope: ["[[BB-001-x]]", "[[CTX-001-x]]"]\n')
+        _fr(root, "FR-004-no-list", _use_case(actor + 'supporting-actors: "[[STK-002-y]]"\n'))
+        _fr(root, "FR-005-text-in-list", _use_case(actor + "supporting-actors: [the bank]\n"))
+        _fr(root, "FR-006-unquoted", _use_case("primary-actor: [[STK-001-x]]\n"))
+        for n, value in enumerate(("false", "0"), 8):
+            _fr(root, f"FR-00{n}-no-link", _use_case(f"primary-actor: {value}\n"))
+        _fr(root, "FR-010-false-scope", f'stereotype: use-case\nlevel: sea\n{actor}use-case-scope: false\n')
+        for n, value in enumerate(("false", "{}"), 11):
+            _fr(root, f"FR-0{n}-no-list", _use_case(actor + f"supporting-actors: {value}\n"))
+        _fr(root, "FR-007-old-field", f'stereotype: use-case\nlevel: sea\n{actor}'
+                                      'scope-building-block: "[[BB-001-x]]"\n')
+    r = _lint_copy(setup)
+    assert "Traceback" not in r.stderr, r.stderr
+    out = r.stdout
+    for name in ("FR-001-two-actors", "FR-002-text-actor", "FR-006-unquoted", "FR-008-no-link", "FR-009-no-link"):
+        assert f"{name}.md: primary-actor must hold exactly one wikilink" in out, out
+    for name in ("FR-003-two-scopes", "FR-010-false-scope"):
+        assert f"{name}.md: use-case-scope must hold exactly one wikilink" in out, out
+    for name in ("FR-004-no-list", "FR-005-text-in-list", "FR-011-no-list", "FR-012-no-list"):
+        assert f"{name}.md: supporting-actors must be a list of wikilinks" in out, out
+    assert "FR-007-old-field.md: field scope-building-block is not declared" in out, out
+    assert "FR-007-old-field.md: required field use-case-scope is missing" in out, out
+
+
+def test_an_actor_linked_in_a_step_is_in_a_field():
+    def setup(root):
+        for stem in ("STK-001-reader", "STK-002-seller"):
+            _page(root, "sys42/spec/wiki/stakeholders", stem, "stakeholder")
+        for stem in ("EIF-001-bank", "EIF-002-wholesaler"):
+            _page(root, "sys42/spec/wiki/external-interfaces", stem, "external-interface")
+        blocks = "sys42/spec/wiki/building-blocks"
+        _page(root, "sys42/spec/wiki/context", "CTX-001-x", "context")
+        _page(root, blocks, "BB-001-shop", "building-block", 'parent: "[[CTX-001-x]]"\n')
+        _page(root, blocks, "BB-002-cart", "building-block", 'parent: "[[BB-001-shop]]"\n')
+        _page(root, blocks, "BB-003-stock", "building-block", 'parent: "[[CTX-001-x]]"\n')
+
+        def use_case(stem, body, more="supporting-actors: []\n", scope="BB-001-shop"):
+            _fr(root, stem, _use_case('primary-actor: "[[STK-001-reader]]"\n' + more, scope))
+            page = root / f"sys42/spec/wiki/functional-requirements/{stem}.md"
+            page.write_text(page.read_text(encoding="utf-8") + "\n" + body, encoding="utf-8")
+
+        use_case("FR-001-step", "## Main flow\n\n1. [[STK-001-reader]] pays.\n2. [[EIF-001-bank|The bank]] confirms.\n")
+        use_case("FR-002-extension", "## Erweiterungen\n\n- *1a.* Out of stock \u2192 ask [[EIF-002-wholesaler]].\n"
+                                     "- **1b.** Unclear \u2192 [[STK-002-seller]] calls.\n")
+        use_case("FR-003-wrapped", "1. The shop sends the order\n   to [[EIF-001-bank]].\n"
+                                   "2. The shop waits\nfor [[EIF-002-wholesaler]].\n")
+        use_case("FR-004-nested", "- *1a.* No stock.\n  1. [[STK-002-seller]] orders it.\n\n     Later [[EIF-001-bank]] pays.\n")
+        use_case("FR-005-path", "1. [[wiki/external-interfaces/EIF-001-bank#Flows|Bank]] pays.\n")
+        use_case("FR-006-no-field", "1. [[EIF-001-bank]] pays.\n", more="")
+        # a building block is an actor when it stands outside the block that is the scope
+        use_case("FR-007-other-block", "1. The shop asks [[BB-003-stock]].\n")
+        use_case("FR-008-blocks-ok", "1. The shop asks [[BB-003-stock]], [[BB-002-cart]] and [[BB-001-shop]].\n",
+                 more='supporting-actors: ["[[BB-003-stock]]"]\n')
+        use_case("FR-009-whole-system-ok", "1. [[BB-001-shop]] asks [[BB-003-stock]].\n", scope="CTX-001-x")
+        use_case("FR-014-no-scope-page", "1. [[BB-001-shop]] asks [[BB-003-stock]].\n", scope="BB-099-gone")
+        use_case("FR-010-named-ok", "1. [[EIF-001-bank]] pays, [[STK-002-seller]] packs in [[BB-001-shop]].\n",
+                 more='supporting-actors: ["[[EIF-001-bank]]", "[[STK-002-seller]]"]\n')
+        # an interest, a list that is no step, a code span and text after the steps
+        use_case("FR-011-elsewhere-ok", "## Stakeholders & interests\n\n- [[STK-002-seller]] \u2014 fewer calls.\n"
+                                        "- 2nd reader: [[STK-002-seller]].\n\n"
+                                        "1. The reader pays, `[[EIF-001-bank]]` stays literal.\n\n"
+                                        "[[EIF-002-wholesaler]] is described elsewhere.\n\n"
+                                        "- *1a.* Fails.\n- [[EIF-001-bank]] is no step.\n"
+                                        "> [!note] Open points\n> [[STK-002-seller]] decides.\n")
+        use_case("FR-012-deprecated-ok", "1. [[EIF-001-bank]] pays.\n", more="status: deprecated\n")
+        _fr(root, "FR-013-story-ok", "stereotype: agile\nlevel: story\n")
+        page = root / "sys42/spec/wiki/functional-requirements/FR-013-story-ok.md"
+        page.write_text(page.read_text(encoding="utf-8") + "\n1. [[EIF-001-bank]] pays.\n", encoding="utf-8")
+    r = _lint_copy(setup)
+    assert "Traceback" not in r.stderr, r.stderr
+    out = r.stdout
+    found = sorted(re.findall(r"(FR-\d+)-\S+\.md: a step links (\S+),", out))
+    assert found == [("FR-001", "EIF-001-bank"), ("FR-002", "EIF-002-wholesaler"), ("FR-002", "STK-002-seller"),
+                     ("FR-003", "EIF-001-bank"), ("FR-003", "EIF-002-wholesaler"),
+                     ("FR-004", "EIF-001-bank"), ("FR-004", "STK-002-seller"),
+                     ("FR-005", "EIF-001-bank"), ("FR-006", "EIF-001-bank"),
+                     ("FR-007", "BB-003-stock")], out
+    assert "supporting-actors (an external system is an actor too)" in out, out
+    assert "supporting-actors (a building block outside the scope is an actor too)" in out, out
+    assert "-ok.md" not in out, out
+
+
+def test_a_building_block_actor_stands_outside_the_scope():
+    def setup(root):
+        folder = "sys42/spec/wiki/building-blocks"
+        _page(root, "sys42/spec/wiki/context", "CTX-001-x", "context")
+        _page(root, "sys42/spec/wiki/stakeholders", "STK-001-x", "stakeholder")
+        _page(root, folder, "BB-001-shop", "building-block", 'parent: "[[CTX-001-x]]"\n')
+        _page(root, folder, "BB-002-cart", "building-block", 'parent: "[[BB-001-shop]]"\n')
+        _page(root, folder, "BB-003-price", "building-block", 'parent: "[[BB-002-cart]]"\n')
+        _page(root, folder, "BB-004-stock", "building-block")
+        # a cycle in parent: is another check's concern, but must not hang this one
+        _page(root, folder, "BB-005-a", "building-block", 'parent: "[[BB-006-b]]"\n')
+        _page(root, folder, "BB-006-b", "building-block", 'parent: "[[BB-005-a]]"\n')
+        actor = 'primary-actor: "[[{}]]"\n'.format
+        _fr(root, "FR-001-same", _use_case(actor("BB-002-cart"), "BB-002-cart"))
+        _fr(root, "FR-002-inside", _use_case(actor("STK-001-x") + 'supporting-actors: ["[[BB-003-price]]"]\n'))
+        _fr(root, "FR-003-containing", _use_case(actor("BB-001-shop"), "BB-003-price"))
+        _fr(root, "FR-004-neighbour-ok", _use_case(actor("BB-004-stock"), "BB-002-cart"))
+        _fr(root, "FR-005-whole-system", _use_case(actor("BB-004-stock"), "CTX-001-x"))
+        _fr(root, "FR-006-cycle-ok", _use_case(actor("BB-005-a"), "BB-004-stock"))
+        # the scope of a kite is guidance, never a finding
+        _fr(root, "FR-007-kite-on-block-ok",
+            _use_case(actor("STK-001-x")).replace("level: sea", "level: kite"))
+    r = _lint_copy(setup)
+    assert "Traceback" not in r.stderr, r.stderr
+    out = r.stdout
+    assert "FR-001-same.md: actor BB-002-cart is the scope" in out, out
+    assert "FR-002-inside.md: actor BB-003-price lies inside the scope" in out, out
+    assert "FR-003-containing.md: actor BB-001-shop contains the scope" in out, out
+    assert "FR-005-whole-system.md: actor BB-004-stock lies inside the whole system" in out, out
+    assert "-ok.md" not in out, out
+
+
 def test_stories_under_an_epic_under_a_use_case_count():
     """FR-019 allows an epic under a use case; its stories count towards the use case."""
     ok = "delivery-checked: 2026-10-28T10:00:00+01:00\n"
     uc = ("stereotype: use-case\nlevel: sea\nprimary-actor: \"[[STK-001-x]]\"\n"
-          "scope-building-block: \"[[BB-001-x]]\"\n")
+          "use-case-scope: \"[[BB-001-x]]\"\n")
     def setup(root):
         _fr(root, "FR-001-uc", uc + "delivery: implemented\n" + ok)
         _fr(root, "FR-002-epic", "stereotype: agile\nlevel: epic\nparent: [\"[[FR-001-uc]]\"]\n")
@@ -892,7 +1039,23 @@ def test_stories_under_an_epic_under_a_use_case_count():
     assert "FR-005-uc-open.md: delivery implemented, but refining story FR-007-story-open is without delivery" in out, out
 
 
+def test_findings_name_the_page_with_the_rules():
+    def setup(root):
+        _fr(root, "FR-001-no-actor", "stereotype: use-case\nlevel: sea\nprimary-actor:\nuse-case-scope: \"[[BB-001-x]]\"\n")
+        _fr(root, "FR-002-no-scope", "stereotype: use-case\nlevel: sea\nprimary-actor: \"[[STK-001-x]]\"\n")
+        _fr(root, "FR-003-no-stereotype", "level: story\n")
+        _fr(root, "FR-004-ok", "stereotype: agile\nlevel: story\n")
+        _fr(root, "FR-005-broken", "stereotype: [\n")
+    out = _lint_copy(setup).stdout
+    assert "Before you fix these pages, read how to write them:" in out, out
+    reads = [line for line in out.splitlines() if line.startswith("  read ")]
+    folder = "  read sys42/method/metamodel/"
+    assert reads == [folder + "stereotypes/stereotype.functional-requirement.use-case.md",
+                     folder + "types/type.functional-requirement.md"], out
+
+
 if __name__ == "__main__":
+    test_findings_name_the_page_with_the_rules()
     test_metamodel_lint_passes()
     test_broken_input_is_a_finding_not_a_crash()
     test_fr_pages_need_stereotype_level_and_filled_required_fields()
@@ -930,5 +1093,9 @@ if __name__ == "__main__":
     test_a_relation_without_an_edge_from_the_type_is_one_finding()
     test_no_targets_skips_the_target_check()
     test_a_use_case_sits_below_each_use_case_parent()
+    test_actor_fields_take_three_types()
+    test_a_use_case_has_one_primary_actor_and_one_scope()
+    test_an_actor_linked_in_a_step_is_in_a_field()
+    test_a_building_block_actor_stands_outside_the_scope()
     test_stories_under_an_epic_under_a_use_case_count()
     print("ALL PASSED")

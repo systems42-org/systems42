@@ -16,8 +16,8 @@ priority: Should
 lane: backbone
 order:
 goal: ["[[GOAL-002-reliable-specifications-faster]]"]
-delivery:
-delivery-checked:
+delivery: implemented
+delivery-checked: 2026-12-23T23:14:21+01:00
 ---
 
 # See who uses a system, and for what, in a use case diagram
@@ -50,4 +50,4 @@ The method defines the diagram as a [[DT-034-projection|projection]]. The dashbo
 - **Parent:** see `parent:`.
 
 > [!note] Open points
-> - The table in [[DR-018-projections-from-typed-edges|DR-018]] lists the use case diagram as planned, with the former fields `UC.actor` and `UC.parent`. It changes in the pull request that builds this story.
+> None.
