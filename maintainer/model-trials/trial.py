@@ -136,8 +136,9 @@ class Agent:
             self.session = self.session or str(uuid.uuid4())
             cmd = ["vibe", "--trust", "--workdir", self.project, "--approval-policy", "auto-approve",
                    "--output", "text", "--output-dir", self.log / f"export-{t}", "--time-limit", timeout, "-p", prompt]
-            cmd[1:1] = ["--model", self.cfg["model"], "--session-id", self.session] if first else ["--resume", self.session]
-            r = sh(*cmd, timeout=timeout + 120, check=False)
+            cmd[1:1] = ["--session-id" if first else "--resume", self.session]
+            # not --model: Vibe 3.2.3 shows that model but sends the requests to its default one
+            r = sh(*cmd, timeout=timeout + 120, check=False, env=os.environ | {"VIBE_ACTIVE_MODEL": self.cfg["model"]})
             out.write_text(r.stdout, encoding="utf-8")
         elif self.kind == "codex":
             opts = ["-m", self.cfg["model"], "--dangerously-bypass-approvals-and-sandbox", "--json", "-o", out]
@@ -170,7 +171,19 @@ class Agent:
         (self.log / f"turn-{t}.err").write_text(r.stderr, encoding="utf-8")
         if r.returncode != 0:
             raise RuntimeError(f"{self.kind} turn {t} exited {r.returncode}: {r.stderr.strip()[-200:]}")
+        if self.kind == "vibe" and (used := vibe_models(self.log / f"export-{t}")) != {self.cfg["model"]}:
+            raise RuntimeError(f"vibe turn {t} ran {', '.join(sorted(used)) or 'an unknown model'}, not {self.cfg['model']}")
         return out.read_text(encoding="utf-8") if out.exists() else ""
+
+
+def vibe_models(export: Path) -> set[str]:
+    """The models Vibe's requests went to, from a turn's exported session. `active_model`
+    in the same export names the model asked for, also when another one ran."""
+    models = set()
+    for f in export.rglob("projection-state.json"):
+        agent = (json.loads(f.read_text(encoding="utf-8")).get("session_api") or {}).get("agent_config") or {}
+        models.add((agent.get("completion") or {}).get("model"))
+    return models - {None}
 
 
 def claude_result(jsonl: str) -> str:
