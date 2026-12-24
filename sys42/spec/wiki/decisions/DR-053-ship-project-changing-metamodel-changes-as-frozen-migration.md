@@ -4,7 +4,7 @@ type: decision-record
 title: Ship project-changing metamodel changes as frozen migration steps
 status: draft
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-24
 sources: ["[[SRC-056-frozen-migration-steps-per-metamodel-version]]"]
 related: ["[[BB-008-starter-kit-release-builder-and-installer]]", "[[DR-049-systems42-lives-in-one-visible-sys42-folder-with-method-spec]]"]
 tags: [decision-record]
@@ -48,7 +48,8 @@ How does a project-changing method change reach installed projects, and when doe
 Chosen option: **1**, because the metamodel is what a project-changing change alters, its versions are plainly ordered, and the dashboard already reacts to the same version.
 
 - Every change that has to rebuild project files raises the metamodel version, also when it only moves a type's folder (`folder:` on the type).
-- A step is one file, `sys42/method/migrations/<from>-to-<to>.py`, owned by Systems42 and shipped in the kit. After its release it is frozen: never changed, and it imports nothing from `sys42/method/scripts/`, only the Python standard library.
+- A step is one file, `sys42/method/migrations/<from>-to-<to>.py`, owned by Systems42 and shipped in the kit. It is frozen: it imports nothing from `sys42/method/scripts/`, only the Python standard library.
+- A released step normally stays unchanged, and a later step fixes its mistakes, so that all projects take the same path. The released step is corrected only when a later step cannot help: the step stops the update, which resets the project, or it destroys content that a later step cannot restore.
 - `update` runs every step between the installed and the target metamodel version in order, from the target kit, before it updates the Systems42 files. [[FR-066-migrate-project-files-when-the-metamodel-changes|FR-066]] specifies the observable behavior: clean working tree, commits, rollback, and what is left to a human. The chain starts at 0.8 and serves projects with an installed manifest.
 
 ### Consequences
@@ -56,11 +57,11 @@ Chosen option: **1**, because the metamodel is what a project-changing change al
 - Good: a project at any supported version reaches the target in one run, and every step is reviewable as a commit.
 - Good: a release with no metamodel change has no step, so most updates stay plain file updates.
 - Bad: every project-changing change must raise the metamodel version, and the dashboard must declare support for it.
-- Bad: steps stay in the kit for good, and a step's mistake can only be fixed by a later step.
+- Bad: steps stay in the kit for good, and a later step that fixes a mistake raises the metamodel version too.
 
 ### Confirmation
 
-Each release that ships a step verifies it on a project installed from the preceding release (FR-066). Unit tests run a fixture step through `update`.
+Each release that ships a step verifies it on a project installed from the preceding release (FR-066). Unit tests run a fixture step through `update`. Each correction of a released step comes with a test that starts before the step and reproduces the mistake.
 
 ## Pros and Cons of the Options
 
