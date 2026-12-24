@@ -22,8 +22,8 @@ Unreleased changes sit at the top until the next Starter Kit release.
   fields and proposes the changes.
 - **The metamodel defines the use case diagram** as a projection: one diagram
   per scope, with the use cases inside the boundary and the actors from the
-  two fields outside. A stored diagram page must not draw it. The dashboard
-  that draws it follows in a release of its own.
+  two fields outside. A stored diagram page must not draw it. Dashboard 0.33.0
+  draws it.
 - **The lint checks a use case's actors and scope:** exactly one primary actor,
   exactly one scope, `supporting-actors:` as a list of links, and no building
   block as an actor that is the scope, lies inside it or contains it. A
@@ -76,9 +76,11 @@ Unreleased changes sit at the top until the next Starter Kit release.
 - **After installing, start a new agent session.** The installer, the
   `sys42-install` and `sys42-new-project` skills and Getting Started say so,
   so that the agent finds the new skills.
-- **New projects start on dashboard 0.31.0.** Its Roadmap page shows a card per
-  entry with how many of its requirements are implemented and what is left. In
-  an existing project, run `./sys42/dashboard.sh update` and commit.
+- **New projects start on dashboard 0.33.0.** It reads metamodel 10 and draws
+  the use case diagrams. Its Roadmap page shows a card per entry with how many
+  of its requirements are implemented and what is left. The launcher names the
+  dashboard that already uses the port. In an existing project, run
+  `./sys42/dashboard.sh update` and commit.
 
 ### Removed
 - **The six bundled Obsidian themes are gone.** The Starter Kit ships none
