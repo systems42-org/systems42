@@ -2,9 +2,9 @@
 id: GOAL-005
 type: goal
 title: Fast adoption by new users
-status: draft
+status: review
 created: 2026-10-07
-updated: 2026-12-02
+updated: 2026-12-20
 sources: ["[[SRC-002-visions-and-goals]]", "[[SRC-041-systems42-site-product-users]]"]
 related: ["[[DT-002-starter-kit]]", "[[ISS-002-goal-baselines-missing]]"]
 tags: [goal]

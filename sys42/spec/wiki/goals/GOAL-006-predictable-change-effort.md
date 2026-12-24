@@ -2,9 +2,9 @@
 id: GOAL-006
 type: goal
 title: Predictable change effort for long-lived products
-status: draft
+status: accepted
 created: 2026-10-07
-updated: 2026-12-02
+updated: 2026-12-20
 sources: ["[[SRC-002-visions-and-goals]]"]
 related: ["[[GOAL-004-spec-and-code-in-sync]]", "[[ISS-002-goal-baselines-missing]]"]
 tags: [goal]
@@ -41,6 +41,8 @@ short-title: Predictable change effort
 - **Served by:** projected from the **FR backlinks** ([[DR-018-projections-from-typed-edges|DR-018]]) — none yet.
 
 > [!note] Open points
-> - No baseline, target or horizon yet — [[ISS-002-goal-baselines-missing|ISS-002]].
+> None.
+
+> [!note] Notes
 > - Not stated in the source; added in the capture discussion when IT management
 >   was added to the vision's target group (human decision, 2026-10-07).
