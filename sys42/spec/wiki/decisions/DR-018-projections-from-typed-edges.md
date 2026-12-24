@@ -4,7 +4,7 @@ type: decision-record
 title: "Diagrams and matrices as projections of typed edges"
 status: accepted
 created: 2026-05-28
-updated: 2026-11-19
+updated: 2026-12-23
 sources: []
 related: []
 tags: [decision-record]
@@ -75,7 +75,7 @@ maintenance**.
 | **Goal-coverage matrix** | `FR.goal: [[GOAL-...]]` (multi-valued) | **this ADR** + [[DR-016-goals-content-type|DR-016]] | active (backlinks); dashboard render planned |
 | Vision-goal tree | `GOAL.parent:` (objective → vision) | [[DR-016-goals-content-type|DR-016]] | planned (with the first goal ingest) |
 | Data-model diagram | `data-model.entities` + relationship fields | open | planned (with the first data-model ingest) |
-| Use-case diagram | `UC.actor:` (`[[STK-...]]`) + `UC.parent:` (`[[FR-...]]`) | open | planned (once UCs exist — top-down from epics) |
+| Use-case diagram | use case `primary-actor:` / `supporting-actors:` (`[[STK-...]]`, `[[EIF-...]]`, `[[BB-...]]`) + `use-case-scope:` + `parent:` | [[FR-069-see-who-uses-a-system-and-for-what-in-a-use-case-diagram|FR-069]] | defined in the metamodel; dashboard render planned |
 | Stakeholder-value matrix | `STK` × `GOAL.beneficiary:` (+ `FR.goal:` indirection) | open | planned |
 | Quality tree (utility tree) | `QR.applies-to:` (`[[FR-...]]`) + `attribute:` | open | planned |
 | Traceability matrix | Goal × FR × UC × QR — composed from all edges | open | optional / on demand |

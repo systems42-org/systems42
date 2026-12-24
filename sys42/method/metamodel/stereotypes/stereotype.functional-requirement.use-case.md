@@ -11,8 +11,9 @@ implementable-levels: [sea, fish]
 slice-format: cockburn
 delivery-states: [partial, implemented, outdated, removed]
 fields:
-  - {name: primary-actor, kind: link, relation: primary-actor, required: true, doc: "stakeholder whose goal the use case is"}
-  - {name: scope-building-block, kind: link, relation: scope-building-block, required: true, doc: "exactly one building block, or the context for a whole-system use case"}
+  - {name: primary-actor, kind: link, relation: primary-actor, required: true, doc: "the one actor whose goal the use case is: a stakeholder, external interface or building block"}
+  - {name: supporting-actors, kind: link-list, relation: supporting-actors, doc: "optional: the other actors that take part, of the same three types"}
+  - {name: use-case-scope, kind: link, relation: use-case-scope, required: true, doc: "exactly one building block, or the context for a whole-system use case"}
 ---
 
 # Stereotype: Cockburn use case
@@ -26,6 +27,17 @@ template replaces the whole body.
 - Title: the primary actor's goal, as a verb phrase, e.g. "Place an order".
 - Title: the primary actor's goal as verb + object. New pages get `FR-NNN`
   IDs; migrated use cases keep their `UC-NNN` IDs.
+- `primary-actor:` the one actor whose goal the use case is.
+  `supporting-actors:` every other actor that acts in a step
+  ([[relation.supporting-actors]]). An actor is a `[[STK-...]]`, an external
+  system (`[[EIF-...]]`) or a `[[BB-...]]` outside the scope
+  ([[rule.use-case-actor-outside-scope]]).
+- Under Goal, only refer to the actor fields. In the steps, name and link who
+  acts ([[rule.use-case-step-actor-in-field]]).
+- `use-case-scope:` the one system the use case is written for, a `[[BB-...]]`
+  or the `[[CTX-...]]` for the whole system. A Kite normally has the whole
+  system as its scope. Give it a building block only if that block has several
+  user goals of its own.
 - At Kite level, include an extension only if it changes the Kite's outcome,
   the next user goal or a handoff between goals. Keep a retry in the use case
   that handles it when the Kite continues with the same handoff. Number each

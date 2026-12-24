@@ -3,6 +3,7 @@ import hashlib
 import importlib.util
 import json
 import re
+import shutil
 import os
 from contextlib import redirect_stderr
 from io import StringIO
@@ -959,6 +960,21 @@ class LayoutMigrationTests(unittest.TestCase):
                 self.temp.cleanup()
                 self.work.mkdir()
 
+    def test_a_linked_wiki_folder_stops_before_the_first_step(self):
+        """Git could not restore files outside the repository after a failure."""
+        target = self.project()
+        outside = self.work / "shared wiki"
+        shutil.move(target / "sys42/spec/wiki", outside)
+        (target / "sys42/spec/wiki").symlink_to(outside, target_is_directory=True)
+        self.git(target, "add", "-A")
+        self.git(target, "commit", "-q", "-m", "Link the wiki")
+        head, before = self.git(target, "rev-parse", "HEAD"), self.snapshot(outside.parent / "shared wiki")
+        result = self.migrate(target, success=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.snapshot(outside), before)
+        self.assertIn("sys42/spec/wiki is a link", result.stderr)
+        self.assertEqual(self.git(target, "rev-parse", "HEAD"), head)
+
     def test_update_from_rc3_runs_the_step(self):
         """FR-066: the release that ships the step verifies it on a project installed from the preceding one."""
         if run("git", "rev-parse", "-q", "--verify", "v0.1.0-rc.3^{commit}", success=False).returncode:
@@ -983,14 +999,184 @@ class LayoutMigrationTests(unittest.TestCase):
         self.git(target, "commit", "-q", "-m", "Installed from rc.3, with sources")
         result = run(sys.executable, str(INSTALLER), "update", "--source", str(ROOT), "--target", str(target))
         self.assertIn("Migrated metamodel 0.8 to 9", result.stderr)
+        self.assertIn("Migrated metamodel 9 to 10", result.stderr)
         spec = target / "sys42/spec"
         self.assertEqual((spec / "archive/captured/meeting.md").read_bytes(), ORIGINAL)
         self.assertIn("origin: archive/captured/meeting.md", (spec / "archive/sources/SRC-001-meeting.md").read_text())
         self.assertTrue((spec / "inbox/pending.md").is_file())
         self.assertFalse((spec / "raw").exists())
-        self.assertIn(b'version: "9"', (target / VERSION).read_bytes())
+        self.assertIn(b'version: "10"', (target / VERSION).read_bytes())
         self.assertEqual(self.git(target, "log", "--format=%s").splitlines()[:2],
                          ["Migrate: metamodel 0.8 to 9 (rewrite)", "Migrate: metamodel 0.8 to 9 (move)"])
+
+
+SCOPE_STEP = ROOT / "sys42/method/migrations/9-to-10.py"
+FR = "sys42/spec/wiki/functional-requirements/"
+
+
+def use_case(extra="", field="scope-building-block", body="Text.\n", eol="\n"):
+    text = (f"---\nid: FR-001\ntype: functional-requirement\nstereotype: use-case\nlevel: sea\n"
+            f'primary-actor: "[[STK-001-x]]"\n{field}: "[[CTX-001-shop]]"  # whole\n{extra}---\n\n{body}')
+    return text.replace("\n", eol).encode()
+
+
+class ScopeMigrationTests(unittest.TestCase):
+    """The step 9-to-10 renames scope-building-block: to use-case-scope: (FR-068)."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.work = Path(self.temp.name)
+
+    def write(self, target, files):
+        for name, data in files.items():
+            path = target / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data if isinstance(data, bytes) else data.encode())
+
+    def commit(self, target, message):
+        run("git", "add", "-A", cwd=target)
+        run("git", "commit", "-q", "-m", message, cwd=target)
+
+    def git_project(self, files):
+        target = self.work / "project at 9"
+        target.mkdir()
+        run("git", "init", "-q", cwd=target)
+        for key, value in (("user.name", "Test"), ("user.email", "test@example.test")):
+            run("git", "config", key, value, cwd=target)
+        self.write(target, {"sys42/spec/inbox/.gitkeep": "", "sys42/spec/archive/sources/.gitkeep": "", **files})
+        self.commit(target, "Project at metamodel 9")
+        return target
+
+    def step(self, command, target):
+        return run(sys.executable, "-I", str(SCOPE_STEP), command, str(target)).stdout
+
+    def migrate(self, target, success=True):
+        return run(sys.executable, str(INSTALLER), "migrate", "--target", str(target), success=success)
+
+    def test_the_step_renames_only_the_field_of_a_use_case(self):
+        target = self.work / "files"
+        kept = {
+            FR + "FR-010-both.md": use_case('use-case-scope: "[[BB-001-x]]"\n'),
+            FR + "FR-011-twice.md": use_case('scope-building-block: "[[BB-001-x]]"\n'),
+            FR + "FR-012-own-stereotype.md": use_case().replace(b"use-case", b"use-case-light"),
+            FR + "FR-013-no-frontmatter.md": b"scope-building-block: in a text\n",
+            FR + "FR-014-latin.md": "scope-building-block: \u00fc".encode("latin-1"),
+            "sys42/spec/wiki/decisions/DR-001-scope.md": "We chose `scope-building-block:`.\n",
+            "sys42/custom/templates/README.md": "Set `scope-building-block:`.\n",
+            "sys42/spec/wiki/domain-terms/DT-001-x.md": "See [[DT-010-scope-building-block]].\n",
+        }
+        mention = "Set scope-building-block: first.\n---\nscope-building-block: again\n"
+        self.write(target, {
+            FR + "UC-001-order.md": use_case("delivery: implemented\n"),
+            FR + "FR-002-crlf.md": use_case(eol="\r\n"),
+            FR + "FR-003-body.md": use_case(body=mention),
+            FR + "FR-004-block.md": use_case().replace(b': "[[CTX-001-shop]]"  # whole', b':\n  - "[[CTX-001-shop]]"'),
+            **kept})
+        decide = "\n".join(json.loads(self.step("plan", target))["decide"])
+        self.step("rewrite", target)
+
+        def page(name):
+            return (target / FR / name).read_bytes()
+        self.assertEqual(page("UC-001-order.md"), use_case("delivery: implemented\n", "use-case-scope"))
+        self.assertEqual(page("FR-002-crlf.md"), use_case(field="use-case-scope", eol="\r\n"))
+        self.assertEqual(page("FR-003-body.md"), use_case(field="use-case-scope", body=mention))
+        self.assertIn(b'use-case-scope:\n  - "[[CTX-001-shop]]"', page("FR-004-block.md"))
+        for name, data in kept.items():
+            self.assertEqual((target / name).read_bytes(), data if isinstance(data, bytes) else data.encode(), name)
+        for expected in ("UC-001-order.md: has an implementation claim", "FR-003-body.md: still names",
+                         "FR-010-both.md: scope-building-block: was not renamed",
+                         "FR-011-twice.md: scope-building-block: was not renamed",
+                         "FR-012-own-stereotype.md: scope-building-block: was not renamed",
+                         "FR-013-no-frontmatter.md: still names", "FR-014-latin.md: not UTF-8",
+                         "sys42/custom/templates/README.md: names scope-building-block"):
+            self.assertIn(expected, decide)
+        for name in ("DR-001", "DT-001", "FR-002", "FR-004"):
+            self.assertNotIn(name, decide)
+
+        before = {p: p.read_bytes() for p in target.rglob("*") if p.is_file()}
+        self.step("rewrite", target)
+        self.assertEqual({p: p.read_bytes() for p in target.rglob("*") if p.is_file()}, before)
+
+    def test_migrate_a_project_without_a_kit_once(self):
+        target = self.git_project({FR + "FR-001-order.md": use_case()})
+        result = self.migrate(target)
+        self.assertIn("Migrated metamodel 9 to 10", result.stderr)
+        self.assertEqual((target / FR / "FR-001-order.md").read_bytes(), use_case(field="use-case-scope"))
+        log = run("git", "log", "--format=%s", cwd=target).stdout.splitlines()
+        self.assertEqual(log, ["Migrate: metamodel 9 to 10 (rewrite)", "Project at metamodel 9"])
+        self.assertIn("nothing to migrate", self.migrate(target).stdout)
+        self.assertEqual(run("git", "log", "--format=%s", cwd=target).stdout.splitlines(), log)
+        self.assertEqual(run("git", "status", "--porcelain", cwd=target).stdout, "")
+
+    def test_quoted_keys_are_renamed(self):
+        quoted = {'"': use_case().replace(b"scope-building-block:", b'"scope-building-block":')
+                                 .replace(b"stereotype:", b'"stereotype":'),
+                  "'": use_case().replace(b"scope-building-block:", b"'scope-building-block' :")}
+        target = self.git_project({FR + "FR-001-double.md": quoted['"'], FR + "FR-002-single.md": quoted["'"]})
+        self.migrate(target)
+        for name, mark in (("FR-001-double.md", '"'), ("FR-002-single.md", "'")):
+            self.assertEqual((target / FR / name).read_bytes(),
+                             quoted[mark].replace(b"scope-building-block", b"use-case-scope"))
+        self.assertIn("nothing to migrate", self.migrate(target).stdout)
+
+    def test_a_linked_wiki_folder_stops_the_step(self):
+        """Git could not restore files outside the repository after a failure."""
+        outside = self.work / "shared wiki"
+        self.write(outside, {"functional-requirements/FR-001-order.md": use_case()})
+        target = self.git_project({})
+        (target / "sys42/spec/wiki").symlink_to(outside, target_is_directory=True)
+        self.commit(target, "Link the wiki")
+        result = self.migrate(target, success=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("sys42/spec/wiki is a link", result.stderr)
+        self.step("rewrite", target)
+        self.assertEqual((outside / "functional-requirements/FR-001-order.md").read_bytes(), use_case())
+
+    def test_migrate_without_use_cases_has_nothing_to_do(self):
+        target = self.git_project({FR + "FR-001-story.md": "---\ntype: functional-requirement\nstereotype: agile\n---\n"})
+        self.assertIn("nothing to migrate", self.migrate(target).stdout)
+
+    def test_migrate_refuses_a_project_with_an_installed_kit(self):
+        target = self.git_project({FR + "FR-001-order.md": use_case(), "sys42/method/install-manifest.json": "{}"})
+        result = self.migrate(target, success=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("run update", result.stderr)
+        self.assertEqual((target / FR / "FR-001-order.md").read_bytes(), use_case())
+
+    def test_migrate_stops_when_a_page_has_both_fields(self):
+        target = self.git_project({FR + "FR-001-both.md": use_case('use-case-scope: "[[BB-001-x]]"\n'),
+                                   FR + "FR-002-order.md": use_case()})
+        result = self.migrate(target, success=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("FR-001-both.md", result.stderr)
+        self.assertEqual((target / FR / "FR-002-order.md").read_bytes(), use_case())
+
+    def test_update_from_v0_8_0_runs_the_step(self):
+        """FR-066: the release that ships the step verifies it on a project installed from the preceding one."""
+        if run("git", "rev-parse", "-q", "--verify", "v0.8.0^{commit}", success=False).returncode:
+            self.skipTest("tag v0.8.0 is not in this clone")
+        old = self.work / "v0.8.0"
+        run("git", "clone", "-q", "--shared", "--no-checkout", str(ROOT), str(old))
+        run("git", "checkout", "-q", "v0.8.0", cwd=old)
+        target = self.work / "installed"
+        target.mkdir()
+        run("git", "init", "-q", cwd=target)
+        for key, value in (("user.name", "Test"), ("user.email", "test@example.test")):
+            run("git", "config", key, value, cwd=target)
+        run(sys.executable, str(old / "sys42/method/scripts/install.py"), "install",
+            "--source", str(old), "--target", str(target))
+        self.write(target, {FR + "FR-001-order.md": use_case()})
+        self.commit(target, "Installed from v0.8.0, with a use case")
+        result = run(sys.executable, str(INSTALLER), "update", "--source", str(ROOT), "--target", str(target))
+        self.assertIn("Migrated metamodel 9 to 10", result.stderr)
+        self.assertNotIn("0.8 to 9", result.stderr)
+        self.assertEqual((target / FR / "FR-001-order.md").read_bytes(), use_case(field="use-case-scope"))
+        self.assertIn(b'version: "10"', (target / VERSION).read_bytes())
+        self.assertTrue((target / "sys42/method/metamodel/relations/relation.use-case-scope.md").is_file())
+        self.assertFalse((target / "sys42/method/metamodel/relations/relation.scope-building-block.md").exists())
+        self.assertEqual(run("git", "log", "-1", "--format=%s", cwd=target).stdout.strip(),
+                         "Migrate: metamodel 9 to 10 (rewrite)")
 
 
 if __name__ == "__main__":

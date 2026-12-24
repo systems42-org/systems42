@@ -129,7 +129,7 @@ guidance at the step it concerns.
    in the same commit, or put the change to the human in the closing round
    when it is unclear. A new diagram never draws what a projection already
    shows (context diagram, entity diagram, white box, sequence diagram,
-   deployment diagram, goal tree). Before the commit, run the dashboard's
+   deployment diagram, goal tree, use case diagram). Before the commit, run the dashboard's
    diagram check
    ([systems42-dashboard#250](https://github.com/systems42-org/systems42-dashboard/issues/250))
    on every diagram you wrote or changed.
@@ -153,6 +153,15 @@ guidance at the step it concerns.
    **Delivery drift** convention in `AGENTS.md`.
    **Mark your own additions.** A statement that neither the source nor an
    answer supports goes into a `> [!assumption]` block, or is left out.
+   **Record every actor of a use case.** For every use case you write or
+   change, fill in `primary-actor:` and `supporting-actors:`; under Goal, only
+   refer to them. A supporting actor acts in a step of the main flow or an
+   extension. It can be a person, an external system (`[[EIF-...]]`) or, if the
+   scope is a building block, another block outside it. Someone who only has an
+   interest is no actor, nor is a group of the primary actor. Then compare:
+   every actor that a step names, even without a link, is in a field, and every
+   supporting actor acts in a step. If an actor has no page yet, create it or
+   ask in the closing round.
    **Walk the main flow for extensions.** For every use case you write or
    change, go through its main flow step by step and ask what can go wrong at
    that step: rejected, missing, empty, too late, no response, abandoned. Also

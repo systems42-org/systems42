@@ -532,7 +532,7 @@ git -C "$OLD" config user.name test && git -C "$OLD" config user.email test@exam
 python3 "$SRC_ROOT/sys42/method/scripts/install.py" migrate --target "$OLD" >"$TMP/ml-migrate.out" 2>&1 \
   && [ -d "$OLD/sys42/spec/inbox" ] && [ -d "$OLD/sys42/spec/archive/captured" ] && [ ! -e "$OLD/sys42/spec/raw" ] \
   && [ -z "$(git -C "$OLD" status --porcelain)" ] \
-  && git -C "$OLD" log -2 --format=%s | grep -qx 'Migrate: metamodel 0.8 to 9 (move)'
+  && git -C "$OLD" log -4 --format=%s | grep -x 'Migrate: metamodel 0.8 to 9 (move)' >/dev/null
 check $? "install.py migrate moves the project to inbox/ and archive/ in commits of its own"
 ok_sums=1
 for f in "$OLD"/sys42/spec/archive/sources/SRC-*.md; do
@@ -545,7 +545,7 @@ done
 python3 "$SRC_ROOT/sys42/method/scripts/install.py" migrate --target "$OLD" >"$TMP/ml-migrate-2.out" 2>&1 \
   && grep -qF 'nothing to migrate' "$TMP/ml-migrate-2.out"
 check $? "a second migrate before sync changes nothing"
-# The lint at 9 reports placeholder links such as [[FR-...]]; this old wiki
+# The lint since 9 reports placeholder links such as [[FR-...]]; this old wiki
 # names four in prose, which a code span keeps as text, as on main.
 python3 - "$OLD/sys42/spec/wiki" <<'PY'
 import re, sys
@@ -556,13 +556,26 @@ for page in Path(sys.argv[1]).rglob("*.md"):
     if new != text:
         page.write_text(new, encoding="utf-8")
 PY
-"$SCRIPT" sync "$OLD" --force >"$TMP/ml-sync-09.out" 2>&1 && oldq add -A && oldq commit -q -m "synced at 9" \
-  && grep -q '^version: "9"' "$OLD/sys42/method/metamodel/metamodel-version.md" \
-  && { python3 "$OLD/sys42/method/scripts/metamodel-lint.py" >"$TMP/ml-lint-09.out" 2>&1 || true; } \
-  && grep -q '^metamodel-lint: ' "$TMP/ml-lint-09.out" \
-  && ! grep '^  - ' "$TMP/ml-lint-09.out" | grep -qvE 'resolves to no file|cites inbox file'
+# Metamodel 10 renamed the scope field of a use case. The version file still
+# says 0.8 here, so sync must judge by the pages.
+UC="$OLD/sys42/spec/wiki/functional-requirements/FR-900-order.md"
+mkdir -p "$(dirname "$UC")" && printf '%s\n' '---' 'id: FR-900' 'type: functional-requirement' 'title: Order' \
+  'stereotype: use-case' 'level: sea' 'scope-building-block: "[[CTX-001-x]]"' '---' '' '# Order' > "$UC"
+oldq add -A && oldq commit -q -m "a use case at metamodel 9"
+! "$SCRIPT" sync "$OLD" --force >"$TMP/ml-sync-scope.out" 2>&1 && grep -qF 'install.py migrate --target' "$TMP/ml-sync-scope.out" \
+  && grep -qF 'FR-900-order.md' "$TMP/ml-sync-scope.out" && [ -z "$(git -C "$OLD" status --porcelain)" ]
+check $? "sync refuses a use case that still has scope-building-block: and names install.py migrate"
+python3 "$SRC_ROOT/sys42/method/scripts/install.py" migrate --target "$OLD" >"$TMP/ml-migrate-3.out" 2>&1 \
+  && grep -qx 'use-case-scope: "\[\[CTX-001-x\]\]"' "$UC"
+check $? "install.py migrate renames the field"
+rm "$UC" && oldq add -A && oldq commit -q -m "remove the use case again"
+"$SCRIPT" sync "$OLD" --force >"$TMP/ml-sync-10.out" 2>&1 && oldq add -A && oldq commit -q -m "synced at 10" \
+  && grep -q '^version: "10"' "$OLD/sys42/method/metamodel/metamodel-version.md" \
+  && { python3 "$OLD/sys42/method/scripts/metamodel-lint.py" >"$TMP/ml-lint-10.out" 2>&1 || true; } \
+  && grep -q '^metamodel-lint: ' "$TMP/ml-lint-10.out" \
+  && ! grep '^  - ' "$TMP/ml-lint-10.out" | grep -qvE 'resolves to no file|cites inbox file'
 # This old wiki has dead links and inbox citations of its own (systems42#214).
-check $? "after migrate the project syncs to 9 and passes the metamodel lint, apart from its old citations"
+check $? "after migrate the project syncs to 10 and passes the metamodel lint, apart from its old citations"
 [ ! -e "$OLD/.agents/skills/capture" ] && [ ! -L "$OLD/.claude/skills/capture" ] && [ -f "$OLD/.agents/skills/my-own/SKILL.md" ] \
   && grep -qF 'removed .agents/skills/capture' "$TMP/ml-sync.out"
 check $? "sync removes a skill the product no longer ships and keeps the project's own"

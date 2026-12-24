@@ -44,7 +44,7 @@ def vault(root):
     fr(root, "FR-004", parent=link("FR-001"), status="deprecated")
     fr(root, "FR-005", building_blocks=link("BB-001"))
     fr(root, "FR-006", building_blocks=link("BB-002"), delivery="outdated")
-    fr(root, "FR-007", "sea", "use-case", body=USE_CASE, scope_building_block='"[[BB-001]]"',
+    fr(root, "FR-007", "sea", "use-case", body=USE_CASE, use_case_scope='"[[BB-001]]"',
        delivery="partial")
     fr(root, "FR-008")
     fr(root, "FR-009", delivery="removed", building_blocks=link("BB-001"))
@@ -125,7 +125,7 @@ def test_block_reads_all_three_links_and_the_blocks_below(root):
     assert set(got["Open"]) == {"FR-005", "FR-006", "FR-007", "FR-008"}, got
     assert "found by: building-blocks: BB-001" in got["Open"]["FR-005"]
     assert "found by: building-blocks: BB-002" in got["Open"]["FR-006"]
-    assert "found by: scope-building-block: BB-001" in got["Open"]["FR-007"]
+    assert "found by: use-case-scope: BB-001" in got["Open"]["FR-007"]
     assert "[slice" not in got["Open"]["FR-007"]
     assert "found by: drivers of BB-001" in got["Open"]["FR-008"]
     assert set(got["Not proposed"]) == {"FR-009"}

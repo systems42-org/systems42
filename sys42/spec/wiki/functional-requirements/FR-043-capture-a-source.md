@@ -4,14 +4,14 @@ type: functional-requirement
 title: Capture a source
 status: draft
 created: 2026-12-04
-updated: 2026-12-17
+updated: 2026-12-23
 sources: ["[[SRC-005-capture-loop-definition]]", "[[SRC-013-implement-loop-definition]]", "[[SRC-052-chained-runs-and-sources-from-outside-the-inbox]]", "[[SRC-054-recovery-report-capture-at-1315203]]"]
 related: ["[[DT-003-capture]]", "[[ACT-001-capture]]"]
 tags: [functional-requirement]
 stereotype: use-case
 level: sea
 primary-actor: "[[STK-002-requirements-engineers]]"
-scope-building-block: "[[CTX-001-systems42-scope]]"
+use-case-scope: "[[CTX-001-systems42-scope]]"
 parent: []
 building-blocks: ["[[BB-006-loop-skills]]"]
 priority: Must
@@ -19,7 +19,7 @@ lane: backbone
 order:
 goal: ["[[GOAL-002-reliable-specifications-faster]]", "[[GOAL-003-current-spec-at-near-zero-maintenance]]"]
 delivery: implemented
-delivery-checked: 2026-12-17T16:33:57+01:00
+delivery-checked: 2026-12-24T11:49:47+01:00
 ---
 
 # Capture a source

@@ -4,7 +4,7 @@
 From a roadmap entry: every target and its children; a release that assigns a
 use-case slice proposes only that slice, unless the entry also reaches that
 requirement whole; a building-block target counts like a start from that block. From a building block: every requirement that names it
-or a block below it in `building-blocks:` or `scope-building-block:`, or that
+or a block below it in `building-blocks:` or `use-case-scope:`, or that
 such a block names in `drivers:`, with its children.
 
 Only directly implementable requirements are listed. Nothing is changed.
@@ -109,7 +109,7 @@ class Collector:
             for stem, page in self.pages.items():
                 if page.fields.get("type") != "functional-requirement":
                     continue
-                for field in ("building-blocks", "scope-building-block"):
+                for field in ("building-blocks", "use-case-scope"):
                     if any(self.resolve(ref, "building-block") == block
                            for ref in links(page.fields.get(field))):
                         self.add(stem, f"{field}: {name}")

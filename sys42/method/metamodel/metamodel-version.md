@@ -1,5 +1,5 @@
 ---
-version: "9"
+version: "10"
 ---
 
 # Metamodel version
@@ -17,6 +17,13 @@ changed, and a frozen migration step that `update` runs in order. A step that
 has no project files to rebuild, such as an added type, is empty.
 
 **History.**
+- 10 (2026-12-23): the actors and the scope of a use case are fields a view can
+  read. `scope-building-block:` is now `use-case-scope:`, `primary-actor:` also
+  takes an external interface or a building block, and the optional
+  `supporting-actors:` lists the other actors. Adds the `use-case-diagram`
+  projection and the rule `use-case-actor-outside-scope`. **Breaking:** migrate
+  with the step `9-to-10`, through `install.py update` or, for a project
+  without an installed kit, `install.py migrate`.
 - 9 (2026-12-19): the inbox and the archive replace `raw/`.
   Pending sources sit in `spec/inbox/`, captured originals in
   `spec/archive/captured/`, source records in `spec/archive/sources/` (the

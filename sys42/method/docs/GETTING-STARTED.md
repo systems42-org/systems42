@@ -214,19 +214,22 @@ project after each run and after those steps, then sync from a checkout at
 metamodel 0.8, such as the tag `v0.1.0-rc.3`: the sync installs the launcher of
 that release. Then continue with the next paragraph.
 
-A project at metamodel 0.8 still has `sys42/spec/raw/`, so sync refuses it.
-Metamodel 9 replaced it with the inbox `sys42/spec/inbox/` and the archive
-`sys42/spec/archive/`. Move the project from this checkout:
+Sync refuses a project whose files are older than the metamodel. At 0.8 it
+still has `sys42/spec/raw/`, which metamodel 9 replaced with the inbox
+`sys42/spec/inbox/` and the archive `sys42/spec/archive/`. At 9 its use cases
+may still name their scope in `scope-building-block:`, which metamodel 10 calls
+`use-case-scope:`. Migrate the project from this checkout:
 
 ```
 python3 sys42/method/scripts/install.py migrate --target ../foo-shop
 ```
 
-It needs a clean working tree, commits the moves and then the rewritten links,
-and lists what it leaves to you, such as `raw/` in running text and in
-`sys42/custom/`. If anything fails, it resets the project to where it started.
-Set `dashboard_version:` in `sys42/sys42.yaml` to 0.30.0 or newer, the first
-dashboard release that supports metamodel 9, work through the list, commit, and sync.
+It runs the steps the project still needs. It needs a clean working tree,
+commits the moves and then the rewritten links and fields, and lists what it
+leaves to you, such as an old name in running text or in `sys42/custom/`. If anything fails, it resets the project to where it started.
+Set `dashboard_version:` in `sys42/sys42.yaml` to a dashboard release that
+supports metamodel 10, such as the one in this checkout's `sys42/sys42.yaml`,
+work through the list, commit, and sync.
 
 **Bringing method changes back.** Sometimes the method has to grow inside a
 project, because only real content shows what a new type or template should

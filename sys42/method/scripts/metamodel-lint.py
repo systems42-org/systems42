@@ -1085,6 +1085,9 @@ def main() -> int:
         for field in list(fr_fields.values()) + extra:
             if field.get("required") and empty(data.get(field["name"])):
                 fail(f"{where}: required field {field['name']} is missing or empty")
+        if sname == "use-case":
+            for problem in fr_hierarchy.use_case_field_problems(data):
+                fail(f"{where}: {problem}")
         state = data.get("delivery")
         checked = data.get("delivery-checked")
         if state is not None:
@@ -1130,6 +1133,29 @@ def main() -> int:
         for parent, p_level in fr_hierarchy.use_case_parents_not_above(d, fr_pages, uc_levels):
             fail(f"wiki/functional-requirements/{stem}.md: use case at {d.get('level')} must sit below "
                  f"its use-case parent {parent} at {p_level}")
+
+    # An actor stands outside the boundary (rule.use-case-actor-outside-scope),
+    # and one that a step links is in a field (rule.use-case-step-actor-in-field).
+    def folder_pages(type_name: str) -> dict[str, dict]:
+        folder = SPEC / str((types.get(type_name) or {}).get("folder") or f"wiki/{type_name}")
+        return {p.stem: frontmatter(p) for p in sorted(folder.glob("*.md"))} if folder.is_dir() else {}
+
+    blocks, contexts = folder_pages("building-block"), set(folder_pages("context"))
+    systems = set(folder_pages("external-interface"))
+    outsiders = systems | set(folder_pages("stakeholder"))
+    for stem, d in fr_pages.items():
+        if str(d.get("stereotype") or "") != "use-case":
+            continue
+        for actor, reason in fr_hierarchy.use_case_actors_not_outside(d, blocks, contexts):
+            fail(f"wiki/functional-requirements/{stem}.md: actor {actor} {reason}; "
+                 "an actor stands outside the use case's scope")
+        body = strip_code(mmodel.split((fr_dir / f"{stem}.md").read_text(encoding="utf-8"))[1])
+        for actor in fr_hierarchy.use_case_actors_not_in_fields(d, body, outsiders, blocks, contexts):
+            too = (" (an external system is an actor too)" if actor in systems else
+                   " (a building block outside the scope is an actor too)" if actor in blocks else "")
+            fail(f"wiki/functional-requirements/{stem}.md: a step links {actor}, but neither primary-actor nor "
+                 f"supporting-actors names it; add it to supporting-actors{too}, "
+                 "or remove the link only if it takes no part")
 
     for name, ru in rules.items():
         where = repo_path(ru["_path"])

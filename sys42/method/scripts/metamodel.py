@@ -91,6 +91,8 @@ OLD_NAMES: dict[str, str] = {
 }
 # Renamed again since: metamodel 0.8 calls ingested-pages captured-pages (DR-049).
 OLD_NAMES["rel-ingested-pages"] = "relation.captured-pages"
+# Metamodel 10 calls scope-building-block use-case-scope.
+OLD_NAMES["rel-scope-building-block"] = "relation.use-case-scope"
 OLD_FOLDERS = {"notations": "stereotypes"}  # _system/metamodel/notations/ → stereotypes/
 
 

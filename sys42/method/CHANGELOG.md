@@ -12,7 +12,34 @@ Unreleased changes sit at the top until the next Starter Kit release.
 
 ## [Unreleased]
 
+### Added
+- **Use cases name all their actors in fields.** The optional
+  `supporting-actors:` lists the actors that take part besides the primary
+  one. Both actor fields take a stakeholder, an external interface or a
+  building block. A supporting actor acts in a step of the use case. Capture
+  fills in both fields in every use case it writes or changes. `update` does
+  not fill them in existing use cases: Inspect compares the text with the
+  fields and proposes the changes.
+- **The metamodel defines the use case diagram** as a projection: one diagram
+  per scope, with the use cases inside the boundary and the actors from the
+  two fields outside. A stored diagram page must not draw it. The dashboard
+  that draws it follows in a release of its own.
+- **The lint checks a use case's actors and scope:** exactly one primary actor,
+  exactly one scope, `supporting-actors:` as a list of links, and no building
+  block as an actor that is the scope, lies inside it or contains it. A
+  stakeholder or external interface that a step links must be in one of the two
+  actor fields, and so must a building block outside the block that is the
+  scope. An existing wiki may show new findings.
+
 ### Changed
+- **`scope-building-block:` is now `use-case-scope:` (metamodel 10).**
+  **Breaking:** `update` renames the field in every use case with the step
+  `9-to-10` and lists what it leaves to you. In a project without an installed
+  kit, run `install.py migrate` before you sync; `sync` refuses a project that
+  still has the old field. The new name counts as a content change, so
+  `delivery.py` marks an implemented use case as outdated until you confirm it.
+- **The writing guide says which scope a Kite takes:** normally the whole
+  system, a building block only if it has several user goals of its own.
 - **The method is under CC BY-SA 4.0, and your content is yours.** What
   you write with Systems42, also from its templates, carries no conditions, and
   neither do `sys42/spec/` and your own files in `sys42/custom/`. You may change
