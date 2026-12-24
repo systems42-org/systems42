@@ -71,10 +71,14 @@ batch. The first gates starting a capture; the second gates filing an Issue.
 between tool calls. Every page you write below is captured **in the project language**, `language:` in
 `sys42/sys42.yaml` (see the **Language** convention in `AGENTS.md`).
 
-When a content type or stereotype becomes relevant, read its type page in
+**Read a page's rules before you write it.** They stand on its type page in
 `sys42/method/metamodel/types/` and its stereotype page in
-`sys42/method/metamodel/stereotypes/` (or `sys42/custom/stereotypes/`), and apply their
-guidance at the step it concerns.
+`sys42/method/metamodel/stereotypes/` (or `sys42/custom/stereotypes/`):
+
+- Before you propose use cases, or write or change one, read
+  `sys42/method/metamodel/stereotypes/stereotype.functional-requirement.use-case.md`.
+- Before you change any other page, read the page of its type and stereotype.
+- For a new page, `new-page.py` prints the rules. Follow them.
 
 ## Steps
 
@@ -153,22 +157,6 @@ guidance at the step it concerns.
    **Delivery drift** convention in `AGENTS.md`.
    **Mark your own additions.** A statement that neither the source nor an
    answer supports goes into a `> [!assumption]` block, or is left out.
-   **Record every actor of a use case.** For every use case you write or
-   change, fill in `primary-actor:` and `supporting-actors:`; under Goal, only
-   refer to them. A supporting actor acts in a step of the main flow or an
-   extension. It can be a person, an external system (`[[EIF-...]]`) or, if the
-   scope is a building block, another block outside it. Someone who only has an
-   interest is no actor, nor is a group of the primary actor. Then compare:
-   every actor that a step names, even without a link, is in a field, and every
-   supporting actor acts in a step. If an actor has no page yet, create it or
-   ask in the closing round.
-   **Walk the main flow for extensions.** For every use case you write or
-   change, go through its main flow step by step and ask what can go wrong at
-   that step: rejected, missing, empty, too late, no response, abandoned. Also
-   ask which data must survive a failure. Write the cases the source or an
-   answer settles into the extensions. Put every other one to the human in the
-   closing round, naming the use case and the step. Do not write "none" for a
-   use case whose steps you have not asked about.
 6. **Ask first, then flag.** Every contradiction with existing content, gap,
    ambiguity, untestable quality goal or missing stakeholder is a **question
    before it is an Issue.** Collect them all and put them to the human in a

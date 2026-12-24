@@ -32,6 +32,10 @@ Unreleased changes sit at the top until the next Starter Kit release.
   scope. An existing wiki may show new findings.
 
 ### Changed
+- **The rules for writing a page reach the agent when it needs them.**
+  `new-page.py` prints them from the type and stereotype page, and the lint
+  names these pages below its findings. The rules on use case actors and
+  extensions moved from the Capture skill to the use case stereotype.
 - **`scope-building-block:` is now `use-case-scope:` (metamodel 10).**
   **Breaking:** `update` renames the field in every use case with the step
   `9-to-10` and lists what it leaves to you. In a project without an installed

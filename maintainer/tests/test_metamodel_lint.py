@@ -1039,7 +1039,23 @@ def test_stories_under_an_epic_under_a_use_case_count():
     assert "FR-005-uc-open.md: delivery implemented, but refining story FR-007-story-open is without delivery" in out, out
 
 
+def test_findings_name_the_page_with_the_rules():
+    def setup(root):
+        _fr(root, "FR-001-no-actor", "stereotype: use-case\nlevel: sea\nprimary-actor:\nuse-case-scope: \"[[BB-001-x]]\"\n")
+        _fr(root, "FR-002-no-scope", "stereotype: use-case\nlevel: sea\nprimary-actor: \"[[STK-001-x]]\"\n")
+        _fr(root, "FR-003-no-stereotype", "level: story\n")
+        _fr(root, "FR-004-ok", "stereotype: agile\nlevel: story\n")
+        _fr(root, "FR-005-broken", "stereotype: [\n")
+    out = _lint_copy(setup).stdout
+    assert "Before you fix these pages, read how to write them:" in out, out
+    reads = [line for line in out.splitlines() if line.startswith("  read ")]
+    folder = "  read sys42/method/metamodel/"
+    assert reads == [folder + "stereotypes/stereotype.functional-requirement.use-case.md",
+                     folder + "types/type.functional-requirement.md"], out
+
+
 if __name__ == "__main__":
+    test_findings_name_the_page_with_the_rules()
     test_metamodel_lint_passes()
     test_broken_input_is_a_finding_not_a_crash()
     test_fr_pages_need_stereotype_level_and_filled_required_fields()
