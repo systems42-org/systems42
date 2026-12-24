@@ -30,8 +30,11 @@ Each run keeps its project and transcript in that folder for review.
    rest open. It never takes the agent's recommendation on a domain question.
    A self-check before the runs stops the trial if it answers an open
    question or leaves an answered one open, as Haiku did.
-   The run stops at the scenario's commit, when the agent asks nothing more,
-   or at `max_turns`.
+   If the agent ends its turn without a question and has committed nothing,
+   the trial answers „Bitte mach weiter.“ Codex works in small steps and often
+   ends a Capture turn with such a status report.
+   The run stops at the scenario's commit, when three reminders in a row
+   change no file, or at `max_turns`.
 4. The checks in `checks.py` read the project and the transcript.
 
 ## What it checks
@@ -47,7 +50,8 @@ Each run keeps its project and transcript in that folder for review.
 | Archives the source with its text unchanged, inbox empty | Capture |
 | No use case whose extensions only say "none" | Capture |
 | Talks German | both |
-| Answers left open, Issues, assumption blocks, turns, minutes | Capture (counts) |
+| Answers left open, Issues, assumption blocks | Capture (counts) |
+| Turns, reminders to go on, minutes | both (counts) |
 
 The report shows rates (`2/3`) per agent and revision, not pass or fail.
 Its first row counts all runs. Every other row counts only the runs that ended
@@ -94,6 +98,9 @@ Capture costs scale with its turns.
   `hidden-knowledge.md`, the agents' models, the test human, the prompts.
 - `fixtures/bootstrap-answers.md`: the test human's answers for Bootstrap,
   from the Mistral trial that led to Shop Example 2d6a3c4.
+- `fixtures/capture-answers.md`: which use cases Capture creates, if the agent
+  asks. The lab's answers do not say, so the test human sometimes agreed and
+  sometimes left it open, and some runs wrote no use case at all.
 - `fixtures/after-bootstrap/`: the pages Capture starts from.
   `maintainer/tests/test_model_trials.py` checks them against this revision's
   lint, so a metamodel change that breaks them fails `make test`.
