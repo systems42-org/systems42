@@ -440,7 +440,44 @@ def test_the_codex_thread_id_is_read_from_the_json_events():
     assert trial.codex_thread('{"type": "turn.started"}') is None
 
 
+def test_a_vibe_turn_sets_the_model_and_stops_when_another_one_ran():
+    try:
+        trial = _load("trial")
+    except ModuleNotFoundError as e:
+        print(f"skip vibe model test: {e}")
+        return
+    calls, real = [], trial.sh
+
+    def vibe(ran):
+        def sh(*cmd, env=None, **kw):
+            calls.append((list(map(str, cmd)), env))
+            state = {"session_api": {"agent_config": {"completion": {"model": ran}}}} if ran else {}
+            _write(Path(cmd[cmd.index("--output-dir") + 1]), "session/generations/1/projection-state.json", json.dumps(state))
+            # what Vibe shows is the model asked for, whichever one ran
+            _write(Path(cmd[cmd.index("--output-dir") + 1]), "export.json", '{"config": {"active_model": "large"}}')
+            return subprocess.CompletedProcess(cmd, 0, "hello", "")
+        return sh
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            agent = trial.Agent("vibe", {"model": "large"}, Path(tmp), Path(tmp))
+            trial.sh = vibe("large")
+            assert agent.send("a") == agent.send("b") == "hello"
+            assert "--session-id" in calls[0][0] and "--resume" in calls[1][0], calls
+            for cmd, env in calls:  # a resumed session needs it too
+                assert env["VIBE_ACTIVE_MODEL"] == "large" and "PATH" in env and "--model" not in cmd, cmd
+            for ran, named in (("flash", "ran flash, not large"), (None, "ran an unknown model, not large")):
+                trial.sh = vibe(ran)
+                try:
+                    agent.send("c")
+                    raise AssertionError(f"{ran} went unnoticed")
+                except RuntimeError as e:
+                    assert named in str(e), e
+    finally:
+        trial.sh = real
+
+
 if __name__ == "__main__":
+    test_a_vibe_turn_sets_the_model_and_stops_when_another_one_ran()
     test_placeholders_are_found_outside_frontmatter_and_code()
     test_a_use_case_whose_extensions_only_say_none_is_found()
     test_reading_a_file_counts_but_listing_it_does_not()

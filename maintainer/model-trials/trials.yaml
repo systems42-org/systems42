@@ -11,7 +11,7 @@ project:                           # the fresh project each scenario starts from
 
 agents:
   vibe:                            # Mistral Vibe
-    model: mistral-large-4
+    model: mistral-large-4-0     # the full name: the trial compares it with the model that ran
     turn_timeout: 1500             # seconds
   codex:                           # Codex CLI
     model: gpt-6.1-terra

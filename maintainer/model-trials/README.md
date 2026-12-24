@@ -35,6 +35,8 @@ Each run keeps its project and transcript in that folder for review.
    ends a Capture turn with such a status report.
    The run stops at the scenario's commit, when three reminders in a row
    change no file, or at `max_turns`.
+   A Vibe run stops with an error if another model than the one in
+   `trials.yaml` answered.
 4. The checks in `checks.py` read the project and the transcript.
 
 ## What it checks
@@ -71,23 +73,24 @@ per run:
 | Scenario | Agent | Turns | Input tokens | of which cached | Output tokens | Minutes | USD |
 |---|---|---|---|---|---|---|---|
 | Bootstrap | Codex (Terra, medium) | 2 | 0.3 M | 91 % | 3 k | 1.6 | 0.06 |
-| Bootstrap | Vibe (Mistral Large 4) | 2 | 0.5 M | 89 % | 7 k | 1.6 | 0.08 |
+| Bootstrap | Vibe (Mistral 5 Flash) | 2 | 0.5 M | 89 % | 7 k | 1.6 | – |
 | Bootstrap | Claude Code (Sonnet 5.5) | 2 | 0.35–0.38 M | 89 % | 4–5 k | 0.6 | 0.25 |
 | Capture | Codex (Terra, medium) | 9–10 | 2.5–3.3 M | 93 % | 24–26 k | 5 | 0.4–0.5 |
-| Capture | Vibe (Mistral Large 4) | 14 | 2.0–2.6 M | 95 % | 28–30 k | 8 | 0.3 |
+| Capture | Vibe (Mistral 5 Flash) | 14 | 2.0–2.6 M | 95 % | 28–30 k | 8 | – |
 | Capture | Claude Code (Sonnet 5.5) | 5–8 | 1.3 M | 94 % | 26–29 k | 3.6 | 0.7 |
 
 The USD column applies the API list prices of December 2026 per million
-tokens (input / cached input / output): Terra 1 / 0.05 / 5, Mistral Large 4
-0.70 / 0.07 / 2.10, Sonnet 5.5 2 / 0.10 / 10, and 4 for the one-hour cache
-writes Claude Code uses. On a subscription the CLIs bill differently. Claude
-Code's own figure covers the whole resumed session, so the report takes it
-from the last turn.
+tokens (input / cached input / output): Terra 1 / 0.05 / 5, Sonnet 5.5
+2 / 0.10 / 10, and 4 for the one-hour cache writes Claude Code uses. The Vibe
+runs were meant for Mistral Large 4 but ran on Vibe's default model, so they
+say nothing about Large, which the trial uses now (0.70 / 0.07 / 2.10). On a
+subscription the CLIs bill differently. Claude Code's own figure covers the
+whole resumed session, so the report takes it from the last turn.
 
 A default trial with all three agents (both scenarios, two revisions, 3 runs
 each, 36 runs) thus takes about 45 M input tokens, 3 M of them uncached, and
 0.5 M output tokens, in roughly an hour with 4 runs at a time: about 3 USD
-for Codex, 2 USD for Vibe and 6 USD for Claude Code at list prices. The test
+for Codex and 6 USD for Claude Code at list prices, plus Vibe. The test
 human adds about 1.3 US cents per answer, about 4 USD per default trial.
 Most of the input is the agent rereading its growing context each turn, so
 Capture costs scale with its turns.
