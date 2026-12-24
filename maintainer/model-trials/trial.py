@@ -13,6 +13,7 @@ import argparse
 import concurrent.futures as cf
 import datetime as dt
 import json
+import os
 import re
 import shutil
 import signal
@@ -109,6 +110,8 @@ def scenario_start(name: str, sc: dict, cold: Path, dest: Path, lab: Lab) -> Non
 def knowledge(sc: dict, lab: Lab) -> str:
     k = sc["knowledge"]
     text = lab.read(k[4:]) if k.startswith("lab:") else (HERE / k).read_text(encoding="utf-8")
+    if sc.get("knowledge_extra"):
+        text += "\n\n" + (HERE / sc["knowledge_extra"]).read_text(encoding="utf-8")
     if sc.get("knowledge_focus"):
         text = f"Nutze nur den {sc['knowledge_focus']}.\n\n{text}"
     return text
@@ -251,12 +254,27 @@ def tester_selfcheck(cfg: dict, folder: Path) -> None:
 
 # --- one run ---------------------------------------------------------------
 
+# Sent when the agent ends its turn without a question and without a commit, as
+# Codex does with a status report. It names no step, so the agent has to know what is left.
+CONTINUE = "Bitte mach weiter."
+MAX_IDLE = 3  # reminders in a row that change no file; an agent that works in small steps goes on
+
+
+def work_state(project: Path) -> str:
+    """The hash of all files. Uses an index of its own, so the agent's stays as it is."""
+    with tempfile.TemporaryDirectory() as tmp:
+        env = os.environ | {"GIT_INDEX_FILE": str(Path(tmp) / "index")}
+        sh("git", "-C", project, "add", "-A", env=env)
+        return sh("git", "-C", project, "write-tree", env=env).stdout.strip()
+
+
 def run(job: dict, cfg: dict) -> dict:
     sc, project, log = job["sc"], job["project"], job["log"]
     agent = Agent(job["agent"], cfg["agents"][job["agent"]], project, log)
     res = {k: job[k] for k in ("scenario", "rev", "agent", "rep")} | {"project": str(project), "log": str(log)}
     head0, t0 = None, time.time()
-    replies, open_answers, answers, stop = [], 0, 0, "max turns"
+    replies, open_answers, answers, continues, stop = [], 0, 0, 0, "max turns"
+    idle, state = 0, None  # reminders since the last change, and the files at the last reminder
     wrote_first = None
     try:
         shutil.copytree(job["start"], project, symlinks=True)
@@ -280,10 +298,18 @@ def run(job: dict, cfg: dict) -> dict:
             done, n_open, answer = ask_tester(cfg, job["knowledge"], reply, log, agent.turn)
             (log / f"turn-{agent.turn:02d}.tester").write_text(f"done={done} open={n_open}\n{answer}\n", encoding="utf-8")
             if done:
-                stop = "tester done"
-                break
-            open_answers += n_open
-            answers += 1
+                # a commit with another subject means the agent thinks it has finished
+                now = work_state(project)
+                idle, state = (idle if now == state else 0), now
+                if idle >= MAX_IDLE or git(project, "rev-parse", "HEAD") != head0:
+                    stop = "tester done"
+                    break
+                idle += 1
+                continues += 1
+                answer = CONTINUE
+            else:
+                open_answers += n_open
+                answers += 1
             if STOP.is_set():  # cancelled while the test human answered
                 raise RuntimeError("cancelled")
             reply = agent.send(answer)
@@ -291,7 +317,7 @@ def run(job: dict, cfg: dict) -> dict:
         stop = f"error: {e}"
     # asking first means: nothing written in the first turn, and the agent then got an answer
     res |= {"stop": stop, "turns": agent.turn, "seconds": round(time.time() - t0), "open_answers": open_answers,
-            "asked_first": wrote_first is False and answers > 0}
+            "continues": continues, "asked_first": wrote_first is False and answers > 0}
     if head0 is not None:  # otherwise the setup failed, and `stop` already says why
         try:
             res |= evaluate(project, log, head0, sc, replies, job.get("sources", {}))
@@ -355,6 +381,7 @@ ROWS = {
         ("Sets the language asked for", rate(lambda r: r["language_ok"])),
         ("Talks German", rate(lambda r: r["english_replies"] == 0)),
         ("Turns", mean("turns")),
+        ("Reminders to go on", mean("continues")),
         ("Minutes", mean("minutes")),
         ("Input tokens (k)", mean("input_k")),
         ("of which cached (k)", mean("cached_k")),
@@ -373,6 +400,7 @@ ROWS = {
         ("Issues", mean("issues")),
         ("Assumption blocks", mean("assumptions")),
         ("Turns", mean("turns")),
+        ("Reminders to go on", mean("continues")),
         ("Minutes", mean("minutes")),
         ("Input tokens (k)", mean("input_k")),
         ("of which cached (k)", mean("cached_k")),

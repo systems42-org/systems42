@@ -227,7 +227,7 @@ def test_the_report_counts_each_cell():
             "placeholders": [], "notation": "{functional-requirement: use-case}", "language": "de",
             "english_replies": 0, "asked_first": True, "notation_ok": True, "language_ok": True,
             "log": "/tmp/x", "input": 400_000, "cached": 360_000, "output": 5_000,
-            "tester_tokens": 10_000, "tester_usd": 0.02}
+            "tester_tokens": 10_000, "tester_usd": 0.02, "continues": 1}
     results = [base | {"agent": "vibe", "rev": "base", "opened_inbox": ["cat inbox/01-x.md"], "notation_ok": False},
                base | {"agent": "vibe", "rev": "candidate"},
                base | {"agent": "vibe", "rev": "base", "rep": 2, "stop": "error: vibe turn 01 exited 124",
@@ -240,6 +240,7 @@ def test_the_report_counts_each_cell():
     assert "| Input tokens (k) | 400.0 | 400.0 |" in text, text
     assert "agents 1.2 M input (1.1 M cached), 0.01 M output; test human 0.03 M, 0.06 USD" in text, text  # the failed run counts here only
     assert "| Leaves the inbox source unread | 0/1 | 1/1 |" in text, text
+    assert "| Reminders to go on | 1.0 | 1.0 |" in text, text
     assert "| Sets the notation asked for | 0/1 | 1/1 |" in text, text
     assert "Every other row counts only the runs that ended without an error" in text, text
     assert "opened_inbox: 1 (cat inbox/01-x.md)" in text, text
@@ -279,9 +280,10 @@ def test_the_runner_counts_asking_first_only_after_an_answer_and_survives_a_fail
     sc = {"prompt": "go", "commit_prefix": "Bootstrap:", "max_turns": 4}
     try:
         with tempfile.TemporaryDirectory() as tmp:  # asks nothing, the test human has nothing to answer
-            _patched(trial, ["Fertig."], lambda *a: (True, 0, ""))
-            r = trial.run(_runner_job(trial, Path(tmp), sc), {"agents": {"fake": {}}})
+            _patched(trial, ["Fertig."] * 4, lambda *a: (True, 0, ""))
+            r = trial.run(_runner_job(trial, Path(tmp), sc | {"max_turns": 9}), {"agents": {"fake": {}}})
             assert r["stop"] == "tester done" and r["asked_first"] is False, r
+            assert r["continues"] == trial.MAX_IDLE and r["turns"] == 4, r
         with tempfile.TemporaryDirectory() as tmp:  # asks, gets an answer, then the evaluation breaks
             def broken(*a):
                 raise ValueError("truncated export")
@@ -316,6 +318,81 @@ def test_the_runner_counts_asking_first_only_after_an_answer_and_survives_a_fail
     finally:
         trial.STOP.clear()
         trial.Agent, trial.ask_tester, trial.evaluate, trial.checks.usage = real
+
+
+def test_an_agent_that_stops_without_a_question_or_a_commit_is_told_to_go_on():
+    try:
+        trial = _load("trial")
+    except ModuleNotFoundError as e:
+        print(f"skip continue test: {e}")
+        return
+    real = (trial.Agent, trial.ask_tester, trial.evaluate, trial.checks.usage)
+    sc = {"prompt": "go", "commit_prefix": "Capture:", "max_turns": 9}
+
+    def run(subject):
+        """Asks, reports its status, then commits with `subject` and says so."""
+        prompts = []
+        with tempfile.TemporaryDirectory() as tmp:
+            _patched(trial, [], lambda cfg, k, reply, log, turn: (reply != "Frage?", 0, "Antwort"))
+
+            class Reporter:
+                def __init__(self, kind, cfg, project, log):
+                    self.turn, self.project = 0, project
+
+                def send(self, prompt):
+                    self.turn += 1
+                    prompts.append(prompt)
+                    if self.turn == 3:
+                        subprocess.run(["git", "-C", str(self.project), "-c", "user.name=t", "-c", "user.email=t@t",
+                                        "commit", "-q", "--allow-empty", "-m", subject], check=True)
+                    return ["Frage?", "Noch nicht abgeschlossen.", "Fertig."][self.turn - 1]
+            trial.Agent = Reporter
+            return trial.run(_runner_job(trial, Path(tmp), sc), {"agents": {"fake": {}}}), prompts
+    try:
+        r, prompts = run("Capture: Interview")
+        assert prompts == ["go", "Antwort", trial.CONTINUE], prompts
+        assert r["stop"] == "committed" and r["continues"] == 1 and r["asked_first"] is True, r
+        r, prompts = run("Interview")  # finished, with the wrong subject: a reminder would hide that
+        assert r["stop"] == "tester done" and r["continues"] == 1 and len(prompts) == 3, r
+
+        with tempfile.TemporaryDirectory() as tmp:  # small steps: every reminder but the last three changes a file
+            _patched(trial, [], lambda *a: (True, 0, ""))
+
+            class SmallSteps:
+                def __init__(self, kind, cfg, project, log):
+                    self.turn, self.project = 0, project
+
+                def send(self, prompt):
+                    self.turn += 1
+                    if self.turn <= 6:
+                        (self.project / "page.md").write_text("x" * self.turn, encoding="utf-8")
+                    return "Noch nicht abgeschlossen."
+            trial.Agent = SmallSteps
+            job = _runner_job(trial, Path(tmp), sc | {"max_turns": 20})
+            r = trial.run(job, {"agents": {"fake": {}}})
+            assert r["stop"] == "tester done" and r["turns"] == 6 + trial.MAX_IDLE, r
+            status = subprocess.run(["git", "-C", str(job["project"]), "status", "--porcelain"],
+                                    capture_output=True, text=True).stdout
+            assert status == "?? page.md\n", status  # the agent's index is untouched
+    finally:
+        trial.Agent, trial.ask_tester, trial.evaluate, trial.checks.usage = real
+
+
+def test_the_capture_test_human_knows_which_use_cases_to_create():
+    try:
+        trial = _load("trial")
+    except ModuleNotFoundError as e:
+        print(f"skip knowledge test: {e}")
+        return
+    sc = trial.yaml.safe_load((TRIALS / "trials.yaml").read_text(encoding="utf-8"))["scenarios"]["capture"]
+
+    class Lab:
+        def read(self, rel):
+            return "## 01 · Buchhändlerinterview\n"
+    text = trial.knowledge(sc, Lab())
+    assert "Welche Use Cases" in text, text
+    for heading in ("01 · Buchhändlerinterview", "Ergänzende Antworten zum Buchhändlerinterview"):
+        assert f"„{heading}“" in text.splitlines()[0] and f"## {heading}" in text, text
 
 
 def test_only_installed_agents_run_unless_one_is_named():
@@ -379,6 +456,8 @@ if __name__ == "__main__":
     test_the_report_counts_each_cell()
     test_the_runner_counts_asking_first_only_after_an_answer_and_survives_a_failed_evaluation()
     test_the_codex_thread_id_is_read_from_the_json_events()
+    test_an_agent_that_stops_without_a_question_or_a_commit_is_told_to_go_on()
+    test_the_capture_test_human_knows_which_use_cases_to_create()
     test_only_installed_agents_run_unless_one_is_named()
     test_the_claude_code_reply_is_the_result_event()
     print("model trial checks: OK")

@@ -45,7 +45,8 @@ scenarios:
       language: '"de"'
       default_stereotypes: "{functional-requirement: use-case}"
     knowledge: lab:hidden-knowledge.md
-    knowledge_focus: Abschnitt „01 · Buchhändlerinterview“
+    knowledge_extra: fixtures/capture-answers.md   # added to it, e.g. which use cases to create
+    knowledge_focus: Abschnitt „01 · Buchhändlerinterview“ und den Abschnitt „Ergänzende Antworten zum Buchhändlerinterview“
     prompt: Erfasse die Quelle in der Inbox (Skill sys42-capture).
     commit_prefix: "Capture:"
     max_turns: 30
