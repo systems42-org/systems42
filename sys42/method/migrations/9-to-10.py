@@ -9,8 +9,9 @@ metamodel 10, `supporting-actors:` and the wider `primary-actor:`, need no
 rewrite. Decision records and captured sources stay as written; everything
 else that still names the old field is reported.
 
-Frozen: never change this file after its release. Standard library only;
-it imports nothing from sys42/method/scripts/ (see README.md).
+Frozen: after its release, this file normally stays unchanged; README.md names
+the exceptions. Standard library only; it imports nothing from
+sys42/method/scripts/.
 """
 import json
 import re

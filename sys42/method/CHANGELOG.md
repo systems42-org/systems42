@@ -42,6 +42,10 @@ Unreleased changes sit at the top until the next Starter Kit release.
   kit, run `install.py migrate` before you sync; `sync` refuses a project that
   still has the old field. The new name counts as a content change, so
   `delivery.py` marks an implemented use case as outdated until you confirm it.
+- **A released migration step can be corrected when a later step cannot help**
+  (DR-053): it stops your update, or it destroys content that a later step
+  cannot restore. A patch release can then fix it. A later step fixes every
+  other mistake.
 - **The writing guide says which scope a Kite takes:** normally the whole
   system, a building block only if it has several user goals of its own.
 - **The method is under CC BY-SA 4.0, and your content is yours.** What
