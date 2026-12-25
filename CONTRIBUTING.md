@@ -1,9 +1,5 @@
 # Contributing to systems42
 
-## Ask a question
-
-Ask questions and share ideas in [GitHub Discussions](https://github.com/systems42-org/systems42/discussions). Keep issues for bugs and concrete improvements.
-
 ## Report a bug or suggest an improvement
 
 Check the [open issues](https://github.com/systems42-org/systems42/issues) before opening a new one. For a bug, include the systems42 version or commit, the steps to reproduce it, and what you expected to happen. For an improvement, describe the problem you ran into and what would help.

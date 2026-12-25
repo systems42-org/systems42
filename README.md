@@ -13,7 +13,7 @@ systems42 is an open-source method for software teams that want to keep requirem
 - **A dashboard** to browse vision, requirements, architecture and open issues
 - **Open source**: code under MIT, method under CC BY-SA 4.0
 
-[Website](https://systems42.org/) · [Dashboard demo](https://dashboard.systems42.org/demo/) · [Discussions](https://github.com/systems42-org/systems42/discussions)
+[Website](https://systems42.org/) · [Dashboard demo](https://dashboard.systems42.org/demo/)
 
 [![systems42 dashboard showing the project vision, requirements, architecture, and open issues](maintainer/assets/dashboard-home.webp)](https://dashboard.systems42.org/demo/)
 
