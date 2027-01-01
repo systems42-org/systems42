@@ -81,9 +81,12 @@ source of intent; the implementation PR records the plan and evidence.
    criterion-by-criterion table with result and evidence, including anything
    not verified. Keep the human's review and merge as the final gate; this repo
    does not have branch protection enforcing that gate.
-8. **Recheck before merge.** Update the branch from `main`, run
+8. **Recheck before merge.** Fetch, then update the branch from the remote's
+   default branch. Look its name up (`git remote show origin`); do not assume
+   `main`. Run
    `python3 sys42/method/scripts/delivery.py FR-NNN` for every selected requirement,
-   and recheck affected criteria if a requirement page changed on `main`.
+   and recheck affected criteria if a requirement page changed on the
+   default branch.
    Resolve drift before asking for merge.
 
 ## Verify run
@@ -113,10 +116,12 @@ Use-case slices always go through the normal loop, where `partial` is defined.
    previous baseline after a recheck. Never delete them.
 5. **Confirm.** The human confirms the result tables in the conversation.
    This confirmation is the gate, instead of a PR review.
-6. **Commit.** Fetch `main` and fast-forward your local `main` to it. If a
+6. **Commit.** Before you write the delivery fields, run `git fetch` and
+   `git remote show origin`. The second names the default branch; do not assume
+   `main`. Switch to that branch and fast-forward it to the remote. If a
    selected page or the checked code changed since the check, recheck the
    affected criteria on that state and ask for a new confirmation. Then set `delivery: implemented` and `delivery-checked` on
-   each story that passed or was accepted, and commit directly to `main`. The
+   each story that passed or was accepted, and commit directly to the default branch. The
    commit message names the commit of the last confirmed check, each selected story
    with its outcome, and the result tables, including any accepted
    `not verified` criteria. This commit is the new baseline, also for a

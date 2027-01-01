@@ -194,6 +194,9 @@ never block or silently rewrite. The human decides.
 
 ## Commit policy
 
+Where the method names the branch `main`, it means the repository's default
+branch, whatever its name. Never create a `main` branch to follow this policy.
+
 The `status` field carries a page's maturity, so a commit to `main` does not mean
 "agreed". Delivery follows the status the content is entering. Keep one commit per
 run (capture, inspect, resolve, implement, …), so `git revert` stays clean. The

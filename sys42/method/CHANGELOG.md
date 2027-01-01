@@ -62,6 +62,11 @@ Unreleased changes sit at the top until the next Starter Kit release.
   original question on the Issue.
 - **Implement proposes the architecture `state:`** when it records a delivery.
 - **Every run ends with the lint and `git status`** (`AGENTS.md`, *Finish a run*).
+- **The default branch can have any name.** The commit policy and the Implement
+  skill mean the repository's default branch, for example `master` or `trunk`,
+  and an agent creates no `main` branch to follow them. Before a merge
+  and before a verify run commits, Implement fetches and looks up the name of the
+  default branch.
 
 ## [0.9.0] - 2026-12-29
 
