@@ -28,6 +28,10 @@ Unreleased changes sit at the top until the next Starter Kit release.
   source records; an original that is missing under `origin:` or changed since
   its capture, or has no sha256; an ID without the prefix of its type. An existing wiki may show
   new findings.
+- **The lint checks source records more closely:** any other file or folder among
+  them, not only Markdown files; the frontmatter written twice; a Markdown link
+  to a wiki page; a template's `[[FR-...]]` or `{{title}}`; and a section that
+  holds only a comment. An existing wiki may show new findings.
 - **The lint checks the fields of every page type:** a missing title, status or
   date, a status the type does not allow, a date that is not `YYYY-MM-DD`, a
   field the type does not declare, and an Issue whose `resolved:` date does not

@@ -871,7 +871,9 @@ def test_a_source_record_keeps_no_empty_section():
                            ("SRC-003-ok", "One line.\n\n## Closing round\n1. Who? \u2192 Georg\n"),
                            ("SRC-004-left-out", "One line.\n"),
                            ("SRC-005-code", "One line.\n\n## Closing round\n`make test {x}`\n\n"
-                                            "## Decisions in the opening round\n```\nrun\n```\n")):
+                                            "## Decisions in the opening round\n```\nrun\n```\n"),
+                           ("SRC-006-comment", "One line.\n\n## Closing round\n<!-- one line\neach -->\n"),
+                           ("SRC-007-ok-comment", "One line.\n\n## Closing round\n<!-- x -->\n1. Who? \u2192 Georg\n")):
             _page(root, src, name, "source")
             with (root / src / f"{name}.md").open("a", encoding="utf-8") as f:
                 f.write("\n" + body)
@@ -880,7 +882,63 @@ def test_a_source_record_keeps_no_empty_section():
     out = r.stdout
     assert 'SRC-001-empty.md: section "Closing round" is empty' in out, out
     assert "SRC-002-placeholder.md: template placeholder {question}" in out, out
-    assert "SRC-003-ok" not in out and "SRC-004-left-out" not in out and "SRC-005" not in out, out
+    assert 'SRC-006-comment.md: section "Closing round" is empty' in out, out
+    assert "-ok" not in out and "SRC-004-left-out" not in out and "SRC-005" not in out, out
+
+
+def test_the_folder_of_the_source_records_holds_only_records():
+    src = "sys42/spec/archive/sources"
+
+    def setup(root):
+        _page(root, src, "SRC-001-ok", "source")
+        for name in ("notes.txt", "offer.pdf", "SRC-002-scan.pdf", ".gitkeep", ".DS_Store", "Thumbs.db"):
+            (root / src / name).write_bytes(b"x")
+        _page(root, f"{src}/2026", "SRC-003-deep", "source")
+        _page(root, src, "SRC-004-constraint", "constraint")
+        page = root / src / "SRC-004-constraint.md"
+        page.write_text(page.read_text(encoding="utf-8").replace("id: SRC-004", "id: CON-004"), encoding="utf-8")
+    r = _lint_copy(setup)
+    assert "Traceback" not in r.stderr, r.stderr
+    out = r.stdout
+    for name in ("notes.txt", "offer.pdf", "SRC-002-scan.pdf"):
+        assert f"{src}/{name}: no source record" in out, (name, out)
+    assert f"{src}/SRC-004-constraint.md: type constraint, but this folder holds only source records" in out, out
+    assert f"{src}/2026: a folder among the source records" in out, out
+    for name in ("SRC-001-ok", ".gitkeep", ".DS_Store", "Thumbs.db"):
+        assert name not in out, (name, out)
+
+
+def test_the_text_rules_for_source_records():
+    """A record follows the rules of a page, except that it may name pages and
+    inbox files that are gone and repeat a measure without its number."""
+    src = "sys42/spec/archive/sources"
+
+    def setup(root):
+        _page(root, "sys42/spec/wiki/constraints", "CON-001-x", "constraint")
+        for name, body in (("SRC-001-markdown", "See [CON-001](../../wiki/constraints/CON-001-x.md).\n"),
+                           ("SRC-002-link", "See [[FR-...]].\n"),
+                           ("SRC-003-variable", "# {{title}}\n"),
+                           ("SRC-004-twice", "---\nid: SRC-004\ntype: source\n---\n"),
+                           ("SRC-006-reordered", "---\n# copy\n\ntitle: x\ntags:\n  - a\n\nid: SRC-006\n---\n"),
+                           ("SRC-007-titled", "See [CON-001](../../wiki/constraints/CON-001-x.md \"The limit\").\n"),
+                           ("SRC-008-ok-rule", "---\nA paragraph between two rules.\n\n---\nid: a word\n"),
+                           ("SRC-009-ok-long", "---\n" + "\n" * 300 + "- a: b\n" * 300 + "Text.\n"),
+                           ("SRC-005-ok", "See [[FR-999-gone]], `inbox/gone.md` and [[CON-001-x]].\n"
+                                          "The export takes under X minutes. `[[FR-...]]`\n")):
+            _page(root, src, name, "source")
+            with (root / src / f"{name}.md").open("a", encoding="utf-8") as f:
+                f.write("\n" + body)
+    r = _lint_copy(setup, dangling=True)
+    assert "Traceback" not in r.stderr, r.stderr
+    out = r.stdout
+    for expected in ("SRC-001-markdown.md: Markdown link to ../../wiki/constraints/CON-001-x.md",
+                     "SRC-002-link.md: template placeholder link [[FR-...]]",
+                     "SRC-003-variable.md: template variable left on the page",
+                     "SRC-004-twice.md: the frontmatter stands on the page twice",
+                     "SRC-006-reordered.md: the frontmatter stands on the page twice",
+                     "SRC-007-titled.md: Markdown link to ../../wiki/constraints/CON-001-x.md;"):
+        assert expected in out, (expected, out)
+    assert "SRC-005-ok" not in out and "SRC-008-ok" not in out and "SRC-009-ok" not in out, out
 
 
 def test_any_in_a_pairing_allows_every_type():

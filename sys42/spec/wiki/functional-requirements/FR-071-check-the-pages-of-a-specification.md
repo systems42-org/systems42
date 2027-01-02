@@ -4,7 +4,7 @@ type: functional-requirement
 title: Check the pages of a specification
 status: draft
 created: 2026-12-31
-updated: 2026-12-31
+updated: 2027-01-02
 sources: ["[[SRC-065-a-use-case-for-resolve-and-what-we-check-on-the-pages]]"]
 related: ["[[DT-028-rule]]", "[[FR-041-check-the-metamodel-for-consistency]]", "[[FR-048-record-roadmap-entries]]", "[[FR-031-track-requirement-delivery]]", "[[FR-068-name-the-actors-and-the-scope-of-a-use-case-in-fields]]"]
 tags: [functional-requirement]
@@ -16,8 +16,8 @@ priority: Should
 lane: backbone
 order:
 goal: ["[[GOAL-002-reliable-specifications-faster]]"]
-delivery:
-delivery-checked:
+delivery: implemented
+delivery-checked: 2027-01-02T20:51:52+01:00
 ---
 
 # Check the pages of a specification
@@ -75,10 +75,17 @@ first. Then the lint follows.
 
 - **P15 The original exists where the source record says, and is unchanged**
   - **Why:** the page must stay traceable to its source ([[DR-008-raw-inbox-ingested-archive|DR-008]]).
-- **P16 The folder of the source records holds nothing else**
+- **P16 The folder of the source records holds nothing else**, except files that Git or the operating system puts there, such as `.gitkeep`
   - **Why:** records are written by the agent, originals belong to the human ([[DR-006-provenance-records-location|DR-006]]).
 - **P17 A source record has no empty section**
   - **Why:** an empty closing round means that nobody asked the open questions.
+
+### Exceptions for source records
+
+- **P7 and P11 do not apply to a source record**
+  - **Why:** it tells what a capture did, also to pages and inbox files that are gone since.
+- **P13 does not apply to a source record**
+  - **Why:** it repeats what was said and sets no measure itself.
 
 ### Not in this list
 
