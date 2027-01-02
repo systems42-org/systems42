@@ -51,14 +51,14 @@ raises when they drift, so this script diffs them:
     (systems42#214);
   * no link to a metamodel file under its name from before DR-044, and no
     template variable (`{{id}}`), placeholder (`{…}`) or placeholder link
-    (`[[FR-...]]`) left on a wiki page;
+    (`[[FR-...]]`) left on a wiki page or in a source record;
   * a relation field names a page only by a wikilink, never by a bare ID;
-  * no Markdown link to a page of the wiki, and no measure without its number
-    ("under X minutes") on a wiki page;
+  * no Markdown link to a page of the wiki on a wiki page or in a source
+    record, and no measure without its number ("under X minutes") on a wiki page;
   * the frontmatter of every page is readable and stands there once;
-  * no empty section and no placeholder in a source record, and its folder
-    holds only records; an original in `archive/captured/` exists under
-    `origin:` and has the recorded sha256.
+  * no empty section in a source record, where a comment counts as nothing,
+    and its folder holds only records, no other file or folder; an original
+    in `archive/captured/` exists under `origin:` and has the recorded sha256.
 
 Run from the repo root:  python3 sys42/method/scripts/metamodel-lint.py [--no-targets]
 Exit status 1 on any finding. Requires PyYAML.
@@ -749,11 +749,14 @@ _PLACEHOLDER_LINK = re.compile(r"\[\[[A-Z][A-Z0-9]*-(?:\.\.\.|…)[^\]]*\]\]")
 
 
 def lint_placeholders(path: Path) -> None:
-    """A page made from a template keeps none of its placeholders: no
-    placeholder link such as `[[FR-...]]`, anywhere on the page, and no
-    `{…}` placeholder in the body. Code spans and fenced blocks hold literal
-    text; the frontmatter may hold YAML flow maps such as `{de: …}`."""
+    """A page made from a template keeps none of its placeholders: no variable
+    such as `{{title}}` and no placeholder link such as `[[FR-...]]`, anywhere
+    on the page, and no `{…}` placeholder in the body. Code spans and fenced
+    blocks hold literal text; the frontmatter may hold YAML flow maps such as
+    `{de: …}`."""
     text = path.read_text(encoding="utf-8")
+    if re.search(r"\{\{(id|title|date)\}\}", strip_code(text)):
+        fail(f"{repo_path(path)}: template variable left on the page")
     for link in dict.fromkeys(_PLACEHOLDER_LINK.findall(strip_code(text))):
         fail(f"{repo_path(path)}: template placeholder link {link} left on the page; "
              "link a real page or drop the line")
@@ -764,7 +767,13 @@ def lint_placeholders(path: Path) -> None:
 
 
 # A Markdown link to a Markdown file; only a link to a page of this wiki is a finding.
-_MARKDOWN_PAGE_LINK = re.compile(r"\]\((?!\w[\w+.-]*:|#)([^()\s]+\.md)(?:#[^()\s]*)?\)")
+_MARKDOWN_PAGE_LINK = re.compile(r"\]\((?!\w[\w+.-]*:|#)([^()\s]+\.md)(?:#[^()\s]*)?"
+                                 r"""(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)""")  # a link may carry a title
+# A second frontmatter: a `---` line, then only lines YAML may hold (fields,
+# lists, indented lines, comments, blank lines) up to `id:` or `type:`. Prose
+# after a horizontal rule is none. The alternatives exclude each other, or a
+# long page would take forever.
+_SECOND_FM = re.compile(r"\s*---[ \t]*\n(?:(?!---)(?:\w[\w-]*:.*|[-# \t].*|)\n)*?(?:id|type):")
 # A measure whose number is still open, e.g. "in under X minutes".
 _OPEN_NUMBER = re.compile(
     r"(?<![\w.*/-])(?:X{1,3}|Y{1,3})\s*(?:%|(?:percent|Prozent|ms|milliseconds?|seconds?|minutes?|hours?|days?|weeks?"
@@ -772,18 +781,21 @@ _OPEN_NUMBER = re.compile(
 
 
 def lint_page_text(path: Path, pages: set[str]) -> None:
-    """Findings in the text of a wiki page: the frontmatter written twice, a
+    """Findings in the text of a page: the frontmatter written twice, a
     Markdown link to a page of this wiki, which leads nowhere on the website,
     and a measure without its number. `pages` are the names of all pages: a
-    link to an original or a document of the repository is fine."""
+    link to an original or a document of the repository is fine. A source
+    record may hold an open measure: it repeats what was said."""
     text = strip_code(path.read_text(encoding="utf-8"))
     m = _FM.match(text)
-    if m and re.match(r"\s*---\s*\n(?:id|type):", text[m.end():]):
+    if m and _SECOND_FM.match(text[m.end():]):
         fail(f"{repo_path(path)}: the frontmatter stands on the page twice; delete the second block")
     for link in dict.fromkeys(_MARKDOWN_PAGE_LINK.findall(text)):
         name = link.rsplit("/", 1)[-1].removesuffix(".md")
         if name in pages and "archive/captured/" not in link:
             fail(f"{repo_path(path)}: Markdown link to {link}; link a page with a wikilink, [[{name}]]")
+    if path.parent == SOURCES:
+        return
     for m in dict.fromkeys(m[0] for m in _OPEN_NUMBER.finditer(text)):
         fail(f"{repo_path(path)}: \"{m}\" has no number yet; ask the human for it, "
              "or say in words that it is open and raise an Issue")
@@ -862,26 +874,40 @@ def remind_of_final_check() -> None:
               "is missing, changed, invented or was never asked. Report the result, then commit.")
 
 
-def lint_source_records() -> None:
+# Files that Git or the operating system puts into a folder.
+_NO_CONTENT = {".gitkeep", ".DS_Store", "Thumbs.db"}
+
+
+def lint_source_records(pages: set[str]) -> None:
     """A source record keeps no empty section: a round that settled nothing is
-    left out, and one that was skipped still has to be held. The folder holds
-    only records, each with an original that is still as captured."""
-    for path in sorted(SOURCES.glob("*.md")) if SOURCES.is_dir() else []:
-        if not _RECORD_NAME.match(path.name):
+    left out, and one that was skipped still has to be held; a comment is no
+    answer. The folder holds only records, no other file and no folder, each
+    with an original that is still as captured. `pages` as in lint_page_text."""
+    for path in sorted(SOURCES.iterdir()) if SOURCES.is_dir() else []:
+        if path.name in _NO_CONTENT:
+            continue
+        if path.is_dir():
+            fail(f"{repo_path(path)}: a folder among the source records; records stand directly in "
+                 "sys42/spec/archive/sources/, originals in sys42/spec/archive/captured/")
+            continue
+        if path.suffix != ".md" or not _RECORD_NAME.match(path.name):
             fail(f"{repo_path(path)}: no source record; an original belongs in sys42/spec/archive/captured/")
             continue
+        try:
+            kind = str(mmodel.load_yaml(path.read_text(encoding="utf-8")).get("type") or "source")
+        except (ValueError, yaml.YAMLError):
+            kind = "source"  # lint_readable_frontmatter reports it
+        if kind != "source":
+            fail(f"{repo_path(path)}: type {kind}, but this folder holds only source records")
         lint_origin(path)
-        raw = mmodel.split(path.read_text(encoding="utf-8"))[1]
-        body = strip_code(raw)
-        parts = re.split(r"^##\s+(.+?)\s*$", strip_code(raw, "code"), flags=re.M)
+        lint_placeholders(path)
+        lint_page_text(path, pages)
+        body = mmodel.split(path.read_text(encoding="utf-8"))[1]
+        parts = re.split(r"^##\s+(.+?)\s*$", _COMMENT.sub("", strip_code(body, "code")), flags=re.M)
         for heading, content in zip(parts[1::2], parts[2::2]):
             if not content.strip():
                 fail(f"{repo_path(path)}: section \"{heading}\" is empty; hold the round and record "
                      "its answers, or leave the section out if there was nothing to ask")
-        m = _PLACEHOLDER.search(body)
-        if m:
-            fail(f"{repo_path(path)}: template placeholder {m[0][:50]} left on the page; "
-                 "replace it with content or drop it")
 
 
 def lint_page_stereotypes(spec: dict, stereotypes: dict, model: "mmodel.Metamodel") -> None:
@@ -1449,12 +1475,9 @@ def main() -> int:
     wiki_pages = sorted((SPEC / "wiki").rglob("*.md")) if (SPEC / "wiki").is_dir() else []
     page_names = {p.stem for p in [*wiki_pages, *SOURCES.glob("SRC-*.md")]}
     for path in wiki_pages:
-        text = _CODE_SPAN.sub("", re.sub(r"^(`{3,}|~{3,}).*?^\1", "", path.read_text(encoding="utf-8"), flags=re.M | re.S))
-        if re.search(r"\{\{(id|title|date)\}\}", text):
-            fail(f"{repo_path(path)}: template variable left on the page")
         lint_placeholders(path)
         lint_page_text(path, page_names)
-    lint_source_records()
+    lint_source_records(page_names)
     lint_readable_frontmatter()
 
     if findings:
